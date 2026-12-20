@@ -245,7 +245,9 @@ export default function Studio() {
     !!id || ["/home", "/challenge", "/paper", "/sheets"].includes(pathname);
   const school = ["/teacher", "/schools"].includes(pathname);
   return (
-    <div className={pathname === "/family" ? "studio grown" : "studio"}>
+    <div
+      className={pathname === "/family" || school ? "studio grown" : "studio"}
+    >
       <header>
         <Link className="brand" to="/">
           <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />

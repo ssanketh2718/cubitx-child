@@ -87,7 +87,7 @@ reset role;
 do $$ begin assert (select count(*)=1 and max(score)=3 from cx_entries);end $$;
 set role authenticated;
 set app.uid='00000000-0000-0000-0000-000000000002';
-do $$ begin assert (select count(*)=1 from cx_school_progress()); end $$;
+do $$ begin assert (select count(*)=1 and bool_and(cardinality(weeks)=4 and weeks[1] is null and weeks[4] is null) from cx_school_progress()); end $$;
 set app.uid='00000000-0000-0000-0000-000000000001';
 select cx_league(auth.uid(),section_id=>'00000000-0000-0000-0000-000000000010',allow_report=>false);
 set app.uid='00000000-0000-0000-0000-000000000002';

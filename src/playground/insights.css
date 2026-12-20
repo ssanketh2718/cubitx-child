@@ -1,0 +1,398 @@
+.studio.grown.studio {
+  background: #f4f7fb;
+  color: #152d42;
+  font:
+    400 15px/1.55 system-ui,
+    sans-serif;
+}
+.studio.grown.studio
+  main
+  :is(h1, h2, h3, p, b, strong, small, button, summary, a) {
+  font-family: inherit;
+}
+.studio.grown.studio main :is(h1, h2, h3) {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.studio.grown.studio main p {
+  font-size: 0.94rem;
+  font-weight: 400;
+}
+.studio.grown .who,
+.studio.grown .insTabs,
+.reportHead,
+.reportHead > div,
+.profileLobby footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.studio.grown .who button,
+.studio.grown .insTabs button,
+.studio.grown .insights button,
+.studio.grown .insTabs a {
+  background: white;
+  color: #214159;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 15px;
+  border-radius: 10px;
+  min-height: 42px;
+}
+.studio.grown .who span {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: #d2eee9;
+  color: #13675d;
+  border-radius: 100%;
+}
+.studio.grown .who button[aria-pressed="true"] {
+  background: #133548;
+  color: white;
+}
+.studio.grown .who a {
+  padding: 8px;
+  font-weight: 600;
+}
+.studio.grown .insTabs {
+  margin: 18px 0;
+  border-bottom: 1px solid #d6e1eb;
+}
+.studio.grown .insTabs :is(a, button) {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  padding: 10px 9px;
+  color: #506779 !important;
+}
+.studio.grown .insTabs :is([aria-current], [aria-pressed="true"]) {
+  color: #007365 !important;
+  border-color: #008776;
+}
+.reportHead {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.reportHead > div {
+  min-width: 0;
+}
+.insights {
+  margin: 16px 0 28px;
+}
+.insights :is(select, input) {
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #cfdae4;
+  border-radius: 10px;
+  background: white;
+  color: #15374d;
+  font: inherit;
+}
+.indicators,
+.duo,
+.compare,
+.replay {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.duo {
+  grid-template-columns: 1.45fr 1fr;
+}
+.compare {
+  grid-template-columns: 1fr 1fr;
+}
+.indicators section,
+.duo > section,
+.paperReport,
+.compare > div,
+.replay > div,
+.plusCall {
+  background: white;
+  border: 1px solid #dee6ed;
+  border-radius: 17px;
+  padding: clamp(16px, 2vw, 26px);
+  box-shadow: 0 4px 8px #16364a04;
+  min-width: 0;
+}
+.indicators section {
+  font-weight: 550;
+  color: #4a6376;
+  font-size: 14px;
+}
+.indicators strong {
+  display: block;
+  color: #153448;
+  font-size: 1.9rem;
+  letter-spacing: -0.03em;
+}
+.indicators section:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #009d89;
+}
+.indicators section:nth-child(even):before {
+  background: #7861d6;
+}
+.studio.grown .duo .focus {
+  background: #123548;
+  color: #ecfffc;
+}
+.studio.grown .focus :is(small, p, h3, summary) {
+  color: #e0faf6;
+}
+.studio.grown .focus button {
+  background: #83e7cb;
+}
+.studio.grown .insights h3 {
+  margin: 4px 0 12px;
+  font-size: 1.2rem;
+}
+.studio.grown .skillList button {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 32px;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 10px;
+}
+.studio.grown .skillList button[aria-pressed="true"] {
+  background: #dcf5ef;
+  color: #065e53;
+}
+.skillList i {
+  background: #ebeff5;
+  height: 8px;
+  border-radius: 4px;
+}
+.skillList em {
+  display: block;
+  background: #139b88;
+  height: 100%;
+  border-radius: 4px;
+}
+.wheel {
+  width: 152px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: 24px auto;
+  border-radius: 50%;
+}
+.wheel b {
+  display: grid;
+  place-items: center;
+  width: 75%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #123548;
+  font-size: 22px;
+}
+.replay > div,
+.compare > div {
+  background: #f3f7fc;
+  padding: 18px;
+}
+.replay > div:last-child,
+.plusCall {
+  background: #dff6ef;
+}
+.replay strong {
+  display: block;
+  margin: 8px 0;
+}
+.replay > div:last-child svg {
+  display: none;
+}
+.paperReport {
+  margin-bottom: 16px;
+}
+.trendRow {
+  display: grid;
+  grid-template-columns: 75px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0;
+}
+.trendRow progress {
+  width: 100%;
+  accent-color: #008e7a;
+  height: 13px;
+}
+.trendRow:nth-child(odd) progress {
+  accent-color: #796ac8;
+}
+.matrixScroll {
+  overflow: auto;
+}
+.matrixScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.matrixScroll :is(td, th) {
+  padding: 10px;
+  border-bottom: 1px solid #dde5ed;
+}
+.matrixScroll span {
+  display: block;
+  text-align: center;
+  padding: 9px;
+  border-radius: 7px;
+  background: #edf1f7;
+  min-width: 40px;
+}
+.matrixScroll [data-level="1"] {
+  background: #cff3eb;
+}
+.matrixScroll [data-level="2"] {
+  background: #87dbcb;
+}
+.matrixScroll [data-level="3"] {
+  background: #047766;
+  color: white;
+}
+.studio.grown .matrixScroll button {
+  padding: 0;
+  background: transparent;
+  color: #037364;
+  white-space: nowrap;
+}
+.profileLobby {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 20% 0, #e4f6f1, transparent 52%), #f5f7fc;
+  color: #153448;
+  font: 500 16px/1.5 system-ui;
+  text-align: center;
+  padding: 26px;
+}
+.profileLobby img {
+  width: 124px;
+  margin: 0 auto 30px;
+  border-radius: 10px;
+}
+.profileLobby h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 720;
+  letter-spacing: -0.05em;
+}
+.profileLobby p {
+  color: #506779;
+  margin: 8px 0 28px;
+}
+.profiles {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.profileLobby button {
+  cursor: pointer;
+}
+.profiles button {
+  width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 24px 16px;
+  border-radius: 24px;
+  background: white;
+  border: 2px solid transparent;
+  box-shadow: 0 6px 30px #1a34550b;
+  overflow-wrap: anywhere;
+}
+.profiles button:hover,
+.profiles button[aria-pressed="true"] {
+  border-color: #108672;
+}
+.profiles span {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  background: #e0f6ef;
+  border-radius: 26px;
+  font-size: 36px;
+}
+.profiles button:nth-child(2) span {
+  background: #efe9ff;
+}
+.profiles button:nth-child(3) span {
+  background: #ffedcf;
+}
+.profiles svg {
+  color: #087664;
+}
+.profileLobby footer {
+  justify-content: center;
+  gap: 26px;
+  margin-top: 30px;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .duo,
+  .compare {
+    grid-template-columns: 1fr;
+  }
+  .indicators,
+  .replay {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .studio.grown .insTabs {
+    gap: 3px;
+  }
+  .studio.grown .insTabs :is(button, a) {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+  .profiles button {
+    width: 100%;
+    flex-direction: row;
+    padding: 14px;
+    flex-wrap: wrap;
+  }
+  .profiles span {
+    height: 44px;
+    width: 44px;
+    font-size: 22px;
+    border-radius: 14px;
+  }
+  .profiles button > svg {
+    margin-left: auto;
+  }
+  .profileLobby > div {
+    width: 100%;
+    max-width: 410px;
+  }
+}
+@media print {
+  .studio.grown :is(.insTabs, .who, .reportHead button) {
+    display: none;
+  }
+  .duo {
+    display: block;
+  }
+  .studio.grown .duo .focus,
+  .studio.grown .focus :is(small, p, h3, summary) {
+    color: black;
+    background: white;
+  }
+  .paperReport {
+    break-inside: avoid;
+  }
+}

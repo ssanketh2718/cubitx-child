@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
-import { useAuth, type EducationBoard } from './AuthContext';
-import { useApp, ANNUAL_SUBSCRIPTION_DAYS } from '../store';
+import { createContext, useContext, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { useAuth, type EducationBoard } from "./AuthContext";
+import { useApp, ANNUAL_SUBSCRIPTION_DAYS } from "../store";
 
 export interface Child {
   id: string;
@@ -20,53 +20,33 @@ interface ChildContextType {
 
 const ChildContext = createContext<ChildContextType | null>(null);
 
-const STORAGE_KEY = 'cubitx-active-child-id';
+const STORAGE_KEY = "cubitx-active-child-id";
 
 export function ChildProvider({ children }: { children: ReactNode }) {
-  const { children: kids } = useAuth();
-  const [activeChild, setActiveChildState] = useState<Child | null>(null);
-
+  const { children: kids, loading } = useAuth();
+  const [selectedId, select] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const activeChild: Child | null =
+    kids.find((c) => c.id === selectedId) ??
+    (kids.length === 1 ? kids[0] : null);
+  function remember(id: string | null) {
+    select(id);
+    try {
+      if (id) localStorage.setItem(STORAGE_KEY, id);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* Keep the selection in this tab when storage is blocked. */
+    }
+  }
   useEffect(() => {
-    if (kids.length === 0) {
-      setActiveChildState(null);
-      localStorage.removeItem(STORAGE_KEY);
-      return;
-    }
-
-    if (activeChild && !kids.some((k) => k.id === activeChild.id)) {
-      setActiveChildState(null);
-      localStorage.removeItem(STORAGE_KEY);
-      return;
-    }
-
-    if (activeChild) {
-      const updated = kids.find((k) => k.id === activeChild.id);
-      if (
-        updated &&
-        (updated.name !== activeChild.name ||
-          updated.class_level !== activeChild.class_level ||
-          updated.avatar !== activeChild.avatar ||
-          updated.board !== activeChild.board)
-      ) {
-        setActiveChildState(updated);
-      }
-      return;
-    }
-
-    const savedId = localStorage.getItem(STORAGE_KEY);
-    if (savedId) {
-      const found = kids.find((k) => k.id === savedId);
-      if (found) {
-        setActiveChildState(found);
-        return;
-      }
-    }
-
-    if (kids.length === 1) {
-      setActiveChildState(kids[0]);
-      localStorage.setItem(STORAGE_KEY, kids[0].id);
-    }
-  }, [kids, activeChild]);
+    if (!loading && selectedId !== (activeChild?.id ?? null))
+      remember(activeChild?.id ?? null);
+  }, [loading, activeChild, selectedId]);
 
   useEffect(() => {
     if (!activeChild) return;
@@ -85,20 +65,15 @@ export function ChildProvider({ children }: { children: ReactNode }) {
           grade: activeChild.class_level,
           createdAt: activeChild.created_at,
         },
-        ANNUAL_SUBSCRIPTION_DAYS
+        ANNUAL_SUBSCRIPTION_DAYS,
       );
     }
   }, [activeChild]);
 
   const setActiveChild = (child: Child) => {
-    setActiveChildState(child);
-    localStorage.setItem(STORAGE_KEY, child.id);
+    if (kids.some((k) => k.id === child.id)) remember(child.id);
   };
-
-  const clearActiveChild = () => {
-    setActiveChildState(null);
-    localStorage.removeItem(STORAGE_KEY);
-  };
+  const clearActiveChild = () => remember(null);
 
   return (
     <ChildContext.Provider
@@ -111,6 +86,6 @@ export function ChildProvider({ children }: { children: ReactNode }) {
 
 export function useChild() {
   const ctx = useContext(ChildContext);
-  if (!ctx) throw new Error('useChild must be inside <ChildProvider>');
+  if (!ctx) throw new Error("useChild must be inside <ChildProvider>");
   return ctx;
 }

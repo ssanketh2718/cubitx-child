@@ -16,7 +16,6 @@ import AddChild from "./pages/AddChild";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import ParentLockModal from "./components/ParentLockModal";
 import { useNavigate } from "react-router-dom";
-const ParentView = lazy(() => import("./pages/ParentView"));
 
 import WhoIsPlaying from "./pages/WhoIsPlaying";
 import Play from "./pages/Play";
@@ -87,6 +86,14 @@ export default function App() {
           <Route path={path} key={path} element={<Studio />} />
         ))}
         <Route
+          path="/history"
+          element={<Navigate replace to="/family#skills" />}
+        />
+        <Route
+          path="/parent"
+          element={<Navigate replace to="/family#skills" />}
+        />
+        <Route
           path="/family"
           element={
             <Adult key={session?.user.id}>
@@ -115,6 +122,7 @@ export default function App() {
           </>
         ) : kids.length > 1 && !activeChild ? (
           <>
+            <Route path="/add-child" element={<AddChild />} />
             <Route path="/play-who" element={<WhoIsPlaying />} />
             <Route path="/switch" element={<WhoIsPlaying />} />
             <Route path="*" element={<Navigate to="/play-who" replace />} />
@@ -135,7 +143,7 @@ function MainLayout() {
   const isImmersive =
     path.startsWith("/mission/") ||
     path.startsWith("/play/") ||
-    path === "/baseline";
+    ["/baseline", "/switch", "/play-who", "/history", "/parent"].includes(path);
 
   return (
     <div className="min-h-screen flex flex-col relative z-10 w-full bg-[#F7F6F1]">
@@ -154,17 +162,6 @@ function MainLayout() {
           <Route path="/mission/:id" element={<Mission />} />
           <Route path="/play/:tier/:day/:idx" element={<Play />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/parent" element={<Navigate replace to="/family" />} />
-          <Route
-            path="/history"
-            element={
-              <Adult>
-                <Suspense fallback={<p>Opening profile…</p>}>
-                  <ParentView />
-                </Suspense>
-              </Adult>
-            }
-          />
           <Route
             path="/try-at-home"
             element={

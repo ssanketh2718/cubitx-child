@@ -1,4 +1,7 @@
-import { Roster, League } from "./League";
+import { SchoolDesk } from "./SchoolDesk";
+import { ChildSelect, Insights } from "./Insights";
+import { useLocation } from "react-router-dom";
+import { League } from "./League";
 import { Growth } from "./Growth";
 import { Dinner } from "./Dinner";
 import { useState, useEffect } from "react";
@@ -164,40 +167,36 @@ export function School() {
         <h1>What happened after the lesson?</h1>
         <p>Review participation, then try a fresh question together.</p>
       </div>
+      {!session && (
+        <SchoolDesk
+          sample
+          status=""
+          classes={[
+            {
+              school: "Demo School",
+              section: "6A",
+              total: 24,
+              mission: 18,
+              sheet: 14,
+              both_paths: 11,
+            },
+          ]}
+        />
+      )}
+      {session && (
+        <SchoolDesk key={session.user.id} classes={rows} status={status} />
+      )}
       <div className="columns">
         <div>
           {!session ? (
             <StaffLogin />
           ) : (
             <div className="panel">
-              <Roster />
-              <h2>Last 30 days</h2>
-              <p>{status}</p>
-              {rows.map((r, i) => (
-                <article key={i}>
-                  <h3>
-                    {r.school} · {r.section}
-                  </h3>
-                  <p>{r.total} enrolled</p>
-                  {r.sheet === null ? (
-                    <p>Participation hidden for classes under 10.</p>
-                  ) : (
-                    <>
-                      {[r.mission, r.sheet, r.both_paths].map((n, j) => (
-                        <label key={j}>
-                          {["Missions", "Thinking Sheets", "Both"][j]} · {n} of{" "}
-                          {r.total}
-                          <progress value={n ?? 0} max={r.total} />
-                        </label>
-                      ))}
-                      <p>
-                        Counts learners with shared work since enrolment.
-                        Missing entries can also mean offline play.
-                      </p>
-                    </>
-                  )}
-                </article>
-              ))}
+              <h3>Staff access</h3>
+              <p>
+                Reports cover assigned classes only. Private journal text stays
+                with families.
+              </p>
               <button onClick={() => void signOut()}>Sign out</button>
             </div>
           )}
@@ -363,9 +362,18 @@ export function Family() {
       wait(false);
     }
   }
+  const { hash } = useLocation();
+  const tab = hash.slice(1) || "overview";
   const items = list.filter((w) => syllabus(w.task) === filter);
 
   const ready = session && hasConsent && activeChild;
+  if (session && hasConsent && !activeChild && children.length)
+    return (
+      <section className="panel">
+        <h1>Choose a child to view their report</h1>
+        <ChildSelect />
+      </section>
+    );
   return (
     <>
       <div className="intro">
@@ -380,187 +388,225 @@ export function Family() {
           wonder about.
         </p>
       </div>
-      {ready && msg && <p role="status">{msg}</p>}
-      {(!ready||!msg)&&<Growth list={list} paid={paid} ready={!!ready} />}
-      {ready && <League adult />}
-      <div className="columns">
-        <div className="panel">
-          {ready ? (
-            <>
-              <h2 id="journal">Response journal</h2>
-              <div className="tools">
-                {["Missions", "Thinking Sheets"].map((x, i) => (
-                  <button
-                    key={x}
-                    aria-pressed={filter === !!i}
-                    onClick={() => pick(!!i)}
-                  >
-                    {x}
-                  </button>
-                ))}
-              </div>
-              <p>
-                {msg ||
-                  (!items.length
-                    ? "No saved work here yet. Work appears here after sync."
-                    : "")}
-              </p>
-              {items.map((w) => (
-                <details key={w.id}>
-                  <summary>
-                    {w.finished === false ? "Draft · " : ""}
-                    {activities[w.task]?.[0] ??
-                      "Day " +
-                        w.task.slice(1, -2) +
-                        " · Mission " +
-                        w.task.at(-1)}{" "}
-                    · {new Date(w.created_at).toLocaleDateString("en-IN")}
-                  </summary>
-                  <small>
-                    {new Date(w.created_at).toLocaleDateString("en-IN")}
-                  </small>
-                  <h3>
-                    {activities[w.task]?.[0] ??
-                      "Day " +
-                        w.task.slice(1, -2) +
-                        " · Mission " +
-                        w.task.at(-1)}
-                  </h3>
-                  <p style={{ whiteSpace: "pre-line" }}>{w.detail}</p>
-                  {activities[w.task] && <b>Think about</b>}
-                  <p>{activities[w.task]?.[3]}</p>
-                  <button
-                    onClick={async () => {
-                      if (
-                        !w.shared &&
-                        !confirm(
-                          "Include this activity in participation counts for the child’s approved school classes? No answer text is included.",
-                        )
-                      )
-                        return;
-                      const { error } = await supabase
-                        .from("cx_work")
-                        .update({ shared: !w.shared })
-                        .eq("id", w.id)
-                        .select("id")
-                        .single();
-                      if (error) say("Change failed. Try again.");
-                      else
-                        set(
-                          list.map((x) =>
-                            x.id === w.id ? { ...x, shared: !x.shared } : x,
-                          ),
-                        );
-                    }}
-                  >
-                    {w.shared
-                      ? "Stop sharing participation"
-                      : "Share participation with school"}
-                  </button>
-                  <button
-                    onClick={async () => {
-                      if (!confirm("Delete this saved activity?")) return;
-                      const { error } = await supabase
-                        .from("cx_work")
-                        .delete()
-                        .eq("id", w.id);
-                      if (error) say("Delete failed. Try again.");
-                      else set(list.filter((v) => v.id !== w.id));
-                    }}
-                  >
-                    Delete
-                  </button>
-                </details>
-              ))}
-              <Link to="/history">Earlier guided case history →</Link>
-            </>
-          ) : (
-            <>
-              <small>DAY 1 · EXAMPLE</small>
-              <h2>“I thought the flat paper would work.”</h2>
-              <p>
-                After seeing the paper bend under two coins, the child chose
-                folded paper. Their own question was “What if I make just one
-                fold?”
-              </p>
-              <Link className="primary" to="/home?tier=1&day=1&step=1">
-                Try the bridge <ArrowRight />
+      {ready && (
+        <>
+          <ChildSelect />
+          <div className="insTabs">
+            {Object.entries({
+              overview: "Overview",
+              skills: "Detailed thinking profile",
+              replay: "Mission replays",
+              journal: "Journal",
+              home: "At home",
+              plans: "Family plan",
+            }).map(([k, v]) => (
+              <Link
+                key={k}
+                aria-current={tab === k ? "page" : undefined}
+                to={"/family#" + k}
+              >
+                {v}
               </Link>
-            </>
-          )}
-        </div>
-        <div id="plans" className="panel amber">
-          <small>
-            <ShieldCheck /> FAMILY ACCESS
-          </small>
-          <h2>
-            {paid ? "Your family pass is active" : "Think together at home."}
-          </h2>
-          <p>
-            Day 1 is free. Sign in for two free missions per day on Days 2–30. A
-            pass opens all five each day, guided cases and family activities.
-            The first 30 days are available now.
-          </p>
-          {!paid && (
-            <>
-              <div className="tools">
-                {["monthly", "annual"].map((v, j) => (
-                  <button
-                    key={v}
-                    disabled={busy}
-                    aria-pressed={plan === v}
-                    onClick={() => choose(v)}
-                  >
-                    {j ? "₹999 / 365 days" : "₹149 / month"}
-                  </button>
+            ))}
+          </div>
+        </>
+      )}
+      {ready && msg && <p role="status">{msg}</p>}
+      {ready && ["skills", "replay"].includes(tab) && (
+        <Insights
+          available={!msg}
+          key={tab}
+          paid={paid}
+          list={list}
+          view={tab}
+        />
+      )}
+      {(!ready || (!msg && tab === "overview")) && (
+        <Growth list={list} paid={paid} ready={!!ready} />
+      )}
+      {ready && tab === "overview" && <League adult />}
+      <div className={ready ? "singlePane" : "columns"}>
+        {(!ready || tab === "journal") && (
+          <div className="panel">
+            {ready ? (
+              <>
+                <h2 id="journal">Response journal</h2>
+                <div className="tools">
+                  {["Missions", "Thinking Sheets"].map((x, i) => (
+                    <button
+                      key={x}
+                      aria-pressed={filter === !!i}
+                      onClick={() => pick(!!i)}
+                    >
+                      {x}
+                    </button>
+                  ))}
+                </div>
+                <p>
+                  {msg ||
+                    (!items.length
+                      ? "No saved work here yet. Work appears here after sync."
+                      : "")}
+                </p>
+                {items.map((w) => (
+                  <details key={w.id}>
+                    <summary>
+                      {w.finished === false ? "Draft · " : ""}
+                      {activities[w.task]?.[0] ??
+                        "Day " +
+                          w.task.slice(1, -2) +
+                          " · Mission " +
+                          w.task.at(-1)}{" "}
+                      · {new Date(w.created_at).toLocaleDateString("en-IN")}
+                    </summary>
+                    <small>
+                      {new Date(w.created_at).toLocaleDateString("en-IN")}
+                    </small>
+                    <h3>
+                      {activities[w.task]?.[0] ??
+                        "Day " +
+                          w.task.slice(1, -2) +
+                          " · Mission " +
+                          w.task.at(-1)}
+                    </h3>
+                    <p style={{ whiteSpace: "pre-line" }}>{w.detail}</p>
+                    {activities[w.task] && <b>Think about</b>}
+                    <p>{activities[w.task]?.[3]}</p>
+                    <button
+                      onClick={async () => {
+                        if (
+                          !w.shared &&
+                          !confirm(
+                            "Include this activity in participation counts for the child’s approved school classes? No answer text is included.",
+                          )
+                        )
+                          return;
+                        const { error } = await supabase
+                          .from("cx_work")
+                          .update({ shared: !w.shared })
+                          .eq("id", w.id)
+                          .select("id")
+                          .single();
+                        if (error) say("Change failed. Try again.");
+                        else
+                          set(
+                            list.map((x) =>
+                              x.id === w.id ? { ...x, shared: !x.shared } : x,
+                            ),
+                          );
+                      }}
+                    >
+                      {w.shared
+                        ? "Stop sharing participation"
+                        : "Share participation with school"}
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (!confirm("Delete this saved activity?")) return;
+                        const { error } = await supabase
+                          .from("cx_work")
+                          .delete()
+                          .eq("id", w.id);
+                        if (error) say("Delete failed. Try again.");
+                        else set(list.filter((v) => v.id !== w.id));
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </details>
                 ))}
-              </div>
-              <h3>
-                ₹{total} · {seats} {seats === 1 ? "child" : "children"}
-              </h3>
-              <p>
-                Up to 3 children. Each additional child gets 20% off. All linked
-                profiles count at payment. Profiles added later share the
-                remaining time and count at renewal. No automatic renewal.
-              </p>
-            </>
-          )}
-          {!ready ? (
-            <Link to={session ? "/home" : "/signin"} className="primary">
-              Set up family access
-            </Link>
-          ) : paid ? (
-            <Link className="primary" to="/baseline">
-              Open guided cases
-            </Link>
-          ) : (
-            <>
-              <button
-                className="primary"
-                onClick={() => void buy()}
-                disabled={busy || import.meta.env.VITE_BILLING !== "enabled"}
-              >
-                {import.meta.env.VITE_BILLING === "enabled"
-                  ? "Continue to Razorpay"
-                  : "Payments currently closed"}
-              </button>
-              <button
-                disabled={busy || !import.meta.env.VITE_SUPABASE_URL}
-                onClick={() => void buy(true)}
-              >
-                Check payment status
-              </button>
-              <p role="status">{payment}</p>
-            </>
-          )}
-          {paid && <FamilyCards />}
-          <p>
-            <a href="/privacy">Privacy</a> ·{" "}
-            <Link to="/terms">Terms and refunds</Link>
-          </p>
-        </div>
+                <Link to="/family#skills">Detailed thinking profile →</Link>
+              </>
+            ) : (
+              <>
+                <small>DAY 1 · EXAMPLE</small>
+                <h2>“I thought the flat paper would work.”</h2>
+                <p>
+                  After seeing the paper bend under two coins, the child chose
+                  folded paper. Their own question was “What if I make just one
+                  fold?”
+                </p>
+                <Link className="primary" to="/home?tier=1&day=1&step=1">
+                  Try the bridge <ArrowRight />
+                </Link>
+              </>
+            )}
+          </div>
+        )}
+        {(!ready || tab === "plans") && (
+          <div id="plans" className="panel amber">
+            <small>
+              <ShieldCheck /> FAMILY ACCESS
+            </small>
+            <h2>
+              {paid ? "Your family pass is active" : "Think together at home."}
+            </h2>
+            <p>
+              Day 1 is free. Sign in for two free missions per day on Days 2–30.
+              A pass opens all five each day, guided cases and family
+              activities. The first 30 days are available now.
+            </p>
+            {!paid && (
+              <>
+                <div className="tools">
+                  {["monthly", "annual"].map((v, j) => (
+                    <button
+                      key={v}
+                      disabled={busy}
+                      aria-pressed={plan === v}
+                      onClick={() => choose(v)}
+                    >
+                      {j ? "₹999 / 365 days" : "₹149 / month"}
+                    </button>
+                  ))}
+                </div>
+                <h3>
+                  ₹{total} · {seats} {seats === 1 ? "child" : "children"}
+                </h3>
+                <p>
+                  Up to 3 children. Each additional child gets 20% off. All
+                  linked profiles count at payment. Profiles added later share
+                  the remaining time and count at renewal. No automatic renewal.
+                </p>
+              </>
+            )}
+            {!ready ? (
+              <Link to={session ? "/home" : "/signin"} className="primary">
+                Set up family access
+              </Link>
+            ) : paid ? (
+              <Link className="primary" to="/baseline">
+                Open guided cases
+              </Link>
+            ) : (
+              <>
+                <button
+                  className="primary"
+                  onClick={() => void buy()}
+                  disabled={busy || import.meta.env.VITE_BILLING !== "enabled"}
+                >
+                  {import.meta.env.VITE_BILLING === "enabled"
+                    ? "Continue to Razorpay"
+                    : "Payments currently closed"}
+                </button>
+                <button
+                  disabled={busy || !import.meta.env.VITE_SUPABASE_URL}
+                  onClick={() => void buy(true)}
+                >
+                  Check payment status
+                </button>
+                <p role="status">{payment}</p>
+              </>
+            )}
+            {paid && <FamilyCards />}
+            <p>
+              <a href="/privacy">Privacy</a> ·{" "}
+              <Link to="/terms">Terms and refunds</Link>
+            </p>
+          </div>
+        )}
       </div>
-      <Dinner />
+      {(!ready || tab === "home") && <Dinner />}
     </>
   );
 }

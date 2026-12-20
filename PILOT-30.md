@@ -4,7 +4,7 @@ This release extends the first month in PROGRAMME.md. Days 1–5 introduce obser
 
 ## Deployment order
 
-1. In the intended Supabase project inspect applied migrations. Apply only missing migrations in order from 202612200001 through 202612200004_sync.sql. Never rerun applied files. The fourth migration assumes the third and adds cx_record_work, draft state, version and tasks through day 30. The production schema and prior migration status were unavailable during development.
+1. In the intended Supabase project inspect applied migrations. Apply only missing migrations in order from 202612200001 through 202612200006_class_weeks.sql. Never rerun applied files. The fourth migration assumes the third and adds cx_record_work, draft state, version and tasks through day 30. The production schema and prior migration status were unavailable during development.
 2. Verify with two consenting test households in staging. Use separate accounts. Check the first guess, interrupted answer, final answer and child question. Confirm one row per attempt, a new row for replay and isolation between households. Verify that a draft never counts for school participation. tests/roles.sql is a disposable local fixture only.
 3. Verify the app environment, paid and free receipts, logout, account switching, storage disabled, slow network and reconnect. Confirm a returning user can see saved answers on another device. Deploy the branch only after database checks. Roll back the frontend first if required, retaining the additional columns and saved work.
 4. Test unassisted with children in each class before scaling. Observe time to first interaction, scrolling, misread words, repeated guesses, independent explanations and transfer to a new context. Test Marathi and Hindi with native readers.
@@ -24,3 +24,9 @@ Run 202612200005_league.sql after the first four migrations. It seeds four conse
 Student IDs are random public labels generated on first league/profile access. They are neither credentials nor location codes. A trusted administrator must enrol pupils and assign staff to classes. Staff see only profiles with explicit reporting permission in their own classes. Class standings use those eligible pupils from the last closed round. Review adult reauthentication before launch. The parent UI gate is a convenience on shared devices, not independent proof of adult identity on the database server. All permission updates use the authenticated household session. Verify child consent, staff onboarding, reporting approval and revocation in production-like accounts before enabling real school use.
 
 Screenshots in docs/pilot show synthetic data from a local browser test. No production account is pictured.
+
+## Family and school reports
+
+Apply 202612200006_class_weeks.sql after the league migration. It replaces the school progress function in one transaction. Test a staff account, an unassigned account and a revoked pupil before release. The four rolling weeks run oldest to newest. A blank week predates enrolment. A partial week includes only activity since enrolment. A repeated task can appear in two weeks but counts once in the 30-day total.
+
+Open /schools for the sample before signing in. Use /teacher for staff. For families, /history and /parent redirect to /family#skills. Switch siblings at /switch and verify the selection survives a reload. The journal reads up to 500 latest records. Earlier guided work is device-specific. Skill counts include practice opportunities and recorded actions. They cannot establish mastery, transfer or independent performance. Verify blocked storage, failed requests and clean profiles before roll-out.
