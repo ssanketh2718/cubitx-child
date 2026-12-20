@@ -74,6 +74,8 @@ export default function App() {
           "/",
           "/teacher",
           "/schools",
+          "/challenge",
+          "/dinner",
           "/terms",
           "/paper",
           "/discover/:task",

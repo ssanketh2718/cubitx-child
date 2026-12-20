@@ -7,7 +7,6 @@ import {
   Compass,
   GraduationCap,
   Heart,
-  Play,
   UserRound,
   Check,
   Printer,
@@ -19,6 +18,9 @@ import { Family, School, Save } from "./Account";
 import { Tile, Valley } from "./Art";
 import "@fontsource-variable/nunito/index.css";
 import "./studio.css";
+import { Dinner } from "./Dinner";
+import { DayList, isFirst, order } from "./DayOne";
+import "./day.css";
 import { Welcome } from "./Welcome";
 
 function Card({ id }: { id: Slug }) {
@@ -37,6 +39,13 @@ function Card({ id }: { id: Slug }) {
   );
 }
 function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
+  const { activeChild } = useChild();
+  const { search, pathname } = useLocation();
+  const senior =
+    pathname === "/challenge" ||
+    (activeChild &&
+      activeChild.class_level >= 8 &&
+      new URLSearchParams(search).get("tier") !== "1");
   return sheets ? (
     <>
       <div className="intro">
@@ -61,41 +70,36 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
     </>
   ) : (
     <>
-      <section className="hero">
-        <Valley fox />
-        <div>
-          <small>
-            <Compass size={18} /> FEATURED MISSION
-          </small>
-          <h1>
-            Light up
-            <br />
-            Lantern Valley<span>.</span>
-          </h1>
-          <p>
-            Five lanterns. One curious little fox. Can you make the whole valley
-            glow?
-          </p>
-          <Link to="/discover/lights" className="launch">
-            <Play fill="currentColor" size={19} /> Play mission
-          </Link>
-          <em>Free to play · No sign-in needed</em>
-        </div>
-      </section>
-      <div className="heading">
-        <h2>Choose your adventure</h2>
-        <Link to="/sheets">
-          Thinking Sheets <ArrowRight />
+      <div className="tools">
+        <Link aria-current={!senior ? "page" : undefined} to="/home?tier=1">
+          Classes 5–7 · Tier 1
+        </Link>
+        <Link aria-current={senior ? "page" : undefined} to="/challenge">
+          Classes 8–10 · Tier 2
         </Link>
       </div>
-      <div className="columns">
-        <Card id="crossing" />
-        <Card id="balance" />
-      </div>
+      {senior ? (
+        <>
+          <h1>Plan a few moves ahead.</h1>
+          <p>
+            Tier 2 · Classes 8–10. Try a longer challenge. You can undo a move
+            or start again.
+          </p>
+          <div className="columns">
+            <Card id="crossing" />
+            <Card id="lights" />
+            <Card id="balance" />
+          </div>
+        </>
+      ) : (
+        <DayList />
+      )}
       {signed && (
         <div className="panel mint">
-          <h2>Ready for a mystery?</h2>
-          <p>Investigate the missing tiffin and follow the evidence.</p>
+          <h2>Explore the earlier case library</h2>
+          <p>
+            Your previous guided cases and responses are still available here.
+          </p>
           <Link to="/baseline">Open guided cases →</Link>
         </div>
       )}
@@ -122,19 +126,44 @@ function Player({ id, classroom }: { id: Slug; classroom: boolean }) {
   const [round, change] = useState(0),
     [detail, set] = useState("");
   const [name, , topic, question] = activities[id];
+  const first = isFirst(id);
+  const index = first ? order.indexOf(id) : -1;
+  const next = order[index + 1];
+  const trail = first ? "/home?tier=1" : "/challenge";
+
   return (
     <div className="player">
-      <Link to={classroom ? "/schools" : syllabus(id) ? "/sheets" : "/home"}>
+      <Link to={classroom ? "/schools" : syllabus(id) ? "/sheets" : trail}>
         ←{" "}
         {classroom ? "Schools" : syllabus(id) ? "Thinking Sheets" : "Missions"}
       </Link>
       <div className="panel">
         <small>
-          {syllabus(id) ? "CLASS 5 EVS　 /　 CHAPTER " : "MISSION　 /　 "}
+          {syllabus(id)
+            ? "CLASS 5 EVS　 /　 CHAPTER "
+            : first
+              ? "DAY 1 · CLASSES 5–7 / "
+              : "CLASSES 8–10 / "}
           {topic}
         </small>
         <h1>{name}</h1>
-        <Game key={round} task={id} finish={set} />
+        {first && (
+          <nav className="daynav" aria-label="Day one missions">
+            {order.map((step, i) => (
+              <Link
+                key={step}
+                to={"/discover/" + step}
+                aria-current={step === id ? "step" : undefined}
+                aria-label={activities[step][0]}
+              >
+                {i + 1}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <fieldset disabled={first && !!detail}>
+          <Game key={round} task={id} finish={set} />
+        </fieldset>
         {detail && (
           <section className="mint panel" role="status">
             <h3>
@@ -142,6 +171,16 @@ function Player({ id, classroom }: { id: Slug; classroom: boolean }) {
             </h3>
             <p>{detail}</p>
             <b>{question}</b>
+            {first && (
+              <div className="tools">
+                {next && (
+                  <Link className="primary" to={"/discover/" + next}>
+                    Next · {activities[next][0]} <ArrowRight />
+                  </Link>
+                )}
+                <Link to={"/dinner?question=" + index}>Ask at dinner</Link>
+              </div>
+            )}
             <div className="tools">
               {!classroom && <Save key={detail} work={{ task: id, detail }} />}
               <Reset
@@ -232,7 +271,11 @@ export default function Studio() {
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) => (isActive ? "current" : "")}
+              className={({ isActive }) =>
+                isActive || (to === "/home" && pathname === "/challenge")
+                  ? "current"
+                  : ""
+              }
             >
               <Icon size={18} />
               {label}
@@ -265,6 +308,25 @@ export default function Studio() {
       <main key={pathname + (activeChild?.id ?? "") + (session?.user.id ?? "")}>
         {pathname === "/" ? (
           <Welcome />
+        ) : pathname === "/dinner" ? (
+          <section className="practice">
+            <h1>One question over dinner.</h1>
+            <p>
+              Pick one, put the phone away and take turns. Let your child ask
+              you something too.
+            </p>
+            <Dinner
+              initial={Math.max(
+                0,
+                order.indexOf(
+                  order[Number(new URLSearchParams(search).get("question"))],
+                ),
+              )}
+            />
+            <p>
+              <Link to="/family">For parents →</Link>
+            </p>
+          </section>
         ) : school ? (
           <School />
         ) : pathname === "/family" ? (
@@ -296,6 +358,7 @@ export default function Studio() {
         <Link className="brand" to="/">
           <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />
         </Link>
+        <Link to="/dinner">Ask at dinner</Link>
         <a href="/privacy">Privacy</a>
         <Link to="/terms">Terms & refunds</Link>
         <a href="mailto:hello@cubitx.in">Contact</a>

@@ -21,7 +21,7 @@ test("public URLs resolve to distinct search-ready documents", () => {
     assert.ok(!titles.has(title));
     titles.add(title);
   }
-  assert.ok(titles.size >= 13);
+  assert.ok(titles.size >= 20);
   assert.match(read("account.html"), /noindex/);
 });
 test("landing schema and brand assets are present", () => {
@@ -32,6 +32,18 @@ test("landing schema and brand assets are present", () => {
   assert.equal(graph[0].name, "CubitX");
   for (const name of ["social.jpg", "cubitx-logo.jpg", "cubitx-icon.png"])
     assert.ok(existsSync("dist/" + name));
-  for (const link of ["lights", "balance", "crossing", "earth", "orbit"])
+  for (const link of ["puddle", "buddy", "bill", "earth", "orbit"])
     assert.ok(html.includes('href="/discover/' + link + '"'));
+});
+
+test("age paths and family conversations remain separate", () => {
+  const junior = read("pages/home.html"),
+    senior = read("pages/challenge.html");
+  for (const id of ["puddle", "mango", "shade", "buddy", "bill"])
+    assert.ok(junior.includes('href="/discover/' + id + '"'));
+  assert.ok(!junior.includes("/discover/crossing"));
+  for (const id of ["lights", "balance", "crossing"])
+    assert.ok(senior.includes("/discover/" + id));
+  assert.ok(read("pages/dinner.html").includes("One question over dinner"));
+  assert.doesNotMatch(read("index.html"), /thinking games/i);
 });

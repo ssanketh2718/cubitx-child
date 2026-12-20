@@ -5,6 +5,34 @@
       "destination": "/privacy.html"
     },
     {
+      "source": "/discover/bill",
+      "destination": "/pages/discover-bill.html"
+    },
+    {
+      "source": "/discover/buddy",
+      "destination": "/pages/discover-buddy.html"
+    },
+    {
+      "source": "/discover/shade",
+      "destination": "/pages/discover-shade.html"
+    },
+    {
+      "source": "/discover/mango",
+      "destination": "/pages/discover-mango.html"
+    },
+    {
+      "source": "/discover/puddle",
+      "destination": "/pages/discover-puddle.html"
+    },
+    {
+      "source": "/dinner",
+      "destination": "/pages/dinner.html"
+    },
+    {
+      "source": "/challenge",
+      "destination": "/pages/challenge.html"
+    },
+    {
       "source": "/home",
       "destination": "/pages/home.html"
     },

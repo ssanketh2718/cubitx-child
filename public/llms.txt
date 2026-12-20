@@ -1,10 +1,20 @@
 # CubitX
 
-> Free interactive logic games and chapter-based Thinking Sheets for children. Public games require no sign-in.
+> CubitX helps children practise independent thinking, judgment and empathy through everyday missions, family conversations and syllabus-based activities.
 
-## Games
+## Tier 1 · Classes 5–7
 
-- [Missions](https://www.cubitx.in/home): General logic games independent of any textbook.
+- [Day 1](https://www.cubitx.in/home): The picnic.
+- [Wet mat](https://www.cubitx.in/discover/puddle): Check evidence.
+- [Mango](https://www.cubitx.in/discover/mango): Share fairly.
+- [Shadow](https://www.cubitx.in/discover/shade): Make and test a prediction.
+- [Quiet friend](https://www.cubitx.in/discover/buddy): Listen before acting.
+- [Picnic bill](https://www.cubitx.in/discover/bill): Verify a fictional AI answer.
+- [Dinner questions](https://www.cubitx.in/dinner): One question and an optional follow-up for parents.
+
+## Tier 2 · Classes 8–10
+
+- [Longer missions](https://www.cubitx.in/challenge)
 - [Lantern Valley](https://www.cubitx.in/discover/lights): A switching and pattern puzzle.
 - [River Rescue](https://www.cubitx.in/discover/crossing): A river crossing puzzle.
 - [Hidden Weight](https://www.cubitx.in/discover/balance): Reasoning with a balance beam.

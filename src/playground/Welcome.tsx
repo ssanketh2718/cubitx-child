@@ -12,7 +12,7 @@ import { Lantern, Tile, Valley } from "./Art";
 import "./welcome.css";
 
 function FirstPuzzle() {
-  const [lights, set] = useState(17);
+  const [lights, set] = useState(27);
   const won = lights === 31;
   return (
     <div className="first-game">
@@ -24,7 +24,7 @@ function FirstPuzzle() {
             aria-pressed={!!(lights & (1 << i))}
             aria-label={"Lantern " + (i + 1)}
             disabled={won}
-            onClick={() => set(lights ^ (((7 << i) >> 1) & 31))}
+            onClick={() => set(lights ^ (1 << i))}
           >
             <Lantern lit={!!(lights & (1 << i))} />
           </button>
@@ -32,18 +32,18 @@ function FirstPuzzle() {
       </div>
       <div className="fox-says">
         <div aria-live="polite">
-          <b>{won ? "You lit the valley!" : "Can you light all five?"}</b>
+          <b>{won ? "You lit the valley!" : "Which lantern is dark?"}</b>
           <span>
             {won
-              ? "How did you choose your switch?"
-              : lights === 17
-                ? "Tap one. Its neighbours switch too."
+              ? "What did you notice first?"
+              : lights === 27
+                ? "Tap the one that needs light."
                 : lights.toString(2).split("1").length -
                   1 +
                   " of 5 glowing. Try another switch."}
           </span>
         </div>
-        <button aria-label="Reset lanterns" onClick={() => set(17)}>
+        <button aria-label="Reset lanterns" onClick={() => set(27)}>
           <RotateCcw size={18} />
         </button>
       </div>
@@ -56,27 +56,28 @@ export function Welcome() {
       <section className="front">
         <div className="pitch">
           <small>
-            <Sparkles size={17} /> THINKING GAMES FOR KIDS
+            <Sparkles size={17} /> CRITICAL THINKING　 /　 CLASSES 5–10
           </small>
           <h1>
-            Big thinking.
+            AI can answer.
             <br />
-            <span>Little adventures.</span>
+            <span>What do you think?</span>
           </h1>
           <p>
-            Can you rescue a hen, balance a mystery box or light up a valley?
-            Try an idea, see what changes and find your own way through.
+            Give children a moment to form their own ideas. CubitX helps them
+            ask questions, check clues and explain a choice, even when an
+            instant answer is a tap away.
           </p>
           <div className="actions">
-            <Link to="/home" className="primary">
-              <Play size={17} fill="currentColor" /> Explore missions
+            <Link to="/discover/puddle" className="primary">
+              <Play size={17} fill="currentColor" /> Start Day 1 · Classes 5–7
             </Link>
             <Link to="/sheets">
               <BookOpen size={19} /> Thinking Sheets
             </Link>
           </div>
           <div className="free">
-            5 free activities · No sign-in or card needed
+            <Link to="/challenge">Classes 8–10 · Tier 2 missions →</Link>
           </div>
         </div>
         <FirstPuzzle />
@@ -85,21 +86,20 @@ export function Welcome() {
         <h2>What are you curious about?</h2>
         <div className="columns">
           <div className="panel mint">
-            <Tile kind="crossing" />
             <small>
-              <Compass size={18} /> MISSIONS
+              <Compass size={18} /> MISSIONS　 /　 CLASSES 5–7
             </small>
-            <h3>Can everyone cross safely?</h3>
+            <h3>Who got the picnic mat wet?</h3>
             <p>
-              Plan each trip across a river, spot a pattern in the lanterns or
-              work out the weight of a box. No textbook needed.
+              Investigate a leak, share a mango and make a giant shadow. Then
+              help a friend join in and check an AI helper’s bill.
             </p>
-            <Link to="/discover/crossing">
-              Try River Rescue <ArrowRight />
+            <Link to="/home?tier=1">
+              See all five Day 1 missions <ArrowRight />
             </Link>
             <div>
-              <Link to="/discover/lights">Lantern Valley</Link> ·{" "}
-              <Link to="/discover/balance">The Hidden Weight</Link>
+              <Link to="/discover/buddy">A quiet friend</Link> ·{" "}
+              <Link to="/discover/bill">Check the bill</Link>
             </div>
           </div>
           <div className="panel blue-sheet">
@@ -125,28 +125,67 @@ export function Welcome() {
       <section className="conversation">
         <div>
           <small>FOR PARENTS</small>
-          <h2>Ask about the move that changed everything.</h2>
+          <h2>Keep the conversation going over dinner.</h2>
           <p>
-            In River Rescue, your child may bring the hen back across the river.
-            Ask why. That one move can tell you more about their plan than the
-            final answer.
+            Ask one question, give your child time and listen for their reason.
+            Share a different idea of your own. Let them question you too.
           </p>
-          <Link to="/family">
-            Explore the family journal <ArrowRight />
+          <Link to="/dinner">
+            Pick a dinner question <ArrowRight />
           </Link>
         </div>
         <div className="panel">
-          <small>TRY THIS CONVERSATION</small>
-          <h3>“Why take the hen back?”</h3>
+          <small>TONIGHT’S QUESTION</small>
+          <h3>“Is an equal share always fair?”</h3>
           <details>
-            <summary>See one possible explanation</summary>
+            <summary>Try one more question</summary>
             <p>
-              “If I leave the dog with the hen, it’ll chase her. I can take her
-              back, bring the grain over and come back for her last.”
+              “If your friend missed lunch, would you share your mango
+              differently? Why?”
             </p>
-            <b>What would you do if the boat could carry two?</b>
           </details>
         </div>
+      </section>
+      <section className="practice">
+        <h2>What children practise</h2>
+        <p>
+          Critical thinking starts with a good question. Personal growth shows
+          up in everyday choices, like listening to a friend or admitting a
+          first guess missed a clue.
+        </p>
+        <details>
+          <summary>Ask questions and spot missing information</summary>
+          <p>
+            A wet mat is a clue. What would you check before deciding who
+            spilled something?
+          </p>
+        </details>
+        <details>
+          <summary>Give reasons, use evidence and spot weak claims</summary>
+          <p>
+            Check what went into a picnic bag before trusting an AI-generated
+            total. Point to the prices that support your answer.
+          </p>
+        </details>
+        <details>
+          <summary>Consider trade-offs, revise an idea and reflect</summary>
+          <p>
+            Try a different way to share. Explain what changed your mind, or why
+            your first plan still makes sense.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Practise empathy, confidence and independent judgment
+          </summary>
+          <p>
+            Ask Noor how she wants to join in. Respect her answer. We describe
+            what a child tried without assigning a personality type.
+          </p>
+        </details>
+        <p>
+          <Link to="/family">Explore the family journal →</Link>
+        </p>
       </section>
       <section className="panel teacher-strip">
         <div>
@@ -162,13 +201,13 @@ export function Welcome() {
         </Link>
       </section>
       <section className="answers">
-        <h2>Before you play</h2>
+        <h2>Questions from families</h2>
         <details>
           <summary>What is CubitX?</summary>
           <p>
-            CubitX is a collection of interactive logic games and
-            curriculum-based activities for children. Missions practise planning
-            and reasoning. Thinking Sheets focus on textbook chapters.
+            CubitX helps children practise thinking for themselves through
+            everyday missions, family conversations and syllabus-based Thinking
+            Sheets.
           </p>
         </details>
         <details>
@@ -180,9 +219,9 @@ export function Welcome() {
           </p>
         </details>
         <details>
-          <summary>Can my child play without an account?</summary>
+          <summary>Can my child try a mission without an account?</summary>
           <p>
-            Yes. All three featured missions and both visual Thinking Sheets are
+            Yes. All eight featured missions and both visual Thinking Sheets are
             free. Guest attempts stay on the screen and disappear when you
             leave. A parent account is required to save work to a family
             journal.

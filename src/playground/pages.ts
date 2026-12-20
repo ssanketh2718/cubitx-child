@@ -1,12 +1,40 @@
 export const site = "https://www.cubitx.in";
 export const pages: Record<string, [string, string]> = {
   "/": [
-    "CubitX | Free thinking games for kids and Class 5 EVS activities",
-    "Play logic games without signing in. Try interactive Maharashtra Class 5 EVS Thinking Sheets, printable activities and questions for parents.",
+    "CubitX | Critical thinking and personal growth for children",
+    "Help children think independently in the age of AI. Explore everyday missions for Classes 5–10, family conversations and syllabus-based Thinking Sheets.",
   ],
   "/home": [
-    "Free logic games for kids | CubitX Missions",
-    "Light five lanterns, plan a river crossing and balance a mystery weight in three free problem-solving games.",
+    "Day 1 missions for Classes 5–7 | CubitX",
+    "Explore five gentle picnic missions about evidence, fairness, prediction, empathy and checking an AI answer.",
+  ],
+  "/challenge": [
+    "Classes 8–10 | CubitX Tier 2 missions",
+    "Try River Rescue, Lantern Valley and Hidden Weight to practise planning, reasoning and checking predictions.",
+  ],
+  "/dinner": [
+    "Dinner questions for curious families | CubitX",
+    "Seven conversation starters for parents and children. Ask one question and listen together.",
+  ],
+  "/discover/puddle": [
+    "The wet picnic mat | CubitX Day 1",
+    "Look under the cup and check the bottle. What made the picnic mat wet?",
+  ],
+  "/discover/mango": [
+    "The last mango slice | CubitX Day 1",
+    "Share three mango slices between two friends and discuss what makes a share fair.",
+  ],
+  "/discover/shade": [
+    "A giant shadow | CubitX Day 1",
+    "Predict what will happen when you move a toy closer to a torch. Slide it to test your idea.",
+  ],
+  "/discover/buddy": [
+    "A quiet friend | CubitX Day 1",
+    "Ask a friend about joining a cricket match and think of ways to include someone with a sore ankle.",
+  ],
+  "/discover/bill": [
+    "Check an AI answer | CubitX Day 1",
+    "Read the picnic price tags and find out whether an AI helper got the total right.",
   ],
   "/sheets": [
     "Maharashtra Class 5 EVS Thinking Sheets | CubitX",
@@ -17,7 +45,7 @@ export const pages: Record<string, [string, string]> = {
     "Light five lanterns by switching their neighbours. Try three patterns, undo a move and find the rule.",
   ],
   "/discover/crossing": [
-    "River Rescue | River crossing logic puzzle | CubitX",
+    "River Rescue | Classes 8–10 planning mission | CubitX",
     "Ferry a dog, a hen and grain across a river. Plan which passenger goes first and who must come back.",
   ],
   "/discover/balance": [
@@ -41,8 +69,8 @@ export const pages: Record<string, [string, string]> = {
     "Project a free Class 5 EVS activity, print a teacher card and discuss why day and night change.",
   ],
   "/family": [
-    "Thinking games for families | CubitX",
-    "Try a river crossing puzzle with your child and explore a sample conversation about how they chose their next move.",
+    "Family conversations and journals | CubitX",
+    "Explore a sample journal entry and help children check AI answers and explain their own ideas.",
   ],
   "/terms": [
     "Family plan and support | CubitX",

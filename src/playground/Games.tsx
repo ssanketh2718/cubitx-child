@@ -11,7 +11,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Lantern, Valley } from "./Art";
+import { dayOne, First, isFirst } from "./DayOne";
 export const activities = {
+  ...dayOne,
   lights: [
     "Lantern Valley",
     "Light up all five lanterns.",
@@ -48,6 +50,7 @@ export const syllabus = (id: Slug) => id === "earth" || id === "orbit";
 export type Evidence = { task: Slug; detail: string };
 type Finish = (detail: string) => void;
 export function Game({ task, finish }: { task: Slug; finish: Finish }) {
+  if (isFirst(task)) return <First id={task} finish={finish} />;
   return task === "lights" ? (
     <Lights finish={finish} />
   ) : task === "crossing" ? (

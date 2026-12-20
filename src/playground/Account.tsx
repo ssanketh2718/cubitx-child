@@ -1,3 +1,4 @@
+import { Dinner } from "./Dinner";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../core/auth/AuthContext";
@@ -91,7 +92,9 @@ function StaffLogin() {
     >
       <h2>School sign in</h2>
       <p>Use the staff email approved by your coordinator.</p>
-      {!import.meta.env.VITE_SUPABASE_URL && <p role="status">Staff sign-in needs a connected school server.</p>}
+      {!import.meta.env.VITE_SUPABASE_URL && (
+        <p role="status">Staff sign-in needs a connected school server.</p>
+      )}
       <label>
         Staff email
         <input
@@ -114,7 +117,10 @@ function StaffLogin() {
           />
         </label>
       )}
-      <button className="primary" disabled={busy || !import.meta.env.VITE_SUPABASE_URL}>
+      <button
+        className="primary"
+        disabled={busy || !import.meta.env.VITE_SUPABASE_URL}
+      >
         {sent ? "Verify code" : "Send sign-in code"}
       </button>
       {sent && (
@@ -227,8 +233,12 @@ export function School() {
             <Printer />
             Print teacher card
           </button>
-          <p><Link to="/paper">Print pupil activity →</Link></p>
-          <a href="mailto:hello@cubitx.in?subject=CubitX%20school%20pilot">Request a school pilot →</a>
+          <p>
+            <Link to="/paper">Print pupil activity →</Link>
+          </p>
+          <a href="mailto:hello@cubitx.in?subject=CubitX%20school%20pilot">
+            Request a school pilot →
+          </a>
         </div>
       </div>
     </>
@@ -338,8 +348,19 @@ export function Family() {
             ? activeChild.name + "’s journal"
             : "See the thinking behind a choice."}
         </h1>
-        <p>Review an actual attempt, then ask one question at home.</p>
+        <p>
+          Let your child try an idea before asking AI. At dinner, ask what made
+          them think so.
+        </p>
       </div>
+      <Dinner />
+      {ready && (
+        <p>
+          <Link to="/try-at-home">
+            More family conversations and observations →
+          </Link>
+        </p>
+      )}
       <div className="columns">
         <div className="panel">
           {ready ? (
@@ -418,18 +439,19 @@ export function Family() {
             </>
           ) : (
             <>
-              <small>EXAMPLE　 /　 RIVER RESCUE</small>
-              <h2>Why bring the hen back?</h2>
+              <small>DAY 1　 /　 SAMPLE JOURNAL</small>
+              <h2>“I checked the price tags.”</h2>
               <p>
-                A child takes the hen across, returns alone, then ferries the
-                dog. Now the hen needs a ride back to keep it safe.
+                An AI helper says two snacks cost ₹20. Your child notices that
+                the bill includes juice nobody packed. The banana and bun cost
+                ₹15 together.
               </p>
               <p>
-                Ask your child to show what would happen if the boat came back
-                empty.
+                Ask which clue they would show someone who still thinks the
+                first answer is right.
               </p>
-              <Link className="primary" to="/discover/crossing">
-                Try together <ArrowRight />
+              <Link className="primary" to="/discover/bill">
+                Try it together <ArrowRight />
               </Link>
             </>
           )}
@@ -441,12 +463,13 @@ export function Family() {
           <h2>
             {paid
               ? "Your annual plan is active"
-              : "Play free. Go deeper together."}
+              : "Think together at home."}
           </h2>
           <p>
-            All five featured activities are free. Family access includes the
-            full guided case library and expanded thinking profile, plus five
-            family challenges to play away from the screen.
+            The five Day 1 missions, three Tier 2 challenges and two visual
+            Thinking Sheets are free. Family access includes the full guided
+            case library and expanded thinking profile, plus five family
+            challenges to play away from the screen.
           </p>
           {!paid && (
             <>
@@ -473,7 +496,10 @@ export function Family() {
                   ? "Continue to Razorpay"
                   : "Payments currently closed"}
               </button>
-              <button disabled={busy || !import.meta.env.VITE_SUPABASE_URL} onClick={() => void buy(true)}>
+              <button
+                disabled={busy || !import.meta.env.VITE_SUPABASE_URL}
+                onClick={() => void buy(true)}
+              >
                 Check payment status
               </button>
               <p role="status">{payment}</p>

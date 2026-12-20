@@ -3,7 +3,7 @@
 The app extends the existing Vite/React repository. Preview with Node 24, npm ci, npm run build and npm run preview. Use a Vercel staging project for /api/checkout. The Vite static preview cannot process payments. Do not point a preview at production accounts.
 
 ## What to try
-- Open /home signed out. Finish Lantern Valley, River Rescue and Hidden Weight. Free play needs no account. The prompts refer only to this attempt.
+- Open /home signed out for the picnic. Use /challenge for Lantern Valley, River Rescue and Hidden Weight. Guest access needs no account. The prompts refer only to this attempt.
 - /sheets contains Maharashtra Standard Five EVS Part One chapters 1 and 2. /paper opens a print layout. Check the current classroom edition against https://books.ebalbharati.in/pdfs/503000541.pdf. The previous chapter bank is /chapters for signed-in learners. /baseline and /parent preserve the guided cases and earlier analysis. Existing activity records remain separate from the new journal.
 - /family shows an example for visitors. With a consented account and selected child, save a finished task and check the matching journal tab. Switch children, delete an entry and verify after reload. The browser PIN is a convenience on a shared device. The authenticated account is the access boundary. Sign out before handing a shared device to another household.
 - /schools uses invited staff email OTP. /teacher is an alias. Try the classroom projector and print a card. Class mode suppresses journal saves. No demo counts appear as real data.
@@ -24,3 +24,6 @@ The app extends the existing Vite/React repository. Preview with Node 24, npm ci
 ## Content and pilot
 Commission general games independently of textbooks. For each, author a visual action, feedback, retry and one family conversation. Only commission a sheet with a board, class, edition, chapter reference, teacher key and printable equivalent. Review with a subject teacher before release. Add new task identifiers to the database constraint, class report and UI catalogue together. Rotate the featured mission only when the next game has passed keyboard, mobile and comprehension checks.
 Run two classroom pilots and a separate family group. Ask children who initiated the second visit. Ask families to describe a concrete decision. Measure teacher preparation minutes, missing participation, authentic purchases and reasons for leaving. Never equate a completed game with a cognitive gain.
+
+## Day 1 update
+The featured catalogue now has five Tier 1 picnic missions for Classes 5–7, three Tier 2 challenges for Classes 8–10, two visual EVS sheets and seven family conversation starters. Use /home?tier=1, /challenge and /dinner. The earlier case library is separate. Apply 202612200002_day_one.sql after 202612200001_cubitx.sql for new journal entries and school counts. For disposable database tests insert both migrations, in that order, at the marker in tests/roles.sql. Verify that a new mission stays out of school reporting until shared. Assess the age fit with children before making claims about learning impact.
