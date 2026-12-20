@@ -59,17 +59,15 @@ export function Welcome() {
             <Sparkles size={17} /> CRITICAL THINKING　 /　 CLASSES 5–10
           </small>
           <h1>
-            AI can answer.
-            <br />
-            <span>What do you think?</span>
+            AI can give your child an instant answer.{" "}
+            <span>But who will teach them to think?</span>
           </h1>
           <p>
-            Give children a moment to form their own ideas. CubitX helps them
-            ask questions, check clues and explain a choice, even when an
-            instant answer is a tap away.
+            Let your child guess first. Watch them test a paper bridge, check
+            the clues and tell you what changed their mind.
           </p>
           <div className="actions">
-            <Link to="/discover/puddle" className="primary">
+            <Link to="/home?tier=1&day=1&step=1" className="primary">
               <Play size={17} fill="currentColor" /> Start Day 1 · Classes 5–7
             </Link>
             <Link to="/sheets">
@@ -89,15 +87,16 @@ export function Welcome() {
             <small>
               <Compass size={18} /> MISSIONS　 /　 CLASSES 5–7
             </small>
-            <h3>Who got the picnic mat wet?</h3>
+            <h3>Can paper hold four coins?</h3>
             <p>
-              Investigate a leak, share a mango and make a giant shadow. Then
-              help a friend join in and check an AI helper’s bill.
+              Start in English, Marathi or Hindi. Over five days, move from
+              spotting clues to checking a bold claim.
             </p>
             <Link to="/home?tier=1">
-              See all five Day 1 missions <ArrowRight />
+              See all five days <ArrowRight />
             </Link>
             <div>
+              Extra practice · <Link to="/discover/puddle">The wet mat</Link> ·{" "}
               <Link to="/discover/buddy">A quiet friend</Link> ·{" "}
               <Link to="/discover/bill">Check the bill</Link>
             </div>
@@ -125,7 +124,7 @@ export function Welcome() {
       <section className="conversation">
         <div>
           <small>FOR PARENTS</small>
-          <h2>Keep the conversation going over dinner.</h2>
+          <h2>A little time together at dinner.</h2>
           <p>
             Ask one question, give your child time and listen for their reason.
             Share a different idea of your own. Let them question you too.
@@ -136,13 +135,10 @@ export function Welcome() {
         </div>
         <div className="panel">
           <small>TONIGHT’S QUESTION</small>
-          <h3>“Is an equal share always fair?”</h3>
+          <h3>“If our home could tell one funny story, what would it say?”</h3>
           <details>
             <summary>Try one more question</summary>
-            <p>
-              “If your friend missed lunch, would you share your mango
-              differently? Why?”
-            </p>
+            <p>“Who would tell it differently?”</p>
           </details>
         </div>
       </section>
@@ -221,11 +217,20 @@ export function Welcome() {
         <details>
           <summary>Can my child try a mission without an account?</summary>
           <p>
-            Yes. All eight featured missions and both visual Thinking Sheets are
-            free. Guest attempts stay on the screen and disappear when you
-            leave. A parent account is required to save work to a family
-            journal.
+            Yes. All five Day 1 missions, picnic extras, three Tier 2 challenges
+            and both visual Thinking Sheets are free. Guest attempts stay on the
+            screen and disappear when you leave. A parent account is required to
+            save work to a family journal.
           </p>
+        </details>
+        <details>
+          <summary>What does a family pass cost?</summary>
+          <p>
+            Sign in for two free missions on each of Days 2–5. A pass opens all
+            five per day. The first child is ₹149 a month or ₹999 for 365 days.
+            The second and third each get 20% off. No auto-renewal.
+          </p>
+          <Link to="/family">See family plans →</Link>
         </details>
         <details>
           <summary>What do schools see?</summary>

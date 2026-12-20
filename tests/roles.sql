@@ -34,7 +34,8 @@ assert (select count(*) from cx_work)=0;
 assert (select total=2 and sheet is null from cx_class_report());
 end $$;
 reset role;
-insert into children select gen_random_uuid(),'00000000-0000-0000-0000-000000000001' from generate_series(1,8);
+insert into parents select gen_random_uuid(),true from generate_series(1,8);
+insert into children select id,id from parents where id not in (select id from children);
 insert into cx_roster select id,'00000000-0000-0000-0000-000000000010',now() from children on conflict do nothing;
 insert into cx_orders(account,state,valid_until) values('00000000-0000-0000-0000-000000000001','paid',now()+interval '1 day');
 set role authenticated;
@@ -52,3 +53,14 @@ set app.uid='00000000-0000-0000-0000-000000000001';
 update cx_work set shared=true where task='bill';
 set app.uid='00000000-0000-0000-0000-000000000002';
 do $$ begin assert (select mission=1 and both_paths=1 from cx_class_report()); end $$;
+reset role;
+insert into children select gen_random_uuid(),'00000000-0000-0000-0000-000000000001' from generate_series(1,2);
+do $$ begin
+ begin
+ insert into children values(gen_random_uuid(),'00000000-0000-0000-0000-000000000001');
+ raise exception 'fourth profile accepted';
+ exception when check_violation then null; end;
+end $$;
+set role authenticated;
+set app.uid='00000000-0000-0000-0000-000000000001';
+insert into cx_work(child_id,task,detail) values(auth.uid(),'d5m5','I checked the sample.');

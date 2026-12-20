@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Scissors,
-  MessageCircle,
   CircleHelp,
   Undo2,
   Droplets,
@@ -55,8 +54,8 @@ export function DayList() {
   return (
     <section className="daylist">
       <div className="panel dayhead">
-        <small>DAY 1　 /　 THE PICNIC</small>
-        <h1>Let’s pack a little curiosity.</h1>
+        <small>EXTRA　 /　 THE PICNIC</small>
+        <h2>Let’s pack a little curiosity.</h2>
         <p>
           Start with a clue. Take your time. You can stop after any mission.
         </p>
@@ -82,16 +81,6 @@ export function DayList() {
           </Link>
         );
       })}
-      <Link to="/dinner" className="step">
-        <span>
-          <MessageCircle />
-        </span>
-        <div>
-          <small>AT HOME</small>
-          <h3>Tonight’s dinner question</h3>Take turns asking each other.
-        </div>
-        <ArrowRight />
-      </Link>
     </section>
   );
 }
@@ -493,8 +482,8 @@ function Bill({ finish }: Done) {
   return (
     <>
       <p>
-        We packed a banana and a bun. Which total matches the two snacks? Build the bill before
-        you see the AI helper’s answer.
+        We packed a banana and a bun. Which total matches the two snacks? Build
+        the bill before you see the AI helper’s answer.
       </p>
       <div className="board prices">
         {["Banana", "Bun", "Juice"].map((v, i) => (
@@ -570,7 +559,10 @@ function Bill({ finish }: Done) {
       )}
       {answer >= 2 && (
         <>
-          <p>A pretend AI helper says, “You owe ₹20.” Which total matches the two snacks?</p>
+          <p>
+            A pretend AI helper says, “You owe ₹20.” Which total matches the two
+            snacks?
+          </p>
           <div className="tools">
             <button
               onClick={() => {

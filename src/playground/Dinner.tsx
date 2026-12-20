@@ -1,45 +1,48 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MessageCircle, ArrowRight, ChevronLeft } from "lucide-react";
-import { dayOne, order } from "./DayOne";
 export const prompts = [
   [
-    dayOne.puddle[3],
-    "How could we tell without lifting the glass?",
-    "Welcome two possible explanations before testing one.",
+    "If our home could tell one funny story, what would it say?",
+    "Who would tell it differently?",
+    "You can go first.",
   ],
   [
-    dayOne.mango[3],
-    "What would you ask each person before sharing?",
-    "Let your child decide what fairness means in this situation.",
+    "Which smell brings back a happy memory?",
+    "Who was there?",
+    "Share a memory from when you were small.",
   ],
   [
-    dayOne.shade[3],
-    "What could we move to make it small again?",
-    "Let your child direct a pretend experiment with their hands.",
+    "If we could invent a family holiday, what would we celebrate?",
+    "What would we call it?",
+    "Silly ideas count.",
   ],
   [
-    dayOne.buddy[3],
-    "What if they say they want quiet time?",
-    "Practise asking once and respecting the answer.",
+    "What is something you wish adults remembered about being a child?",
+    "When did you last feel that way?",
+    "Just listen.",
   ],
   [
-    dayOne.bill[3],
-    "Could you show me how you would check our grocery bill?",
-    "Let them check one item. An AI answer can also be right.",
+    "If our family had a secret handshake, how would it start?",
+    "What sound goes with it?",
+    "Try it together.",
   ],
   [
-    "If every clock in our home stopped, how would we know it was morning?",
-    "Would your clue still work on a rainy day?",
-    "Share an idea yourself and invite your child to challenge it.",
+    "What tiny thing made you smile today?",
+    "Who else might enjoy it?",
+    "A little moment is enough.",
   ],
   [
-    "What made you change your mind today?",
-    "Was there something you still felt unsure about?",
-    "Go first. Tell a small true story about something you reconsidered.",
+    "Which family tradition would you keep forever?",
+    "What new one could we start?",
+    "Everyone can choose a different one.",
   ],
 ];
-export function Dinner({ initial = 0 }: { initial?: number }) {
-  const [i, show] = useState(initial);
+export function Dinner() {
+  const [i, show] = useState(0);
+  useEffect(
+    () => show(Math.floor((Date.now() + 19800000) / 86400000) % prompts.length),
+    [],
+  );
   const [question, follow, nudge] = prompts[i];
   return (
     <section className="panel dinner">
@@ -48,7 +51,7 @@ export function Dinner({ initial = 0 }: { initial?: number }) {
         {prompts.length}
       </small>
       <h2>“{question}”</h2>
-      <p>Give them time to think. {nudge}</p>
+      <p>{nudge}</p>
       <details key={i}>
         <summary>One follow-up if they’re curious</summary>
         <p>“{follow}”</p>
@@ -64,7 +67,6 @@ export function Dinner({ initial = 0 }: { initial?: number }) {
           Another question <ArrowRight />
         </button>
       </div>
-      {order[i] && <small>FROM DAY 1 · {dayOne[order[i]][0]}</small>}
     </section>
   );
 }

@@ -1,0 +1,277 @@
+import { useState } from "react";
+import {
+  TreeDeciduous,
+  Sun,
+  Flower,
+  Apple,
+  Book,
+  GlassWater,
+  Backpack,
+} from "lucide-react";
+const labels = [
+  "Add a coin|Fold|Unfold|Start over|In this model, folds help the paper hold more coins. Try both shapes.|Sun|Cover|Wait an hour|Change just one thing. Compare the water left in A and B.|Pack a book, water and lunch. Stay under 2 kg.|Book|Water|Lunch|Toy|Small bottle|Big bottle|Ready to go! Can you pack it another way?|Turn the box|A star and a fish can both be on the same box.|What would you like to find out?|Look in the branches, on the ground and in the sky.|Talk about it or write here|What did you notice?|Try the next one|Save my work|I wonder…|Back|The bridge bent!|Try it|Which shape will hold 4 coins?|Flat|Folded|Shade|Open|What could you change next?|How could you find out?|Different views can both be true.|Can both friends be right?|Yes|No|One sees a star. One sees a fish.|How many coins can you add?",
+  "एक नाणे ठेव|घडी घाल|घडी उघड|पुन्हा कर|या प्रयोगात घडीचा कागद जास्त नाणी पेलतो. दोन्ही करून बघ.|ऊन|झाकण ठेव|एक तास थांब|एकच गोष्ट बदल. दोन्ही कपांत किती पाणी उरले ते बघ.|पुस्तक, पाणी आणि डबा भर. वजन 2 किलोपेक्षा कमी हवे.|पुस्तक|पाणी|डबा|खेळणे|लहान बाटली|मोठी बाटली|झाले! अजून एका पद्धतीने भरता येईल का?|खोका फिरव|एकाच खोक्यावर तारा आणि मासा असू शकतात.|तुला काय शोधायचे आहे?|फांद्या, जमीन आणि आकाश बघ.|बोलून सांग किंवा इथे लिही|काय दिसले?|पुढे|जतन कर|माझा प्रश्न…|मागे|कागद वाकला!|करून बघ|4 नाणी कोणता कागद पेलेल?|सपाट|घडीचा|सावली|झाकण काढ|आणखी काय बदलशील?|कसे शोधशील?|दोघांचेही बरोबर असू शकते.|दोघेही बरोबर असू शकतात का?|हो|नाही|एकाला तारा दिसतो. दुसऱ्याला मासा.|किती नाणी ठेवता येतील?",
+  "एक सिक्का रखो|तह करो|तह खोलो|फिर से|इस प्रयोग में तह किया कागज़ ज़्यादा सिक्के संभालता है। दोनों आज़माओ।|धूप|ढक्कन लगाओ|एक घंटा रुको|एक चीज़ बदलो। दोनों कप में बचा पानी देखो।|किताब, पानी और खाना रखो। वज़न 2 किलो से कम रखो।|किताब|पानी|खाना|खिलौना|छोटी बोतल|बड़ी बोतल|हो गया! क्या कोई दूसरा तरीका है?|डिब्बा घुमाओ|एक ही डिब्बे पर तारा और मछली हो सकते हैं।|क्या जानना चाहोगे?|टहनियाँ, ज़मीन और आसमान देखो।|बताओ या यहाँ लिखो|क्या देखा?|आगे|सहेजें|मेरा सवाल…|पीछे|पुल झुक गया!|आज़माओ|4 सिक्के कौन संभालेगा?|सपाट|तह किया|छाँव|ढक्कन हटाओ|अब क्या बदलोगे?|कैसे पता लगाओगे?|दोनों सही हो सकते हैं।|क्या दोनों सही हो सकते हैं?|हाँ|नहीं|एक को तारा दिखता है। दूसरे को मछली।|कितने सिक्के रख सकते हो?",
+].map((s) => s.split("|"));
+export function Hands({
+  i,
+  l,
+  finish,
+}: {
+  i: number;
+  l: number;
+  finish: (s: string) => void;
+}) {
+  const t = labels[l],
+    [n, set] = useState(0),
+    [mode, toggle] = useState(false),
+    [tries, mark] = useState(0),
+    [guess, pick] = useState(""),
+    [note, write] = useState(""),
+    [ask, question] = useState("");
+  const cap = mode ? 6 : 1,
+    bent = n > cap,
+    k = mode ? 2 : 1;
+  const weights = [600, 700, 500, 400, 350],
+    mass = weights.reduce((s, w, j) => s + (n & (1 << j) ? w : 0), 0);
+  const ready = [
+    tries === 3,
+    n > 0,
+    !!(n & 1 && n & 4 && n & 18 && mass < 2000),
+    tries > 0,
+    n > 0,
+  ][i];
+  const names = [t[10], t[15], t[12], t[13], t[14]];
+  const log = [
+    t[4],
+    "A 7/10 · B " + (mode ? 10 : 7) + "/10",
+    names.filter((_, j) => n & (1 << j)).join(", ") + " · " + mass + " g",
+    t[18],
+    t[20],
+  ][i];
+  return (
+    <section>
+      {(i === 0 || i === 3) && (
+        <>
+          <h3>{i ? t[40] : t[29]}</h3>
+          {i === 3 && <p>{t[37]}</p>}
+          <div className="tools">
+            {(i ? [t[38], t[39]] : [t[30], t[31]]).map((s) => (
+              <button
+                key={s}
+                aria-pressed={guess === s}
+                disabled={!!guess}
+                onClick={() => pick(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="bench">
+        {i === 0 && (
+          <>
+            <svg viewBox="0 0 340 158" aria-hidden="true">
+              <path d="M24 148V97H78V148M262 148V97H316V148" fill="#6451bd" />
+              <path
+                stroke="#233067"
+                strokeWidth="5"
+                fill="none"
+                d={
+                  bent
+                    ? "M18 94H78Q170 190 262 94H322"
+                    : mode
+                      ? "M18 94l19 -9 19 9 19 -9 19 9 19 -9 19 9 19 -9 19 9 19 -9 19 9 19 -9 19 9 19 -9 19 9 19 -9 19 9"
+                      : "M18 94H322"
+                }
+              />
+              {Array.from({ length: n }, (_, j) => (
+                <rect
+                  key={j}
+                  x="150"
+                  y={(bent ? 131 : 80) - j * 10}
+                  width="40"
+                  height="10"
+                  rx="5"
+                  fill="#ffc83e"
+                  stroke="#9a5915"
+                />
+              ))}
+            </svg>
+            <b aria-live="polite">
+              {mode ? t[31] : t[30]} · {n} {bent ? t[27] : ""}
+            </b>
+            <div className="tools">
+              <button
+                disabled={bent || !guess}
+                onClick={() => {
+                  set(n + 1);
+                  if (n + 1 > cap) mark(tries | k);
+                }}
+              >
+                {t[0]}
+              </button>
+              <button
+                disabled={!guess}
+                onClick={() => {
+                  toggle(!mode);
+                  set(0);
+                }}
+              >
+                {mode ? t[2] : t[1]}
+              </button>
+            </div>
+            {guess && !ready && <p>{t[41]}</p>}
+          </>
+        )}
+        {i === 1 && (
+          <>
+            <p>{t[8]}</p>
+            <div className="cups">
+              {[n ? 7 : 10, n ? (mode ? 10 : 7) : 10].map((x, j) => (
+                <div key={j}>
+                  {<Sun />}
+                  <div
+                    style={{
+                      background:
+                        "linear-gradient(to top,#57bced " +
+                        x * 10 +
+                        "%,white 0)",
+                      borderTop: mode && j ? "7px solid #3c4088" : "none",
+                    }}
+                  />
+                  {j ? "B" : "A"} · {x}/10
+                </div>
+              ))}
+            </div>
+            <div className="tools">
+              <button
+                onClick={() => {
+                  toggle(!mode);
+                  set(0);
+                }}
+              >
+                B · {mode ? t[33] : t[6]}
+              </button>
+              <button onClick={() => set(1)} disabled={!!n}>
+                {t[7]}
+              </button>
+            </div>
+          </>
+        )}
+        {i === 2 && (
+          <>
+            <h3>{t[9]}</h3>
+            <Backpack size={54} />
+            <p aria-live="polite">{mass} g / 2000 g</p>
+            <progress max={2000} value={mass} />
+            <div className="tools">
+              {names.map((s, j) => {
+                const Icon = [Book, GlassWater, Apple, Flower, GlassWater][j];
+                return (
+                  <button
+                    key={s}
+                    aria-pressed={!!(n & (1 << j))}
+                    onClick={() =>
+                      set((n ^ (1 << j)) & ~(j === 1 ? 16 : j === 4 ? 2 : 0))
+                    }
+                  >
+                    <Icon />
+                    {s} · {weights[j]} g
+                  </button>
+                );
+              })}
+            </div>
+            {ready && <b>{t[16]}</b>}
+          </>
+        )}
+        {i === 3 && (
+          <>
+            <div
+              className="turnbox"
+              style={{
+                transform:
+                  "rotateX(-13deg) rotateY(" + (mode ? -90 : 0) + "deg)",
+              }}
+            >
+              <div>★</div>
+              <div>🐟</div>
+            </div>
+            <button
+              disabled={!guess}
+              onClick={() => {
+                toggle(!mode);
+                mark(1);
+              }}
+            >
+              {t[17]}
+            </button>
+            {tries > 0 && <p>{t[18]}</p>}
+          </>
+        )}
+        {i === 4 && (
+          <>
+            <h3>{t[19]}</h3>
+            <p>{t[20]}</p>
+            <div className="grove">
+              <TreeDeciduous size={178} fill="#6cc78c" />
+              {["🐦", "🐜", "☁️"].map((s, j) => (
+                <button
+                  key={j}
+                  aria-pressed={!!(n & (1 << j))}
+                  onClick={() => set(n | (1 << j))}
+                >
+                  {n & (1 << j) ? ["🪺", "🍂", "🌧️"][j] : s}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      {ready && (
+        <>
+          {i < 4 && (
+            <>
+              <p>{i === 0 ? t[4] : t[22]}</p>
+              <textarea
+                maxLength={110}
+                placeholder={t[21]}
+                aria-label={t[22]}
+                value={note}
+                onChange={(e) => write(e.target.value)}
+              />
+            </>
+          )}
+          <label>
+            {i === 4 ? t[25] : t[34]}
+            <textarea
+              maxLength={100}
+              placeholder={t[21]}
+              value={ask}
+              onChange={(e) => question(e.target.value)}
+            />
+          </label>
+          {i === 4 && <p>{t[35]}</p>}
+          <button
+            className="primary"
+            onClick={() =>
+              finish(
+                [
+                  guess && "First → " + guess,
+                  "Observed → " + log,
+                  note.trim() && "Reason → " + note.trim(),
+                  ask.trim() && "Question → " + ask.trim(),
+                ]
+                  .filter(Boolean)
+                  .join("\n"),
+              )
+            }
+          >
+            {t[23]} →
+          </button>
+        </>
+      )}
+    </section>
+  );
+}

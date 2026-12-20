@@ -1,3 +1,4 @@
+import { SheetPack } from "./SheetPack";
 import { useState, useEffect } from "react";
 import { Link, NavLink, useParams, useLocation } from "react-router-dom";
 import {
@@ -19,7 +20,8 @@ import { Tile, Valley } from "./Art";
 import "@fontsource-variable/nunito/index.css";
 import "./studio.css";
 import { Dinner } from "./Dinner";
-import { DayList, isFirst, order } from "./DayOne";
+import { Programme } from "./Programme";
+import { isFirst, order } from "./DayOne";
 import "./day.css";
 import { Welcome } from "./Welcome";
 
@@ -60,6 +62,7 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
         <Card id="orbit" />
         <Card id="earth" />
       </div>
+      <SheetPack />
       <div className="tools">
         <Link to="/paper">
           <Printer />
@@ -92,33 +95,13 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
           </div>
         </>
       ) : (
-        <DayList />
+        <Programme key={new URLSearchParams(search).get("day")} />
       )}
       {signed && (
         <div className="panel mint">
-          <h2>Explore the earlier case library</h2>
-          <p>
-            Your previous guided cases and responses are still available here.
-          </p>
           <Link to="/baseline">Open guided cases →</Link>
         </div>
       )}
-      <div className="columns">
-        <Link to="/family" className="panel amber">
-          <Heart />
-          <h3>
-            For parents <ArrowUpRight />
-          </h3>
-          See a worked example and a question to ask at dinner.
-        </Link>
-        <Link className="panel mint" to="/schools">
-          <GraduationCap />
-          <h3>
-            For schools <ArrowUpRight />
-          </h3>
-          Project a class activity and review participation.
-        </Link>
-      </div>
     </>
   );
 }
@@ -142,13 +125,13 @@ function Player({ id, classroom }: { id: Slug; classroom: boolean }) {
           {syllabus(id)
             ? "CLASS 5 EVS　 /　 CHAPTER "
             : first
-              ? "DAY 1 · CLASSES 5–7 / "
+              ? "PICNIC · CLASSES 5–7 / "
               : "CLASSES 8–10 / "}
           {topic}
         </small>
         <h1>{name}</h1>
         {first && (
-          <nav className="daynav" aria-label="Day one missions">
+          <nav className="daynav" aria-label="Picnic missions">
             {order.map((step, i) => (
               <Link
                 key={step}
@@ -178,7 +161,6 @@ function Player({ id, classroom }: { id: Slug; classroom: boolean }) {
                     Next · {activities[next][0]} <ArrowRight />
                   </Link>
                 )}
-                <Link to={"/dinner?question=" + index}>Ask at dinner</Link>
               </div>
             )}
             <div className="tools">
@@ -247,11 +229,13 @@ export default function Studio() {
   const { pathname, search } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, search]);
   const { task } = useParams();
   const signed = !!session && !!activeChild && hasConsent;
   const id =
     task && Object.hasOwn(activities, task) ? (task as Slug) : undefined;
+  const kid =
+    !!id || ["/home", "/challenge", "/paper", "/sheets"].includes(pathname);
   const school = ["/teacher", "/schools"].includes(pathname);
   return (
     <div className="studio">
@@ -267,20 +251,22 @@ export default function Studio() {
               [Heart, "Parents", "/family"],
               [GraduationCap, "Schools", "/schools"],
             ] as const
-          ).map(([Icon, label, to]) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                isActive || (to === "/home" && pathname === "/challenge")
-                  ? "current"
-                  : ""
-              }
-            >
-              <Icon size={18} />
-              {label}
-            </NavLink>
-          ))}
+          )
+            .slice(0, kid ? 2 : 4)
+            .map(([Icon, label, to]) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  isActive || (to === "/home" && pathname === "/challenge")
+                    ? "current"
+                    : ""
+                }
+              >
+                <Icon size={18} />
+                {label}
+              </NavLink>
+            ))}
         </nav>
         {session ? (
           <details className="account">
@@ -315,14 +301,7 @@ export default function Studio() {
               Pick one, put the phone away and take turns. Let your child ask
               you something too.
             </p>
-            <Dinner
-              initial={Math.max(
-                0,
-                order.indexOf(
-                  order[Number(new URLSearchParams(search).get("question"))],
-                ),
-              )}
-            />
+            <Dinner />
             <p>
               <Link to="/family">For parents →</Link>
             </p>
@@ -335,9 +314,12 @@ export default function Studio() {
           <div className="panel">
             <h1>Family plan & support</h1>
             <p>
-              Adults can buy 365 days of access to guided cases and expanded
-              family reports for ₹999. There is no automatic renewal. Free play
-              remains available without payment.
+              The first child costs ₹149 for one calendar month or ₹999 for 365
+              days. Each additional child gets 20% off. A parent can have up to
+              3 children. The price is based on profiles at payment. Children
+              added during a pass share its remaining time and count at renewal.
+              There is no automatic renewal. Free play remains available without
+              payment.
             </p>
             <p>
               For cancellation, refund review, payment issues or data requests,
@@ -354,15 +336,22 @@ export default function Studio() {
           <Library sheets={pathname === "/sheets"} signed={signed} />
         )}
       </main>
-      <footer>
-        <Link className="brand" to="/">
-          <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />
-        </Link>
-        <Link to="/dinner">Ask at dinner</Link>
-        <a href="/privacy">Privacy</a>
-        <Link to="/terms">Terms & refunds</Link>
-        <a href="mailto:hello@cubitx.in">Contact</a>
-      </footer>
+      {!kid && (
+        <footer>
+          <Link className="brand" to="/">
+            <img
+              src="/cubitx-logo.jpg"
+              alt="CubitX"
+              width="1126"
+              height="392"
+            />
+          </Link>
+          <Link to="/dinner">Ask at dinner</Link>
+          <a href="/privacy">Privacy</a>
+          <Link to="/terms">Terms & refunds</Link>
+          <a href="mailto:hello@cubitx.in">Contact</a>
+        </footer>
+      )}
     </div>
   );
 }

@@ -1,7 +1,27 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 export const config = { api: { bodyParser: false } };
-const amount = 99900;
+export function price(plan, seats) {
+  if (
+    !["monthly", "annual"].includes(plan) ||
+    !Number.isInteger(seats) ||
+    seats < 1 ||
+    seats > 3
+  )
+    throw Error("invalid plan");
+  return ((plan === "monthly" ? 14900 : 99900) * (10 + 8 * (seats - 1))) / 10;
+}
+export function expires(plan, now = new Date()) {
+  const end = new Date(now);
+  if (plan === "monthly") {
+    const d = end.getUTCDate();
+    end.setUTCMonth(end.getUTCMonth() + 1, 1);
+    const last = new Date(end);
+    last.setUTCMonth(last.getUTCMonth() + 1, 0);
+    end.setUTCDate(Math.min(d, last.getUTCDate()));
+  } else end.setUTCDate(end.getUTCDate() + 365);
+  return end.toISOString();
+}
 export function validSignature(raw, sig, key) {
   if (!key || typeof sig !== "string" || !/^[\da-f]{64}$/i.test(sig))
     return false;
@@ -11,6 +31,7 @@ export function validSignature(raw, sig, key) {
   );
 }
 export function verified(link, row) {
+  const amount = row.amount_paise ?? 99900;
   return (
     row.state === "pending" &&
     !!row.link_id &&
@@ -63,7 +84,8 @@ export default async function handler(req, res) {
   });
   const orders = () => db.from("cx_orders");
   try {
-    let row, account;
+    let row, account, seats, amount;
+    const plan = req.query.plan ?? "annual";
     const webhook = req.headers["x-razorpay-signature"];
     if (webhook) {
       const parts = [];
@@ -114,6 +136,19 @@ export default async function handler(req, res) {
           .limit(1),
       );
       if (paid.length) return res.json({ paid: true });
+      if (req.query.action === "buy") {
+        seats = check(
+          await db.from("children").select("id").eq("parent_id", account),
+        ).length;
+        if (
+          !["monthly", "annual"].includes(plan) ||
+          seats < 1 ||
+          seats > 3 ||
+          Number(req.query.seats) !== seats
+        )
+          return fail(422);
+        amount = price(plan, seats);
+      }
       row = check(
         await orders()
           .select("*")
@@ -122,8 +157,23 @@ export default async function handler(req, res) {
           .maybeSingle(),
       );
     }
-    if (!webhook && req.query.action === "buy" && e.CX_BILLING !== "enabled") return fail(503);
+    if (!webhook && req.query.action === "buy" && e.CX_BILLING !== "enabled")
+      return fail(503);
     if (row) {
+      if (
+        !row.link_id &&
+        !webhook &&
+        Date.now() - Date.parse(row.created_at) > 1900000
+      ) {
+        check(
+          await orders()
+            .update({ state: "expired" })
+            .eq("id", row.id)
+            .eq("state", "pending")
+            .is("link_id", null),
+        );
+        return fail(409);
+      }
       if (!row.link_id) return fail(409);
       const link = await provider("/" + encodeURIComponent(row.link_id));
       if (verified(link, row)) {
@@ -131,7 +181,7 @@ export default async function handler(req, res) {
           await orders()
             .update({
               state: "paid",
-              valid_until: new Date(Date.now() + 365 * 86400000).toISOString(),
+              valid_until: expires(row.plan),
               checkout: null,
             })
             .eq("id", row.id)
@@ -147,9 +197,16 @@ export default async function handler(req, res) {
             .eq("id", row.id)
             .eq("state", "pending"),
         );
-      } else if (link.status === "created" && row.checkout)
+      } else if (link.status === "created" && row.checkout) {
+        if (
+          amount &&
+          (row.amount_paise !== amount ||
+            row.plan !== plan ||
+            row.seats !== seats)
+        )
+          return fail(409);
         return res.json({ url: row.checkout });
-      else return fail(409);
+      } else return fail(409);
     }
     if (req.query.action !== "buy") return res.json({ paid: false });
     if (e.CX_BILLING !== "enabled") return fail(503);
@@ -162,14 +219,17 @@ export default async function handler(req, res) {
     );
     if (recent.length >= 5) return fail(429);
     const order = check(
-      await orders().insert({ account }).select("id").single(),
+      await orders()
+        .insert({ account, plan, seats, amount_paise: amount })
+        .select("id")
+        .single(),
     );
     const link = await provider("", {
       amount,
       currency: "INR",
       accept_partial: false,
       reference_id: order.id,
-      description: "CubitX Family • 365 days",
+      description: `CubitX Family • ${plan} • ${seats} child profile(s)`,
       expire_by: Math.floor(Date.now() / 1000) + 1800,
       callback_url: e.CX_ORIGIN + "/family",
       callback_method: "get",

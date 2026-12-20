@@ -5,8 +5,8 @@ export const pages: Record<string, [string, string]> = {
     "Help children think independently in the age of AI. Explore everyday missions for Classes 5–10, family conversations and syllabus-based Thinking Sheets.",
   ],
   "/home": [
-    "Day 1 missions for Classes 5–7 | CubitX",
-    "Explore five gentle picnic missions about evidence, fairness, prediction, empathy and checking an AI answer.",
+    "Five days of missions for Classes 5–7 | CubitX",
+    "Try five free missions in English, Marathi or Hindi. Follow clues, test ideas and check claims over five days.",
   ],
   "/challenge": [
     "Classes 8–10 | CubitX Tier 2 missions",
@@ -17,23 +17,23 @@ export const pages: Record<string, [string, string]> = {
     "Seven conversation starters for parents and children. Ask one question and listen together.",
   ],
   "/discover/puddle": [
-    "The wet picnic mat | CubitX Day 1",
+    "The wet picnic mat | CubitX Picnic",
     "Look under the cup and check the bottle. What made the picnic mat wet?",
   ],
   "/discover/mango": [
-    "The last mango slice | CubitX Day 1",
+    "The last mango slice | CubitX Picnic",
     "Share three mango slices between two friends and discuss what makes a share fair.",
   ],
   "/discover/shade": [
-    "A giant shadow | CubitX Day 1",
+    "A giant shadow | CubitX Picnic",
     "Predict what will happen when you move a toy closer to a torch. Slide it to test your idea.",
   ],
   "/discover/buddy": [
-    "A quiet friend | CubitX Day 1",
+    "A quiet friend | CubitX Picnic",
     "Ask a friend about joining a cricket match and think of ways to include someone with a sore ankle.",
   ],
   "/discover/bill": [
-    "Check an AI answer | CubitX Day 1",
+    "Check an AI answer | CubitX Picnic",
     "Read the picnic price tags and find out whether an AI helper got the total right.",
   ],
   "/sheets": [

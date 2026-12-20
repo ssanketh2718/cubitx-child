@@ -1,0 +1,255 @@
+.studio .programme {
+  padding-bottom: 48px;
+}
+.studio .days a[aria-current],
+.studio .languages a[aria-current] {
+  background: #4637b5 !important;
+  color: white !important;
+}
+.studio .languages a {
+  font-size: 15px;
+  padding: 5px 14px;
+  min-height: 40px;
+}
+.studio .journey {
+  padding: 28px 6%;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 94% 110%, #ffcb63 0 15%, transparent 15.2%),
+    radial-gradient(circle at 86% 154%, #72dbc0 0 30%, transparent 30.2%),
+    #282364;
+  color: white;
+}
+.studio .journey small {
+  color: #fff2bf;
+}
+.studio .journey h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  margin: 8px 0;
+  max-width: 74%;
+}
+.studio .journey p {
+  color: white;
+  margin: 0;
+}
+.studio .missionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 204px), 1fr));
+  gap: 15px;
+  margin: 22px 0;
+}
+.studio .caseLink {
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 24px;
+  color: #1e2245 !important;
+  background: #e6defe;
+  border-bottom: 5px solid #20155019;
+  transition: transform 0.18s;
+}
+.studio .caseLink:hover {
+  transform: translateY(-4px);
+}
+.studio .caseLink:nth-child(2) {
+  background: #c9f1f3;
+}
+.studio .caseLink:nth-child(3) {
+  background: #ffe8ab;
+}
+.studio .caseLink:nth-child(4) {
+  background: #fddcd0;
+}
+.studio .caseLink:nth-child(5) {
+  background: #c7eedc;
+}
+.studio .caseLink > div,
+.studio .caseTitle {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+}
+.studio .caseLink > svg {
+  margin-top: auto;
+  align-self: flex-end;
+}
+.studio .caseTitle {
+  justify-content: flex-start;
+  margin: 18px 0;
+}
+.studio .caseboard {
+  max-width: 800px;
+  margin: auto;
+}
+.studio .caseTitle h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 0;
+}
+.studio .caseboard textarea {
+  display: block;
+  width: 100%;
+  background: #faf9f4;
+  border: 1px solid #b0aecc;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 8px 0 16px;
+  font: inherit;
+}
+.studio .cluePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.studio .cluePair button {
+  width: 100%;
+  min-height: 120px;
+  flex-direction: column;
+  background: #e4e0ff;
+  color: #272453;
+  border: 2px dashed #9284e7;
+  padding: 12px;
+}
+.studio .cluePair button:nth-child(2) {
+  background: #ffeec7;
+  border-color: #d99532;
+}
+.studio .cluePair button:disabled {
+  opacity: 1;
+  border-style: solid;
+  cursor: default;
+}
+.studio .testScene {
+  width: min(100%, 175px);
+  height: auto;
+}
+.studio .resultCard {
+  padding: 18px;
+  background: #ddf8eb;
+  border-radius: 20px;
+}
+.studio .resultCard label {
+  display: block;
+  margin-top: 15px;
+}
+@media (max-width: 580px) {
+  .studio .days {
+    gap: 5px;
+  }
+  .studio .days a {
+    font-size: 14px;
+    padding: 10px 6px;
+    flex: 1;
+  }
+  .studio .caseboard {
+    padding: 16px;
+  }
+  .studio .caseLink {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 6px 14px;
+  }
+  .studio .caseLink div {
+    grid-row: span 2;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .studio .caseLink > svg {
+    display: none;
+  }
+  .studio .caseLink h3 {
+    margin: 0;
+  }
+}
+.studio .bench {
+  background: linear-gradient(155deg, #ddf5ff, #efebff);
+  border-radius: 24px;
+  padding: 20px;
+  text-align: center;
+  margin: 18px 0;
+}
+.studio .bench > svg {
+  margin: auto;
+  max-width: 400px;
+  width: 100%;
+}
+.studio .bench .tools,
+.studio .cups {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.studio .bench button {
+  background: white;
+  margin: auto;
+}
+.studio .bench button[aria-pressed="true"] {
+  background: #4131ac;
+  color: white;
+}
+.studio .cups > div > div {
+  height: 125px;
+  width: 72px;
+  border: 3px solid #283776;
+  border-radius: 0 0 18px 18px;
+  margin: 10px;
+}
+.studio .cups svg {
+  margin: auto;
+  color: #cb6717;
+}
+.studio .turnbox {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin: 42px auto;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+.studio .turnbox div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  background: #ffb650;
+  transform: translateZ(54px);
+}
+.studio .turnbox div + div {
+  background: #74dddb;
+  transform: rotateY(90deg) translateZ(54px);
+}
+.studio .grove {
+  position: relative;
+  max-width: 320px;
+  margin: auto;
+}
+.studio .grove svg {
+  margin: auto;
+}
+.studio .grove button {
+  position: absolute;
+  left: 31%;
+  top: 32%;
+  padding: 4px;
+  font-size: 27px;
+}
+.studio .grove button:nth-of-type(2) {
+  top: 78%;
+  left: 56%;
+}
+.studio .grove button:last-child {
+  top: 0;
+  left: 76%;
+}
+.studio .front .pitch h1 {
+  font-size: clamp(34px, 4vw, 59px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .turnbox {
+    transition: none;
+  }
+}

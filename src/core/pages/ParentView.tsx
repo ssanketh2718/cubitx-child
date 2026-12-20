@@ -356,7 +356,7 @@ function LockedOverlay({
             : 'bg-[#142033] text-white hover:bg-[#087F80]'
         }`}
       >
-        Unlock Full Brain Map · From ₹{PRICE_INR}/yr →
+        Unlock Full Brain Map · ₹149/month or ₹{PRICE_INR}/yr →
       </button>
     </div>
   );
@@ -837,7 +837,7 @@ export default function ParentView() {
                 </p>
                 <p className="text-xs text-[#586579]">
                   Unlock full step-by-step replays, verbatim quotes, and the
-                  8-area Annual Brain Map (Family ₹{PRICE_INR}/yr — one-time annual payment, zero auto-debit).
+                  8-area Annual Brain Map (Family ₹149/month or ₹{PRICE_INR}/yr, no auto-debit).
                 </p>
               </div>
               <button

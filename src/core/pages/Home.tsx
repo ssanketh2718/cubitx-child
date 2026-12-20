@@ -673,7 +673,7 @@ export default function Home() {
         {trialActive && trialDaysLeft !== null && (
           <div className="cx-hairline-t pt-6 flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-[#586579]">
-              Free Forever includes 2 daily missions + 4 free challenges/chapter · Full access starts at ₹999/year (One-Time)
+              Free Forever includes 2 daily missions + open sample sheets · ₹149/month or ₹999/year
             </p>
             <button
               type="button"

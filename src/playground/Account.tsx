@@ -31,17 +31,11 @@ export function usePaid() {
   return !!uid && owner === uid;
 }
 
-export function Save({ work }: { work: Evidence }) {
+export function Save({ work }: { work: { task: string; detail: string } }) {
   const { activeChild } = useChild();
   const { hasConsent, session } = useAuth();
-  const [state, set] = useState("Save to family journal");
-  if (!session || !hasConsent || !activeChild)
-    return (
-      <p>
-        Guest play stays on this screen.{" "}
-        <Link to={session ? "/home" : "/signin"}>Set up family play</Link>
-      </p>
-    );
+  const [state, set] = useState("Save my work");
+  if (!session || !hasConsent || !activeChild) return null;
   return (
     <>
       <button
@@ -215,7 +209,16 @@ export function School() {
         </div>
         <div className="panel mint teacher-card">
           <small>TEACHER CARD　 /　 CLASS 5 EVS</small>
-          <h2>Try it on a projector</h2>
+          <h2>One 35-minute classroom session</h2>
+          <p>5 min · Project the model and collect predictions.</p>
+          <p>
+            20 min · Take turns moving Earth in pairs. Each child draws the two
+            views.
+          </p>
+          <p>
+            10 min · Compare drawings. Ask why the sky changed while the Sun
+            stayed still.
+          </p>
           <p>
             Ask everyone to draw the sky above A before you turn Earth. Compare
             predictions in pairs.
@@ -275,9 +278,15 @@ function FamilyCards() {
   );
 }
 export function Family() {
-  const { session, hasConsent } = useAuth(),
+  const { session, hasConsent, children } = useAuth(),
     { activeChild } = useChild(),
     paid = usePaid();
+  const [plan, choose] = useState("annual");
+  const seats = Math.max(1, children.length);
+  const total = (
+    ((plan === "monthly" ? 149 : 999) * (10 + 8 * (seats - 1))) /
+    10
+  ).toLocaleString("en-IN", { minimumFractionDigits: seats > 1 ? 2 : 0 });
   const [list, set] = useState<
       (Evidence & { id: string; created_at: string; shared: boolean })[]
     >([]),
@@ -310,12 +319,19 @@ export function Family() {
     notice("Checking with the payment provider…");
     try {
       const res = await fetch(
-        "/api/checkout?action=" + (check ? "status" : "buy"),
+        "/api/checkout?action=" +
+          (check ? "status" : "buy&plan=" + plan + "&seats=" + seats),
         {
           method: "POST",
           headers: { Authorization: "Bearer " + session?.access_token },
         },
       );
+      if (res.status === 409) {
+        notice(
+          "A checkout is already open. Check payment status or wait 30 minutes before changing the plan.",
+        );
+        return;
+      }
       if (!res.ok) throw Error();
       const data = await res.json();
       if (data.paid) {
@@ -338,6 +354,12 @@ export function Family() {
     }
   }
   const items = list.filter((w) => syllabus(w.task) === filter);
+  const attempts = list.filter((w) => /^d[1-5]m[1-5]$/.test(w.task));
+  const unique = new Set(attempts.map((w) => w.task));
+  const changes = attempts.filter((w) => {
+    const [a, b] = w.detail.split("\n");
+    return b?.startsWith("After → ") && a.slice(8) !== b.slice(8);
+  });
   const ready = session && hasConsent && activeChild;
   return (
     <>
@@ -349,18 +371,38 @@ export function Family() {
             : "See the thinking behind a choice."}
         </h1>
         <p>
-          Let your child try an idea before asking AI. At dinner, ask what made
-          them think so.
+          See what your child tried, what they noticed and what they still
+          wonder about.
         </p>
       </div>
-      <Dinner />
-      {ready && (
-        <p>
-          <Link to="/try-at-home">
-            More family conversations and observations →
-          </Link>
-        </p>
+      {ready && attempts.length > 0 && (
+        <section className="panel mint">
+          <h2>
+            Inside the last {list.length} saved{" "}
+            {list.length === 1 ? "entry" : "entries"}
+          </h2>
+          <p>
+            {unique.size} different missions · {changes.length} changed answers
+            in {attempts.filter((w) => w.detail.includes("\nAfter → ")).length}{" "}
+            before-and-after records ·{" "}
+            {attempts.filter((w) => w.detail.includes("\nQuestion →")).length}{" "}
+            entries with a question
+          </p>
+          <div className="tools">
+            {["Notice", "Compare", "Test", "Plan", "Check"].map((x, i) => (
+              <div key={x}>
+                {x} · {[...unique].filter((k) => k[1] === String(i + 1)).length}
+                /5
+              </div>
+            ))}
+          </div>
+          <p>
+            These counts show what your child saved. Keeping a first idea can be
+            as thoughtful as changing it.
+          </p>
+        </section>
       )}
+      <Dinner />
       <div className="columns">
         <div className="panel">
           {ready ? (
@@ -388,10 +430,13 @@ export function Family() {
                   <small>
                     {new Date(w.created_at).toLocaleDateString("en-IN")}
                   </small>
-                  <h3>{activities[w.task][0]}</h3>
-                  <p>{w.detail}</p>
-                  <b>Ask together</b>
-                  <p>{activities[w.task][3]}</p>
+                  <h3>
+                    {activities[w.task]?.[0] ??
+                      "Day " + w.task[1] + " · Mission " + w.task[3]}
+                  </h3>
+                  <p style={{ whiteSpace: "pre-line" }}>{w.detail}</p>
+                  {activities[w.task] && <b>Think about</b>}
+                  <p>{activities[w.task]?.[3]}</p>
                   <button
                     onClick={async () => {
                       if (
@@ -439,19 +484,15 @@ export function Family() {
             </>
           ) : (
             <>
-              <small>DAY 1　 /　 SAMPLE JOURNAL</small>
-              <h2>“I checked the price tags.”</h2>
+              <small>DAY 1 · EXAMPLE</small>
+              <h2>“I thought the flat paper would work.”</h2>
               <p>
-                An AI helper says two snacks cost ₹20. Your child notices that
-                the bill includes juice nobody packed. The banana and bun cost
-                ₹15 together.
+                After seeing the paper bend under two coins, the child chose
+                folded paper. Their own question was “What if I make just one
+                fold?”
               </p>
-              <p>
-                Ask which clue they would show someone who still thinks the
-                first answer is right.
-              </p>
-              <Link className="primary" to="/discover/bill">
-                Try it together <ArrowRight />
+              <Link className="primary" to="/home?tier=1&day=1&step=1">
+                Try the bridge <ArrowRight />
               </Link>
             </>
           )}
@@ -461,20 +502,35 @@ export function Family() {
             <ShieldCheck /> FAMILY ACCESS
           </small>
           <h2>
-            {paid
-              ? "Your annual plan is active"
-              : "Think together at home."}
+            {paid ? "Your family pass is active" : "Think together at home."}
           </h2>
           <p>
-            The five Day 1 missions, three Tier 2 challenges and two visual
-            Thinking Sheets are free. Family access includes the full guided
-            case library and expanded thinking profile, plus five family
-            challenges to play away from the screen.
+            Day 1 is free. Sign in for two free missions per day on Days 2–5. A
+            pass opens all five each day, guided cases and family activities.
+            The first five days are available now.
           </p>
           {!paid && (
             <>
-              <h3>₹999 / 365 days</h3>
-              <p>One payment. No automatic renewal.</p>
+              <div className="tools">
+                {["monthly", "annual"].map((v, j) => (
+                  <button
+                    key={v}
+                    disabled={busy}
+                    aria-pressed={plan === v}
+                    onClick={() => choose(v)}
+                  >
+                    {j ? "₹999 / 365 days" : "₹149 / month"}
+                  </button>
+                ))}
+              </div>
+              <h3>
+                ₹{total} · {seats} {seats === 1 ? "child" : "children"}
+              </h3>
+              <p>
+                Up to 3 children. Each additional child gets 20% off. All linked
+                profiles count at payment. Profiles added later share the
+                remaining time and count at renewal. No automatic renewal.
+              </p>
             </>
           )}
           {!ready ? (
