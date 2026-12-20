@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Hands } from "./Hands";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -32,7 +33,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../core/auth/AuthContext";
 import { useChild } from "../core/auth/ChildContext";
-import { Save } from "./Account";
+import { Sync } from "./Sync";
 import { first } from "./first";
 import { DayList } from "./DayOne";
 import "./programme.css";
@@ -133,6 +134,8 @@ function Mission({
   l: number;
   go: (m: number) => string;
 }) {
+  const [draft, record] = useState(""),
+    [round, restart] = useState(0);
   const [result, report] = useState("");
   const [guess, predict] = useState(-1),
     [seen, open] = useState(0),
@@ -143,7 +146,7 @@ function Mission({
   const t = copy[l],
     r = rows[i],
     options = [r[2], r[3], t[3]],
-    Icon = icons[(day - 1) * 5 + i];
+    Icon = icons[((day - 1) * 5 + i) % icons.length];
   const choice = (final: boolean) => (
     <div className="tools">
       {options.map((x, k) => (
@@ -159,16 +162,27 @@ function Mission({
     </div>
   );
   const detail = [
-    "First → " + options[guess],
-    "After → " + options[answer],
-    why.trim() && "Reason → " + why.trim(),
-    ask.trim() && "Question → " + ask.trim(),
+    "Case → " + r[0],
+    guess >= 0 && "First → " + options[guess],
+    "Clues → " + ((seen & 1) + (seen >> 1)) + "/2",
+    answer >= 0 && "After → " + options[answer],
+    done && "Evidence supports → " + options[Number(r[6])],
+    why.trim().replace(/[\r\n]+/g, " ") &&
+      "Reason → " + why.trim().replace(/[\r\n]+/g, " "),
+    ask.trim().replace(/[\r\n]+/g, " ") &&
+      "Question → " + ask.trim().replace(/[\r\n]+/g, " "),
   ]
     .filter(Boolean)
     .join("\n");
   return (
     <section className="caseboard panel" lang={["en", "mr", "hi"][l]}>
       <Link to={go(0)}>← {t[8]}</Link>
+      <Sync
+        key={round}
+        task={"d" + day + "m" + (i + 1)}
+        detail={day === 1 ? result || draft : guess >= 0 ? detail : ""}
+        complete={day === 1 ? !!result : done}
+      />
       <div className="caseTitle">
         <Icon size={40} />
         <div>
@@ -190,18 +204,25 @@ function Mission({
                 : result}
             </p>
             <div className="tools">
-              <Save work={{ task: "d1m" + (i + 1), detail: result }} />
               <Link
                 className="primary"
                 to={i < 4 ? go(i + 2) : "/home?tier=1&day=2"}
               >
                 {t[7]} →
               </Link>
-              <button onClick={() => report("")}>{t[9]}</button>
+              <button
+                onClick={() => {
+                  record("");
+                  report("");
+                  restart(round + 1);
+                }}
+              >
+                {t[9]}
+              </button>
             </div>
           </div>
         ) : (
-          <Hands {...{ i, l }} finish={report} />
+          <Hands {...{ i, l }} finish={report} record={record} />
         )
       ) : (
         <>
@@ -280,25 +301,22 @@ function Mission({
                 />
               </label>
               <div className="tools">
-                <Save
-                  key={detail}
-                  work={{ task: "d" + day + "m" + (i + 1), detail }}
-                />
                 <Link
                   className="primary"
                   to={
                     i + 1 < rows.length
                       ? go(i + 2)
-                      : day < 5
+                      : day < 30
                         ? "/home?tier=1&day=" + (day + 1)
                         : go(0)
                   }
                 >
-                  {i + 1 === rows.length && day === 5 ? t[8] : t[7]}{" "}
+                  {i + 1 === rows.length && day === 30 ? t[8] : t[7]}{" "}
                   <ArrowRight />
                 </Link>
                 <button
                   onClick={() => {
+                    restart(round + 1);
                     predict(-1);
                     open(0);
                     decide(-1);
@@ -317,10 +335,22 @@ function Mission({
     </section>
   );
 }
+const stages = [
+  "Start here",
+  "Look for details",
+  "Compare fairly",
+  "Change one thing",
+  "Work within limits",
+  "Question the claim",
+];
 export function Programme() {
+  const navigate = useNavigate();
   const { search } = useLocation();
   const params = new URLSearchParams(search);
-  const day = [2, 3, 4, 5].find((d) => String(d) === params.get("day")) ?? 1;
+  const day =
+    Array.from({ length: 29 }, (_, k) => k + 2).find(
+      (d) => String(d) === params.get("day"),
+    ) ?? 1;
   const l =
     day === 1
       ? Math.max(0, ["en", "mr", "hi"].indexOf(params.get("lang") || ""))
@@ -333,7 +363,8 @@ export function Programme() {
     child = activeChild?.id;
   const [content, set] = useState<string[][]>([]),
     [msg, say] = useState("Opening…");
-  const rows = day === 1 ? first[l] : content;
+  const rows =
+    day === 1 ? first[l] : child && token && hasConsent ? content : [];
   const go = (step: number, language = l) =>
     "/home?tier=1&day=" +
     day +
@@ -367,11 +398,28 @@ export function Programme() {
   }, [day, child, token, hasConsent]);
   return (
     <div className="programme">
+      <label className="monthPick">
+        Foundation · Classes 5–7
+        <select
+          aria-label="Choose day"
+          value={day}
+          onChange={(e) => navigate("/home?tier=1&day=" + e.target.value)}
+        >
+          {Array.from({ length: 30 }, (_, k) => (
+            <option key={k} value={k + 1}>
+              Day {k + 1} · {themes[k] || stages[Math.floor(k / 5)]}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="tools days">
-        {themes.map((x, k) => (
+        {Array.from(
+          { length: 5 },
+          (_, i) => Math.floor((day - 1) / 5) * 5 + i,
+        ).map((k) => (
           <Link
             aria-current={day === k + 1 ? "page" : undefined}
-            key={x}
+            key={k}
             to={"/home?tier=1&day=" + (k + 1)}
           >
             {t[1]} {k + 1}
@@ -397,9 +445,13 @@ export function Programme() {
         <>
           <div className="journey">
             <small>
-              {t[1]} {day}　 /　 5
+              {t[1]} {day}　 /　 30
             </small>
-            <h1>{day === 1 ? t[0] : themes[day - 1]}</h1>
+            <h1>
+              {day === 1
+                ? t[0]
+                : themes[day - 1] || stages[Math.floor((day - 1) / 5)]}
+            </h1>
             {!!rows.length && <p>{t[13]}</p>}
             {!session && day > 1 ? (
               <Link to="/signin" className="primary">
@@ -413,7 +465,7 @@ export function Programme() {
           </div>
           <div className="missionGrid">
             {rows.map((r, j) => {
-              const Icon = icons[(day - 1) * 5 + j];
+              const Icon = icons[((day - 1) * 5 + j) % icons.length];
               return (
                 <Link key={j} to={go(j + 1)} className="caseLink">
                   <div>

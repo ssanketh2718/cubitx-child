@@ -6,7 +6,7 @@ export default function Play() {
   const { tier, day, idx } = useParams();
   if (
     Number(day) >= 1 &&
-    Number(day) <= 5 &&
+    Number(day) <= 30 &&
     Number.isInteger(Number(day)) &&
     ["1", "t1", "tier1", "foundation"].includes(tier ?? "") &&
     order[Number(idx)]

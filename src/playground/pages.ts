@@ -5,8 +5,8 @@ export const pages: Record<string, [string, string]> = {
     "Help children think independently in the age of AI. Explore everyday missions for Classes 5–10, family conversations and syllabus-based Thinking Sheets.",
   ],
   "/home": [
-    "Five days of missions for Classes 5–7 | CubitX",
-    "Try five free missions in English, Marathi or Hindi. Follow clues, test ideas and check claims over five days.",
+    "30 days of missions for Classes 5–7 | CubitX",
+    "Try five free missions in English, Marathi or Hindi. Follow clues, test ideas and check claims over 30 days.",
   ],
   "/challenge": [
     "Classes 8–10 | CubitX Tier 2 missions",

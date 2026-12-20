@@ -17,7 +17,7 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import ParentLockModal from "./components/ParentLockModal";
 import { useNavigate } from "react-router-dom";
 const ParentView = lazy(() => import("./pages/ParentView"));
-import TryAtHome from "./pages/TryAtHome";
+
 import WhoIsPlaying from "./pages/WhoIsPlaying";
 import Play from "./pages/Play";
 import Consent from "./pages/Consent";
@@ -48,7 +48,10 @@ export default function App() {
   const dev = import.meta.env.DEV && isDevMode();
 
   const location = useLocation();
-  if (loading && location.pathname !== "/") {
+  if (
+    (loading || (session && hasConsent && kids.length === 1 && !activeChild)) &&
+    location.pathname !== "/"
+  ) {
     return (
       <div className="min-h-screen bg-[#F7F6F1] flex items-center justify-center text-[#142033]">
         <div className="animate-spin rounded-full h-7 w-7 border-2 border-[#142033] border-t-transparent"></div>
@@ -151,8 +154,9 @@ function MainLayout() {
           <Route path="/mission/:id" element={<Mission />} />
           <Route path="/play/:tier/:day/:idx" element={<Play />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/parent" element={<Navigate replace to="/family" />} />
           <Route
-            path="/parent"
+            path="/history"
             element={
               <Adult>
                 <Suspense fallback={<p>Opening profile…</p>}>
@@ -165,7 +169,7 @@ function MainLayout() {
             path="/try-at-home"
             element={
               <Adult>
-                <TryAtHome />
+                <Navigate replace to="/dinner" />
               </Adult>
             }
           />

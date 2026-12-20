@@ -1,14 +1,15 @@
+import { month } from "../content/month.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { week } from "../content/week.mjs";
 export function pack(day, paid) {
-  return week[day - 2]?.slice(0, paid ? 5 : 2);
+  return [...week, ...month][day - 2]?.slice(0, paid ? 5 : 2);
 }
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   const fail = (n) => res.status(n).json({ error: "Unavailable" });
   if (req.method !== "GET") return fail(405);
   const day = Number(req.query.day);
-  if (!Number.isInteger(day) || day < 2 || day > 5) return fail(400);
+  if (!Number.isInteger(day) || day < 2 || day > 30) return fail(400);
   const token = req.headers.authorization;
   if (!token?.startsWith("Bearer ")) return fail(401);
   try {

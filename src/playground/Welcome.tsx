@@ -89,11 +89,11 @@ export function Welcome() {
             </small>
             <h3>Can paper hold four coins?</h3>
             <p>
-              Start in English, Marathi or Hindi. Over five days, move from
+              Start in English, Marathi or Hindi. Over 30 days, move from
               spotting clues to checking a bold claim.
             </p>
             <Link to="/home?tier=1">
-              See all five days <ArrowRight />
+              See all 30 days <ArrowRight />
             </Link>
             <div>
               Extra practice · <Link to="/discover/puddle">The wet mat</Link> ·{" "}
@@ -226,7 +226,7 @@ export function Welcome() {
         <details>
           <summary>What does a family pass cost?</summary>
           <p>
-            Sign in for two free missions on each of Days 2–5. A pass opens all
+            Sign in for two free missions on each of Days 2–30. A pass opens all
             five per day. The first child is ₹149 a month or ₹999 for 365 days.
             The second and third each get 20% off. No auto-renewal.
           </p>

@@ -136,6 +136,7 @@ export function AuthProvider({
   const [parent, setParent] = useState<ParentProfile | null>(null);
   const [kids, setKids] = useState<Child[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadedOwner,setLoadedOwner]=useState("");
   const [dev, setDev] = useState<boolean>(() => isDevMode());
 
   const setSupabaseId = useApp((state) => state.setSupabaseId);
@@ -198,6 +199,7 @@ export function AuthProvider({
 
       if (!currentSession) {
         clearSharedDeviceStorage();
+        setLoadedOwner("");
         setParent(null);
         setKids([]);
         setLoading(false);
@@ -250,6 +252,7 @@ export function AuthProvider({
         console.error('[CubitX Auth] Account loading error:', error);
       } finally {
         if (!cancelled) {
+          setLoadedOwner(session.user.id);
           setLoading(false);
         }
       }
@@ -387,6 +390,7 @@ export function AuthProvider({
     useApp.getState().reset();
     useApp.persist.clearStorage();
     clearSharedDeviceStorage();
+        setLoadedOwner("");
 
     if (dev) {
       disableDevMode();
@@ -482,7 +486,7 @@ export function AuthProvider({
         user: effectiveUser,
         parent: effectiveParent,
         children: effectiveChildren,
-        loading: dev ? false : loading,
+        loading: dev ? false : loading || (!!session && loadedOwner!==session.user.id),
         isDev: dev,
         hasConsent,
 

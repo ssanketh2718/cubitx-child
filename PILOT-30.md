@@ -1,0 +1,16 @@
+# Tier 1 pilot release
+
+This release extends the first month in PROGRAMME.md. Days 1–5 introduce observation, alternatives, testing, planning and checking a claim. Days 6–10 emphasise detail and uncertainty, 11–15 comparable measures, 16–20 isolating changes, 21–25 constraints, 26–30 checking claims. This is a common Classes 5–7 progression. It does not yet adapt to individual attainment. Day 1 has five interactive activities in three languages. Days 2–5 use 20 English cases. Days 6–30 add 25 authored cases plus 100 templated English practice variations. Each day includes an authored case in its two free slots. Check the repeated templates with children before describing them as original experiences.
+
+## Deployment order
+
+1. In the intended Supabase project inspect applied migrations. Apply only missing migrations in order from 202612200001 through 202612200004_sync.sql. Never rerun applied files. The fourth migration assumes the third and adds cx_record_work, draft state, version and tasks through day 30. The production schema and prior migration status were unavailable during development.
+2. Verify with two consenting test households in staging. Use separate accounts. Check the first guess, interrupted answer, final answer and child question. Confirm one row per attempt, a new row for replay and isolation between households. Verify that a draft never counts for school participation. tests/roles.sql is a disposable local fixture only.
+3. Verify the app environment, paid and free receipts, logout, account switching, storage disabled, slow network and reconnect. Confirm a returning user can see saved answers on another device. Deploy the branch only after database checks. Roll back the frontend first if required, retaining the additional columns and saved work.
+4. Test unassisted with children in each class before scaling. Observe time to first interaction, scrolling, misread words, repeated guesses, independent explanations and transfer to a new context. Test Marathi and Hindi with native readers.
+
+## Interpretation and privacy
+
+The journal shows a child's response. Free summaries show seven days. Complete adds date windows, evidence agreement before and after viewing clues, changes, a question collection and printing. The last 500 entries are considered. No reliable percentile, trait or cognitive level can be inferred. Explanations are optional. For manual review look for the observation, how it supports the idea, and what could change the conclusion. Record insufficient evidence when a child skips writing. No external language model receives text.
+
+Guests remain unsaved. Signed-in profiles with consent use a UUID per attempt. Pending work is buffered on the device in local storage for retries for up to 24 hours, cleaned on sync passes, or memory only when storage is blocked. Pending text is accessible to users of that browser profile. Avoid shared devices for sensitive entries. Clearing storage, closing a memory-only tab, expiration or failure before the first write can lose unsynced work. A synced draft is visible in the journal, not a resumable simulation. Existing picnic and syllabus players save completed work only. The earlier standalone guided library and profile pages remain legacy surfaces.

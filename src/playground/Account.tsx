@@ -1,3 +1,4 @@
+import { Growth } from "./Growth";
 import { Dinner } from "./Dinner";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -13,6 +14,7 @@ export function usePaid() {
   const [owner, set] = useState("");
   useEffect(() => {
     let active = true;
+    let expiry: number | undefined;
     if (uid)
       void supabase
         .from("cx_orders")
@@ -22,36 +24,27 @@ export function usePaid() {
         .gt("valid_until", new Date().toISOString())
         .limit(1)
         .then(({ data }) => {
-          if (active) set(data?.length ? uid : "");
+          if (active) {
+            set(data?.length ? uid : "");
+            if (
+              data?.length &&
+              Date.parse(data[0].valid_until) - Date.now() < 2147483647
+            )
+              expiry = window.setTimeout(
+                () => set(""),
+                Math.min(
+                  2147483647,
+                  Math.max(0, Date.parse(data[0].valid_until) - Date.now()),
+                ),
+              );
+          }
         });
     return () => {
       active = false;
+      clearTimeout(expiry);
     };
   }, [uid]);
   return !!uid && owner === uid;
-}
-
-export function Save({ work }: { work: { task: string; detail: string } }) {
-  const { activeChild } = useChild();
-  const { hasConsent, session } = useAuth();
-  const [state, set] = useState("Save my work");
-  if (!session || !hasConsent || !activeChild) return null;
-  return (
-    <>
-      <button
-        disabled={state === "Saved" || state === "Saving…"}
-        onClick={async () => {
-          set("Saving…");
-          const { error } = await supabase
-            .from("cx_work")
-            .insert({ ...work, child_id: activeChild.id });
-          set(error ? "Could not save · Retry" : "Saved");
-        }}
-      >
-        {state}
-      </button>
-    </>
-  );
 }
 
 function StaffLogin() {
@@ -288,22 +281,37 @@ export function Family() {
     10
   ).toLocaleString("en-IN", { minimumFractionDigits: seats > 1 ? 2 : 0 });
   const [list, set] = useState<
-      (Evidence & { id: string; created_at: string; shared: boolean })[]
+      (Evidence & {
+        id: string;
+        created_at: string;
+        shared: boolean;
+        finished?: boolean;
+      })[]
     >([]),
     [msg, say] = useState("Loading your journal…"),
     [payment, notice] = useState(""),
     [busy, wait] = useState(false),
     [filter, pick] = useState(false);
   const id = activeChild?.id;
+  const [refresh, bump] = useState(0);
+  useEffect(() => {
+    const update = () => bump((v) => v + 1);
+    window.addEventListener("cx-confirmed", update);
+    window.addEventListener("focus", update);
+    return () => {
+      window.removeEventListener("cx-confirmed", update);
+      window.removeEventListener("focus", update);
+    };
+  }, []);
   useEffect(() => {
     let live = true;
     if (id && hasConsent)
       void supabase
         .from("cx_work")
-        .select("id,task,detail,created_at,shared")
+        .select("*")
         .eq("child_id", id)
         .order("created_at", { ascending: false })
-        .limit(100)
+        .limit(500)
         .then(({ data, error }) => {
           if (live) {
             say(error ? "Journal unavailable. Please try again later." : "");
@@ -313,7 +321,7 @@ export function Family() {
     return () => {
       live = false;
     };
-  }, [id, hasConsent]);
+  }, [id, hasConsent, refresh]);
   async function buy(check = false) {
     wait(true);
     notice("Checking with the payment provider…");
@@ -354,12 +362,7 @@ export function Family() {
     }
   }
   const items = list.filter((w) => syllabus(w.task) === filter);
-  const attempts = list.filter((w) => /^d[1-5]m[1-5]$/.test(w.task));
-  const unique = new Set(attempts.map((w) => w.task));
-  const changes = attempts.filter((w) => {
-    const [a, b] = w.detail.split("\n");
-    return b?.startsWith("After → ") && a.slice(8) !== b.slice(8);
-  });
+
   const ready = session && hasConsent && activeChild;
   return (
     <>
@@ -375,33 +378,7 @@ export function Family() {
           wonder about.
         </p>
       </div>
-      {ready && attempts.length > 0 && (
-        <section className="panel mint">
-          <h2>
-            Inside the last {list.length} saved{" "}
-            {list.length === 1 ? "entry" : "entries"}
-          </h2>
-          <p>
-            {unique.size} different missions · {changes.length} changed answers
-            in {attempts.filter((w) => w.detail.includes("\nAfter → ")).length}{" "}
-            before-and-after records ·{" "}
-            {attempts.filter((w) => w.detail.includes("\nQuestion →")).length}{" "}
-            entries with a question
-          </p>
-          <div className="tools">
-            {["Notice", "Compare", "Test", "Plan", "Check"].map((x, i) => (
-              <div key={x}>
-                {x} · {[...unique].filter((k) => k[1] === String(i + 1)).length}
-                /5
-              </div>
-            ))}
-          </div>
-          <p>
-            These counts show what your child saved. Keeping a first idea can be
-            as thoughtful as changing it.
-          </p>
-        </section>
-      )}
+      <Growth list={list} paid={paid} ready={!!ready} />
       <Dinner />
       <div className="columns">
         <div className="panel">
@@ -422,17 +399,29 @@ export function Family() {
               <p>
                 {msg ||
                   (!items.length
-                    ? "No saved work here yet. Choose Save after playing."
+                    ? "No saved work here yet. Work appears here after sync."
                     : "")}
               </p>
               {items.map((w) => (
-                <article key={w.id}>
+                <details key={w.id}>
+                  <summary>
+                    {w.finished === false ? "Draft · " : ""}
+                    {activities[w.task]?.[0] ??
+                      "Day " +
+                        w.task.slice(1, -2) +
+                        " · Mission " +
+                        w.task.at(-1)}{" "}
+                    · {new Date(w.created_at).toLocaleDateString("en-IN")}
+                  </summary>
                   <small>
                     {new Date(w.created_at).toLocaleDateString("en-IN")}
                   </small>
                   <h3>
                     {activities[w.task]?.[0] ??
-                      "Day " + w.task[1] + " · Mission " + w.task[3]}
+                      "Day " +
+                        w.task.slice(1, -2) +
+                        " · Mission " +
+                        w.task.at(-1)}
                   </h3>
                   <p style={{ whiteSpace: "pre-line" }}>{w.detail}</p>
                   {activities[w.task] && <b>Think about</b>}
@@ -478,9 +467,9 @@ export function Family() {
                   >
                     Delete
                   </button>
-                </article>
+                </details>
               ))}
-              <Link to="/parent">Open detailed thinking profile →</Link>
+              <Link to="/history">Earlier guided case history →</Link>
             </>
           ) : (
             <>
@@ -497,7 +486,7 @@ export function Family() {
             </>
           )}
         </div>
-        <div className="panel amber">
+        <div id="plans" className="panel amber">
           <small>
             <ShieldCheck /> FAMILY ACCESS
           </small>
@@ -505,9 +494,9 @@ export function Family() {
             {paid ? "Your family pass is active" : "Think together at home."}
           </h2>
           <p>
-            Day 1 is free. Sign in for two free missions per day on Days 2–5. A
+            Day 1 is free. Sign in for two free missions per day on Days 2–30. A
             pass opens all five each day, guided cases and family activities.
-            The first five days are available now.
+            The first 30 days are available now.
           </p>
           {!paid && (
             <>

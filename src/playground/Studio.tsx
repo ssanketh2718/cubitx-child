@@ -1,3 +1,4 @@
+import { Sync, useRetry } from "./Sync";
 import { SheetPack } from "./SheetPack";
 import { useState, useEffect } from "react";
 import { Link, NavLink, useParams, useLocation } from "react-router-dom";
@@ -15,7 +16,7 @@ import {
 import { useAuth } from "../core/auth/AuthContext";
 import { useChild } from "../core/auth/ChildContext";
 import { Game, Reset, activities, syllabus, type Slug } from "./Games";
-import { Family, School, Save } from "./Account";
+import { Family, School } from "./Account";
 import { Tile, Valley } from "./Art";
 import "@fontsource-variable/nunito/index.css";
 import "./studio.css";
@@ -24,6 +25,7 @@ import { Programme } from "./Programme";
 import { isFirst, order } from "./DayOne";
 import "./day.css";
 import { Welcome } from "./Welcome";
+import "./refine.css";
 
 function Card({ id }: { id: Slug }) {
   const [name, desc, topic] = activities[id];
@@ -164,7 +166,7 @@ function Player({ id, classroom }: { id: Slug; classroom: boolean }) {
               </div>
             )}
             <div className="tools">
-              {!classroom && <Save key={detail} work={{ task: id, detail }} />}
+              {!classroom && <Sync key={round} task={id} detail={detail} />}
               <Reset
                 click={() => {
                   set("");
@@ -224,6 +226,7 @@ function Paper() {
   );
 }
 export default function Studio() {
+  useRetry();
   const { session, signOut, hasConsent } = useAuth(),
     { activeChild } = useChild();
   const { pathname, search } = useLocation();
@@ -238,7 +241,7 @@ export default function Studio() {
     !!id || ["/home", "/challenge", "/paper", "/sheets"].includes(pathname);
   const school = ["/teacher", "/schools"].includes(pathname);
   return (
-    <div className="studio">
+    <div className={pathname === "/family" ? "studio grown" : "studio"}>
       <header>
         <Link className="brand" to="/">
           <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />

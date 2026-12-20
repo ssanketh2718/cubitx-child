@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { useState } from "react";
 import {
   TreeDeciduous,
@@ -17,9 +18,11 @@ export function Hands({
   i,
   l,
   finish,
+  record,
 }: {
   i: number;
   l: number;
+  record: (s: string) => void;
   finish: (s: string) => void;
 }) {
   const t = labels[l],
@@ -49,6 +52,17 @@ export function Hands({
     t[18],
     t[20],
   ][i];
+  const detail = [
+    guess && "First → " + guess,
+    ready ? "Observed → " + log : "Exploring",
+    note.trim() && "Reason → " + note.trim().replace(/[\r\n]+/g, " "),
+    ask.trim() && "Question → " + ask.trim().replace(/[\r\n]+/g, " "),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  useLayoutEffect(() => {
+    if (n || tries || mode || guess || note || ask) record(detail);
+  }, [detail, record, n, tries, mode, guess, note, ask]);
   return (
     <section>
       {(i === 0 || i === 3) && (
@@ -253,21 +267,7 @@ export function Hands({
             />
           </label>
           {i === 4 && <p>{t[35]}</p>}
-          <button
-            className="primary"
-            onClick={() =>
-              finish(
-                [
-                  guess && "First → " + guess,
-                  "Observed → " + log,
-                  note.trim() && "Reason → " + note.trim(),
-                  ask.trim() && "Question → " + ask.trim(),
-                ]
-                  .filter(Boolean)
-                  .join("\n"),
-              )
-            }
-          >
+          <button className="primary" onClick={() => finish(detail)}>
             {t[23]} →
           </button>
         </>

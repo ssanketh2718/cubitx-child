@@ -64,3 +64,14 @@ end $$;
 set role authenticated;
 set app.uid='00000000-0000-0000-0000-000000000001';
 insert into cx_work(child_id,task,detail) values(auth.uid(),'d5m5','I checked the sample.');
+select cx_record_work(auth.uid(),auth.uid(),'d30m5','draft',false,1);
+select cx_record_work(auth.uid(),auth.uid(),'d30m5','final',true,3);
+select cx_record_work(auth.uid(),auth.uid(),'d30m5','late',false,2);
+do $$ begin assert (select detail='final' from cx_work where id=auth.uid()); end $$;
+set app.uid='00000000-0000-0000-0000-000000000002';
+do $$ begin
+ begin
+ perform cx_record_work(auth.uid(),'00000000-0000-0000-0000-000000000001','d1m1','forged',true,3);
+ raise exception 'cross-account write accepted';
+ exception when insufficient_privilege then null; end;
+end $$;
