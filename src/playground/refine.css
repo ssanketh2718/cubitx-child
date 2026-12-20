@@ -154,3 +154,280 @@
     color: #111;
   }
 }
+.studio.studio {
+  background: #f6f8fc;
+  color: #192940;
+  font-weight: 550;
+}
+.studio.studio header {
+  padding: 14px 0;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #dfe6f0;
+}
+.studio.studio header nav a,
+.studio.studio header summary,
+.studio.studio .tools.days a,
+.studio.studio .gradeChoice {
+  font-size: 0.89rem;
+  font-weight: 700;
+}
+.studio.studio .gradeChoice {
+  display: block;
+  text-align: right;
+  margin-bottom: 12px;
+}
+.studio.studio .monthPick {
+  font-size: 0.86rem;
+  color: #40506b;
+}
+.studio.studio .programme {
+  max-width: 1120px;
+  margin: auto;
+}
+.studio.studio .caseboard {
+  border: 1px solid #dfe5ef;
+  box-shadow: 0 14px 38px #2339630a;
+  border-radius: 22px;
+  background: white;
+  padding: clamp(16px, 3vw, 32px);
+  margin: 12px auto 36px;
+  max-width: 744px;
+}
+.studio.studio .caseboard > a,
+.studio.studio .caseboard small {
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+}
+.studio.studio .caseboard h1 {
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-weight: 800;
+  margin: 10px 0;
+}
+.studio.studio .caseboard :is(h2, h3) {
+  font:
+    700 1.1rem/1.4 "Nunito Variable",
+    sans-serif;
+  margin: 10px 0;
+}
+.studio.studio .caseboard .caseTitle {
+  margin: 10px 0;
+  gap: 10px;
+}
+.studio.studio .caseTitle > svg {
+  width: 30px;
+}
+.studio.studio .caseboard button {
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.studio.studio .days {
+  justify-content: center;
+}
+.studio.studio .days a {
+  border: 1px solid #dce2ef;
+  background: white;
+  border-radius: 12px;
+}
+.studio.studio .journey {
+  margin-top: 18px;
+  background:
+    radial-gradient(circle at 89% 120%, #ffd178 0 12%, transparent 12.2%),
+    radial-gradient(circle at 89% 120%, #52bfb9 0 20%, transparent 20.2%),
+    linear-gradient(115deg, #142f54, #344e94);
+  padding: 25px 32px;
+}
+.studio.studio .caseLink {
+  background: white;
+  border: 1px solid #dfe6f0;
+  box-shadow: 0 6px 18px #25396308;
+  font-size: 0.95rem;
+  border-radius: 20px;
+}
+.studio.studio .caseLink > div > svg {
+  padding: 9px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: #e7e9ff;
+  color: #4f48ab;
+}
+.studio.studio .caseLink:nth-child(even) > div > svg {
+  background: #d7f5ef;
+  color: #127b71;
+}
+.studio.studio .caseLink:nth-child(3) > div > svg {
+  background: #fff0ce;
+  color: #9e5b02;
+}
+.studio.studio .caseLink h3 {
+  font-weight: 800;
+}
+.studio.studio .leagueBox {
+  background: white;
+  border: 1px solid #dce5ed;
+  padding: 20px;
+  border-radius: 18px;
+  margin: 18px 0;
+}
+.studio.studio .leagueBox input {
+  padding: 10px;
+  border: 1px solid #b9c9d7;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.studio.studio .arenas,
+.studio.studio .weekReport {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.studio.studio .arena {
+  text-align: center;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, #e4efff 0 51%, transparent 51%),
+    repeating-linear-gradient(90deg, #efd1a4 0 35px, #dbb988 35px 37px);
+  padding: 14px 6px;
+}
+.studio.studio .rug {
+  background:
+    linear-gradient(180deg, #e4efff 0 51%, transparent 51%),
+    repeating-linear-gradient(45deg, #a4dad3 0 7px, #91cec5 7px 11px);
+}
+.studio.studio .arena svg {
+  max-width: 212px;
+  width: 100%;
+  margin: auto;
+}
+.studio.studio .arena .tools {
+  justify-content: center;
+  margin: 9px 0 0;
+  gap: 4px;
+}
+.studio.studio .arena button {
+  padding: 8px 11px;
+  background: white;
+  color: #273a54;
+}
+.studio.studio .arena button[aria-pressed="true"] {
+  background: #1e3658;
+  color: white;
+}
+.studio.studio .spinGame > .primary {
+  margin: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .whirl {
+    transform-origin: 100px 133px;
+    animation: turnTop 0.3s linear 6;
+  }
+  @keyframes turnTop {
+    0%,
+    100% {
+      transform: rotate(-9deg);
+    }
+    50% {
+      transform: rotate(9deg);
+    }
+  }
+}
+.studio.grown .weekReport {
+  background: #102f40;
+  color: white;
+  border-radius: 20px;
+  align-items: center;
+  padding: clamp(20px, 3vw, 34px);
+  gap: 30px;
+}
+.studio.grown .weekReport :is(p, a, small) {
+  color: #d6f5ef !important;
+  font-size: 0.9rem;
+}
+.studio.grown .weekReport h3 {
+  font-size: 2.35rem;
+  color: white;
+  margin: 12px 0;
+}
+.studio.grown .weekReport h3 span {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.studio.grown .weekReport progress {
+  accent-color: #65dfbd;
+  width: 100%;
+  height: 10px;
+}
+.studio.grown .bars {
+  display: flex;
+  justify-content: space-around;
+  align-items: end;
+  min-height: 124px;
+  font-size: 0.77rem;
+}
+.studio.grown .bars div {
+  text-align: center;
+}
+.studio.grown .bars i {
+  display: block;
+  width: clamp(14px, 2vw, 28px);
+  border-radius: 6px 6px 2px 2px;
+  background: #75ddc3;
+  margin: 5px auto;
+}
+.studio.grown .gxGrid > section:first-child {
+  background: #224a56;
+}
+.studio.grown .intro h1 {
+  font-size: 1.85rem;
+}
+@media (max-width: 650px) {
+  .studio.studio .weekReport {
+    grid-template-columns: 1fr;
+  }
+  .studio.studio .arenas {
+    gap: 6px;
+  }
+  .studio.studio .arena button {
+    font-size: 0.8rem;
+    padding: 5px 7px;
+  }
+  .studio.studio .days a {
+    padding: 7px 4px;
+    font-size: 0.8rem;
+  }
+  .studio.studio header nav a {
+    padding: 8px;
+  }
+  .studio.studio .account summary {
+    max-width: 130px;
+  }
+}
+.studio.grown main .intro{padding:8px 0 0;margin:0 0 12px}
+.studio.grown main .intro p{margin:6px 0;color:#52697c;font-weight:400}
+.studio.grown .gxHead .tools{margin:4px 0}
+.studio.grown .gxHead h2{margin:8px 0}
+.studio.grown .gxHead .tools button{font-size:.85rem;padding:7px 12px;min-height:40px}
+.studio.grown .weekReport progress{display:block;max-width:100%;min-width:0}
+.studio.grown .weekReport section{min-width:0}
+.studio.grown main .weekReport h3{line-height:1.15}
+.studio.grown main .weekReport h3 span{display:block;margin-top:7px}
+.studio.grown main .weekReport p{font-size:.9rem;font-weight:400}
+.studio.grown main .growth .tools button[aria-pressed=true]{background:#176257}
+.studio.grown .growth details summary{white-space:normal}
+@media(max-width:760px){
+.studio.studio header{padding:10px 0;margin-bottom:10px}
+.studio.studio header nav{min-width:0;width:100%;display:flex;gap:2px}
+.studio.studio header nav a{min-width:0;flex:1;white-space:normal;line-height:1.1;text-align:center;padding:6px 2px;font-size:.78rem}
+.studio.studio header:has(+main .caseboard) nav{display:none}
+.studio.studio header .brand img{max-width:102px}
+.studio.studio .account summary{font-size:.82rem;min-height:40px;padding:8px 12px}
+.studio.studio .arena button{padding:6px;font-size:.8rem;min-width:44px}
+.studio.studio .gxGrid,.studio.studio .weekReport{grid-template-columns:minmax(0,1fr)}
+}
+.studio.grown .growth .tools button[aria-pressed=true]{color:white!important}
+.studio.grown .stepNote{display:flex;gap:14px;align-items:center;padding:18px;background:#e2f4ee;border-radius:16px;color:#14463f}
+.studio.grown .stepNote svg{flex-shrink:0}
+.studio.grown .stepNote p{margin:4px 0;font-weight:400}

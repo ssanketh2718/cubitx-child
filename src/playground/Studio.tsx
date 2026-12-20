@@ -1,4 +1,5 @@
 import { Sync, useRetry } from "./Sync";
+import { Navigate } from "react-router-dom";
 import { SheetPack } from "./SheetPack";
 import { useState, useEffect } from "react";
 import { Link, NavLink, useParams, useLocation } from "react-router-dom";
@@ -45,11 +46,9 @@ function Card({ id }: { id: Slug }) {
 function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
   const { activeChild } = useChild();
   const { search, pathname } = useLocation();
-  const senior =
-    pathname === "/challenge" ||
-    (activeChild &&
-      activeChild.class_level >= 8 &&
-      new URLSearchParams(search).get("tier") !== "1");
+  const senior = signed
+    ? Number(activeChild?.class_level) >= 8
+    : pathname === "/challenge";
   return sheets ? (
     <>
       <div className="intro">
@@ -75,14 +74,11 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
     </>
   ) : (
     <>
-      <div className="tools">
-        <Link aria-current={!senior ? "page" : undefined} to="/home?tier=1">
-          Classes 5–7 · Tier 1
+      {!signed && !new URLSearchParams(search).has("step") && (
+        <Link className="gradeChoice" to={senior ? "/home" : "/challenge"}>
+          {senior ? "Explore Classes 5–7" : "Explore Classes 8–10"} →
         </Link>
-        <Link aria-current={senior ? "page" : undefined} to="/challenge">
-          Classes 8–10 · Tier 2
-        </Link>
-      </div>
+      )}
       {senior ? (
         <>
           <h1>Plan a few moves ahead.</h1>
@@ -99,7 +95,7 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
       ) : (
         <Programme key={new URLSearchParams(search).get("day")} />
       )}
-      {signed && (
+      {signed && !new URLSearchParams(search).has("step") && (
         <div className="panel mint">
           <Link to="/baseline">Open guided cases →</Link>
         </div>
@@ -237,6 +233,14 @@ export default function Studio() {
   const signed = !!session && !!activeChild && hasConsent;
   const id =
     task && Object.hasOwn(activities, task) ? (task as Slug) : undefined;
+  if (
+    signed &&
+    activeChild &&
+    activeChild.class_level < 8 &&
+    (pathname === "/challenge" ||
+      ["crossing", "lights", "balance"].includes(id || ""))
+  )
+    return <Navigate replace to="/home" />;
   const kid =
     !!id || ["/home", "/challenge", "/paper", "/sheets"].includes(pathname);
   const school = ["/teacher", "/schools"].includes(pathname);
@@ -281,6 +285,7 @@ export default function Studio() {
               {!school && (
                 <>
                   <Link to="/profile">Profile</Link>
+                  <Link to="/family">Parent access</Link>
                   <Link to="/switch">Switch child</Link>
                 </>
               )}

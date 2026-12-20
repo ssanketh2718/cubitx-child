@@ -1,3 +1,5 @@
+import { Spin } from "./Spin";
+import { League } from "./League";
 import { useNavigate } from "react-router-dom";
 import { Hands } from "./Hands";
 import { useState, useEffect } from "react";
@@ -187,7 +189,7 @@ function Mission({
         <Icon size={40} />
         <div>
           <small>
-            {t[1]} {day}　 /　 {i + 1} · {rows.length}
+            {t[1]} {day}　·　{i + 1} / {rows.length}
           </small>
           <h1>{r[0]}</h1>
         </div>
@@ -247,13 +249,13 @@ function Mission({
                   disabled={guess < 0 || found}
                   onClick={() => open(seen | (1 << b))}
                 >
-                  {<ScanSearch size={34} />}
+                  {<ScanSearch size={24} />}
                   <span>
                     {found
                       ? r[4 + b]
                       : day === 1 && i !== 3
                         ? r[2 + b]
-                        : ["A", "B"][b]}
+                        : ["Open clue 1", "Open clue 2"][b]}
                   </span>
                 </button>
               );
@@ -398,34 +400,38 @@ export function Programme() {
   }, [day, child, token, hasConsent]);
   return (
     <div className="programme">
-      <label className="monthPick">
-        Foundation · Classes 5–7
-        <select
-          aria-label="Choose day"
-          value={day}
-          onChange={(e) => navigate("/home?tier=1&day=" + e.target.value)}
-        >
-          {Array.from({ length: 30 }, (_, k) => (
-            <option key={k} value={k + 1}>
-              Day {k + 1} · {themes[k] || stages[Math.floor(k / 5)]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="tools days">
-        {Array.from(
-          { length: 5 },
-          (_, i) => Math.floor((day - 1) / 5) * 5 + i,
-        ).map((k) => (
-          <Link
-            aria-current={day === k + 1 ? "page" : undefined}
-            key={k}
-            to={"/home?tier=1&day=" + (k + 1)}
-          >
-            {t[1]} {k + 1}
-          </Link>
-        ))}
-      </div>
+      {!rows[i] && (
+        <>
+          <label className="monthPick">
+            Foundation · Classes 5–7
+            <select
+              aria-label="Choose day"
+              value={day}
+              onChange={(e) => navigate("/home?tier=1&day=" + e.target.value)}
+            >
+              {Array.from({ length: 30 }, (_, k) => (
+                <option key={k} value={k + 1}>
+                  Day {k + 1} · {themes[k] || stages[Math.floor(k / 5)]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="tools days">
+            {Array.from(
+              { length: 5 },
+              (_, i) => Math.floor((day - 1) / 5) * 5 + i,
+            ).map((k) => (
+              <Link
+                aria-current={day === k + 1 ? "page" : undefined}
+                key={k}
+                to={"/home?tier=1&day=" + (k + 1)}
+              >
+                {t[1]} {k + 1}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
       {day === 1 && (
         <div className="tools languages">
           {["English", "मराठी", "हिन्दी"].map((x, k) => (
@@ -440,7 +446,16 @@ export function Programme() {
         </div>
       )}
       {rows[i] ? (
-        <Mission key={i + "-" + l} {...{ day, i, rows, l, go }} />
+        day === 3 && i === 1 ? (
+          <section className="caseboard panel">
+            <Link to={go(0)}>← Day 3</Link>
+            <h1>The long spin</h1>
+            <Spin />
+            <Link to={rows[2] ? go(3) : "/home?day=4"}>Continue →</Link>
+          </section>
+        ) : (
+          <Mission key={i + "-" + l} {...{ day, i, rows, l, go }} />
+        )
       ) : (
         <>
           <div className="journey">
@@ -479,6 +494,7 @@ export function Programme() {
               );
             })}
           </div>
+          {child && session && hasConsent && <League />}
           {day === 1 && l === 0 && (
             <details>
               <summary>Extra practice · The picnic</summary>

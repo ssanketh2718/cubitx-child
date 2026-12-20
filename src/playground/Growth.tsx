@@ -41,7 +41,7 @@ export function Growth({
     (w) => Date.parse(w.created_at) > Date.now() - days * 86400000,
   );
   const changed = period.filter(
-    (w) => field(w, "After") && field(w, "First") !== field(w, "After"),
+    (w) => field(w,"First") && field(w, "After") && field(w, "First") !== field(w, "After"),
   );
   const questions = period.filter((w) => field(w, "Question"));
   const last = period.find((w) => field(w, "Reason") || field(w, "Question"));
@@ -66,9 +66,41 @@ export function Growth({
           distinct.length
       : "No comparable work";
   }
-  const metrics = [
+  const week = Array.from({ length: 7 }, (_, k) => {
+    const when = new Date(Date.now() - (6 - k) * 86400000);
+    const matches = complete.filter(
+      (w) =>
+        date(w) ===
+        when.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
+    );
+    return {
+      label: when.toLocaleDateString("en-IN", {
+        weekday: "short",
+        timeZone: "Asia/Kolkata",
+      }),
+      count: new Set(matches.map((w) => w.task)).size,
+    };
+  });
+  const peak = Math.max(5, ...week.map((x) => x.count));
+  const all = new Set(complete.map((w) => w.task)).size;
+  const solved = new Set(
+    complete
+      .filter(
+        (w) =>
+          field(w, "After") &&
+          field(w, "After") === field(w, "Evidence supports"),
+      )
+      .map((w) => w.task),
+  ).size;
+  const scored = new Set(
+    complete.filter((w) => field(w, "Evidence supports")).map((w) => w.task),
+  ).size;
+const recentChecks=period.filter(w=>field(w,"Evidence supports")&&field(w,"After"))
+const investigate=recentChecks.find(w=>field(w,"Evidence supports")!==field(w,"After"))
+const revised=changed.find(w=>field(w,"After")===field(w,"Evidence supports"))
+const metrics = [
     ["Active days", new Set(period.map(date)).size, CalendarDays],
-    ["Missions explored", new Set(period.map((w) => w.task)).size, ScanEye],
+    ["Missions completed", new Set(period.map((w) => w.task)).size, ScanEye],
     ["Answers revised", changed.length, Lightbulb],
     ["Questions shared", questions.length, MessagesSquare],
   ] as const;
@@ -90,15 +122,51 @@ export function Growth({
           </div>
         )}
       </div>
+      <div className="weekReport">
+        <section>
+          <small>{ready ? "PROGRAMME PROGRESS" : "SAMPLE · WEEK ONE"}</small>
+          <h3>
+            {ready ? all : 8} <span>of 150 missions completed</span>
+          </h3>
+          <progress max={150} value={ready ? all : 8} />
+          <p>
+            {ready
+              ? scored
+                ? solved +
+                  " of " +
+                  scored +
+                  " checked cases solved at least once."
+                : "Hands-on discoveries count as completed. Checked results appear separately."
+              : "Parents see completed missions and how often a child reached a conclusion supported by the clues."}
+          </p>
+          {ready && <a href="#journal">Review individual responses ↓</a>}
+        </section>
+        <section>
+          <b>Daily completions · Last 7 days</b>
+          <div className="bars">
+            {week.map(({ label, count }, idx) => {
+              const value = ready ? count : [1, 2, 0, 1, 1, 1, 2][idx];
+              return (
+                <div key={idx}>
+                  <strong>{value}</strong>
+                  <i style={{ height: Math.max(3, (70 * value) / peak) }} />
+                  <span>{label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
       <div className="gxMetrics">
         {metrics.map(([label, value, Icon]) => (
           <div key={label}>
             <Icon size={20} />
-            <strong>{ready && period.length ? value : "—"}</strong>
+            <strong>{ready ? value : "—"}</strong>
             {label}
           </div>
         ))}
       </div>
+      {ready&&period.length>0&&<div className="stepNote"><Lightbulb size={24}/><div><b>{revised?"A moment worth noticing":investigate?"Something to revisit":"A next step"}</b><p>{revised?"In "+field(revised,"Case")+", the first choice was “"+field(revised,"First")+"”. After the clues, the choice changed to “"+field(revised,"After")+"”, which fits the evidence.":investigate?"In "+field(investigate,"Case")+", the final choice differed from the result. Replaying it with one clue at a time may help.":"Try a new case together. Let your child point out one clue that helped them decide."}</p></div></div>}
       <div className="gxGrid">
         <section>
           <small>{ready ? "IN THEIR OWN WORDS" : "SAMPLE REFLECTION"}</small>
@@ -160,7 +228,7 @@ export function Growth({
               {stages.map((stage, i) => {
                 const group = period.filter(
                   (w) =>
-                    Math.floor((Number(w.task.slice(1, -2)) - 1) / 5) === i &&
+                    Math.floor((Number(w.task.slice(1, -2)) - 1) / 5) === i && field(w,"First") &&
                     field(w, "Evidence supports"),
                 );
                 const count = (key: string) =>

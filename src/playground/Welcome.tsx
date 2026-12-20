@@ -236,7 +236,7 @@ export function Welcome() {
           <summary>What do schools see?</summary>
           <p>
             Approved staff can see participation counts for assigned classes of
-            at least ten learners. Only activities shared with the school count.
+            at least ten learners. Only shared activities count toward that summary. With separate family permission, staff also see student IDs, active days, completion counts and weekly competition results.
             The class report excludes individual answers.
           </p>
         </details>

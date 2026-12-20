@@ -1,3 +1,4 @@
+import { Roster, League } from "./League";
 import { Growth } from "./Growth";
 import { Dinner } from "./Dinner";
 import { useState, useEffect } from "react";
@@ -169,6 +170,7 @@ export function School() {
             <StaffLogin />
           ) : (
             <div className="panel">
+              <Roster />
               <h2>Last 30 days</h2>
               <p>{status}</p>
               {rows.map((r, i) => (
@@ -370,7 +372,7 @@ export function Family() {
         <small>FOR FAMILIES</small>
         <h1>
           {ready
-            ? activeChild.name + "’s journal"
+            ? activeChild.name + "’s progress"
             : "See the thinking behind a choice."}
         </h1>
         <p>
@@ -378,13 +380,14 @@ export function Family() {
           wonder about.
         </p>
       </div>
-      <Growth list={list} paid={paid} ready={!!ready} />
-      <Dinner />
+      {ready && msg && <p role="status">{msg}</p>}
+      {(!ready||!msg)&&<Growth list={list} paid={paid} ready={!!ready} />}
+      {ready && <League adult />}
       <div className="columns">
         <div className="panel">
           {ready ? (
             <>
-              <h2>Recent work</h2>
+              <h2 id="journal">Response journal</h2>
               <div className="tools">
                 {["Missions", "Thinking Sheets"].map((x, i) => (
                   <button
@@ -557,6 +560,7 @@ export function Family() {
           </p>
         </div>
       </div>
+      <Dinner />
     </>
   );
 }
