@@ -1,3 +1,4 @@
+import {usePaid} from '../../../playground/Account';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../core/store';
@@ -42,10 +43,8 @@ export default function BaselineDiscoveryMission() {
 
   const missions = dayConfig.items;
 
-  const isPaid =
-    isDevMode() ||
-    (typeof window !== 'undefined' &&
-      localStorage.getItem('cubitx-plan') === 'paid');
+  const confirmed = usePaid();
+  const isPaid = confirmed || (import.meta.env.DEV && isDevMode());
 
   const initialIdx = useMemo(() => {
     const raw = params.idx ?? searchParams.get('m');

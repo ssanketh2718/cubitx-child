@@ -1,34 +1,48 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from './auth/AuthContext';
-import { useChild } from './auth/ChildContext';
-import { isDevMode } from './auth/devMode';
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "./auth/AuthContext";
+import { useChild } from "./auth/ChildContext";
+import { isDevMode } from "./auth/devMode";
 
-import DevBar from './components/DevBar';
-import TopBar from './components/TopBar';
+import DevBar from "./components/DevBar";
+import TopBar from "./components/TopBar";
 
-import Home from './pages/Home';
-import ThinkingSheets from './pages/ThinkingSheets';
-import Mission from './pages/Mission';
-import Profile from './pages/Profile';
-import Landing from './pages/Landing';
-import SignIn from './pages/SignIn';
-import AddChild from './pages/AddChild';
-import ParentView from './pages/ParentView';
-import TryAtHome from './pages/TryAtHome';
-import WhoIsPlaying from './pages/WhoIsPlaying';
-import Play from './pages/Play';
-import Consent from './pages/Consent';
-import TeacherDashboard from './pages/TeacherDashboard';
-import DevAnalysis from './pages/DevAnalysis';
-import BaselineDiscoveryMission from '../features/missions/components/BaselineDiscoveryMission';
+import Studio from "../playground/Studio";
+import ThinkingSheets from "./pages/ThinkingSheets";
+import Mission from "./pages/Mission";
+import Profile from "./pages/Profile";
 
+import SignIn from "./pages/SignIn";
+import AddChild from "./pages/AddChild";
+import { lazy, Suspense, useState, type ReactNode } from "react";
+import ParentLockModal from "./components/ParentLockModal";
+import { useNavigate } from "react-router-dom";
+const ParentView = lazy(() => import("./pages/ParentView"));
+import TryAtHome from "./pages/TryAtHome";
+import WhoIsPlaying from "./pages/WhoIsPlaying";
+import Play from "./pages/Play";
+import Consent from "./pages/Consent";
+
+const DevAnalysis = lazy(() => import("./pages/DevAnalysis"));
+import BaselineDiscoveryMission from "../features/missions/components/BaselineDiscoveryMission";
+
+function Adult({ children }: { children: ReactNode }) {
+  const { session, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [open, set] = useState(
+    () => sessionStorage.getItem("parent_gate_unlocked") !== "true",
+  );
+  if (!session || !open) return <>{children}</>;
+  return (
+    <ParentLockModal
+      open
+      onUnlocked={() => set(false)}
+      onForgotReset={() => void signOut()}
+      onClose={() => navigate("/home")}
+    />
+  );
+}
 export default function App() {
-  const {
-    session,
-    children: kids,
-    loading,
-    hasConsent,
-  } = useAuth();
+  const { session, children: kids, loading, hasConsent } = useAuth();
 
   const { activeChild } = useChild();
   const dev = import.meta.env.DEV && isDevMode();
@@ -45,15 +59,42 @@ export default function App() {
     <>
       <Routes>
         {import.meta.env.DEV && (
-          <Route path="/dev/*" element={<DevAnalysis />} />
+          <Route
+            path="/dev/*"
+            element={
+              <Suspense>
+                <DevAnalysis />
+              </Suspense>
+            }
+          />
         )}
 
-        <Route path="/teacher" element={<TeacherDashboard />} />
+        {[
+          "/teacher",
+          "/schools",
+          "/terms",
+          "/paper",
+          "/discover/:task",
+          "/sheets",
+        ].map((path) => (
+          <Route path={path} key={path} element={<Studio />} />
+        ))}
+        <Route
+          path="/family"
+          element={
+            <Adult key={session?.user.id}>
+              <Studio />
+            </Adult>
+          }
+        />
+        {(!session || (hasConsent && activeChild)) && (
+          <Route path="/home" element={<Studio />} />
+        )}
 
         {!session ? (
           <>
             <Route path="/signin" element={<SignIn />} />
-            <Route path="*" element={<Landing />} />
+            <Route path="*" element={<Studio />} />
           </>
         ) : !dev && !hasConsent ? (
           <>
@@ -85,9 +126,9 @@ function MainLayout() {
   const location = useLocation();
   const path = location.pathname;
   const isImmersive =
-    path.startsWith('/mission/') ||
-    path.startsWith('/play/') ||
-    path === '/baseline';
+    path.startsWith("/mission/") ||
+    path.startsWith("/play/") ||
+    path === "/baseline";
 
   return (
     <div className="min-h-screen flex flex-col relative z-10 w-full bg-[#F7F6F1]">
@@ -95,23 +136,39 @@ function MainLayout() {
 
       <main
         className={`flex-1 ${
-          isImmersive ? 'px-0 pt-0 pb-0' : 'px-4 pt-6 pb-16'
+          isImmersive ? "px-0 pt-0 pb-0" : "px-4 pt-6 pb-16"
         }`}
       >
         <Routes>
           <Route path="/" element={<Navigate to="/home" replace />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/sheets" element={<ThinkingSheets />} />
+
+          <Route path="/chapters" element={<ThinkingSheets />} />
           <Route path="/baseline" element={<BaselineDiscoveryMission />} />
           <Route path="/mission/:id" element={<Mission />} />
           <Route path="/play/:tier/:day/:idx" element={<Play />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/parent" element={<ParentView />} />
-          <Route path="/try-at-home" element={<TryAtHome />} />
+          <Route
+            path="/parent"
+            element={
+              <Adult>
+                <Suspense fallback={<p>Opening profile…</p>}>
+                  <ParentView />
+                </Suspense>
+              </Adult>
+            }
+          />
+          <Route
+            path="/try-at-home"
+            element={
+              <Adult>
+                <TryAtHome />
+              </Adult>
+            }
+          />
           <Route path="/add-child" element={<AddChild />} />
           <Route path="/switch" element={<WhoIsPlaying />} />
           <Route path="/play-who" element={<WhoIsPlaying />} />
-          <Route path="/onboard" element={<AddChild />} />
+          <Route path="/onboard" element={<Navigate to="/home" replace />} />
           <Route path="/consent" element={<Consent />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>

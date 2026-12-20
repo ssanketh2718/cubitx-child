@@ -1,0 +1,46 @@
+-- Disposable PostgreSQL database only. Load setup first, then migration, then assertions.
+create role authenticated;
+create role anon;
+create role service_role;
+create schema auth;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select current_setting('app.uid')::uuid $$;
+grant usage on schema auth to authenticated;
+create table parents(id uuid primary key,consent_given boolean);
+create table children(id uuid primary key,parent_id uuid references parents);
+grant select on parents,children to authenticated;
+-- MIGRATION
+insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
+insert into parents select id,true from auth.users;
+insert into children select id,id from parents;
+insert into cx_classes values ('00000000-0000-0000-0000-000000000010','A','5B');
+insert into cx_staff select id,'00000000-0000-0000-0000-000000000010' from auth.users where id::text like '%2';
+insert into cx_roster select id,'00000000-0000-0000-0000-000000000010',now() from children;
+set role authenticated;
+set app.uid='00000000-0000-0000-0000-000000000001';
+insert into cx_work(child_id,task,detail) values(auth.uid(),'earth','attempt');
+do $$ begin
+assert (select count(*) from cx_work)=1;
+assert (select count(*) from cx_family_cards)=0;
+assert (select count(*) from cx_class_report())=0;
+begin
+insert into cx_work(child_id,task,detail) values('00000000-0000-0000-0000-000000000002','earth','wrong');
+raise exception 'cross family write allowed';
+exception when insufficient_privilege then null; end;
+end $$;
+set app.uid='00000000-0000-0000-0000-000000000002';
+do $$ begin
+assert (select count(*) from cx_work)=0;
+assert (select total=2 and sheet is null from cx_class_report());
+end $$;
+reset role;
+insert into children select gen_random_uuid(),'00000000-0000-0000-0000-000000000001' from generate_series(1,8);
+insert into cx_roster select id,'00000000-0000-0000-0000-000000000010',now() from children on conflict do nothing;
+insert into cx_orders(account,state,valid_until) values('00000000-0000-0000-0000-000000000001','paid',now()+interval '1 day');
+set role authenticated;
+do $$ begin assert (select total=10 and sheet=0 from cx_class_report()); end $$;
+set app.uid='00000000-0000-0000-0000-000000000001';
+update cx_work set shared=true;
+do $$ begin assert (select count(*) from cx_family_cards)=5; end $$;
+set app.uid='00000000-0000-0000-0000-000000000002';
+do $$ begin assert (select total=10 and sheet=1 from cx_class_report()); end $$;

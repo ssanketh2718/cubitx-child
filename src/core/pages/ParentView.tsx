@@ -1,3 +1,4 @@
+import {usePaid} from '../../playground/Account';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -374,10 +375,8 @@ export default function ParentView() {
 
   const dev = isDevMode();
   const [devPaidPreview, setDevPaidPreview] = useState(false);
-  const isPaid =
-    devPaidPreview ||
-    (typeof window !== 'undefined' &&
-      localStorage.getItem('cubitx-plan') === 'paid');
+  const confirmed = usePaid();
+  const isPaid = confirmed || (import.meta.env.DEV && devPaidPreview);
 
   // Default to full annual journey ('all') for annual subscription
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('all');
@@ -838,7 +837,7 @@ export default function ParentView() {
                 </p>
                 <p className="text-xs text-[#586579]">
                   Unlock full step-by-step replays, verbatim quotes, and the
-                  8-area Annual Brain Map (Explorer ₹{PRICE_INR}/yr · Thinker Pro ₹1,499/yr · Scholar Elite ₹2,499/yr — one-time annual payment, zero auto-debit).
+                  8-area Annual Brain Map (Family ₹{PRICE_INR}/yr — one-time annual payment, zero auto-debit).
                 </p>
               </div>
               <button

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 
 export default function SignIn() {
   const navigate = useNavigate();
+  const configured=Boolean(import.meta.env.VITE_SUPABASE_URL && (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY));
   // Ensure these match the actual function names exported from your AuthContext
   const { signInWithOtp, verifyOtp, signInWithOAuth } = useAuth(); 
 
@@ -42,7 +43,7 @@ export default function SignIn() {
       const { error } = await verifyOtp({ email, token: otp, type: 'email' });
       if (error) throw error;
       // AuthContext routing logic will automatically push them to /onboard or /home
-      navigate('/onboard'); 
+      navigate('/home'); 
     } catch (err: any) {
       setError(err.message || 'Invalid OTP. Please try again.');
     } finally {
@@ -66,15 +67,16 @@ export default function SignIn() {
       <div style={{ width: '100%', maxWidth: '420px', backgroundColor: '#fff', padding: '40px', borderRadius: '24px', boxShadow: '0 20px 40px rgba(17,23,43,0.05)', border: '1px solid rgba(23,26,23,0.08)' }}>
         
         <div style={{ textAlign: 'center', marginBottom: '35px' }}>
-          <img src="/cubitx-logo.jpg" alt="CubitX" style={{ height: '32px', margin: '0 auto 25px', display: 'block', filter: 'invert(1) grayscale(100%)', mixBlendMode: 'multiply' }} />
+          <a href="/" style={{fontSize:24,fontWeight:900,color:'#503ec2'}}>CubitX</a>
           <h1 style={{ fontSize: '24px', fontWeight: '800', margin: '0 0 10px', color: '#11172B', fontFamily: 'Manrope, sans-serif', letterSpacing: '-0.03em' }}>
             {step === 'email' ? 'Welcome to CubitX' : 'Check your email'}
           </h1>
           <p style={{ fontSize: '14px', color: '#626B67', margin: 0 }}>
-            {step === 'email' ? 'Sign in or create an account to continue.' : `We sent a code to ${email}`}
+            {step === 'email' ? 'Parents, use your email to create or open your family account.' : `We sent a code to ${email}`}
           </p>
         </div>
 
+        {!configured && <p role="status">Account services are offline in this preview. <a href="/">Play free missions</a></p>}
         {error && (
           <div style={{ backgroundColor: '#FEE2E2', color: '#991B1B', padding: '12px', borderRadius: '8px', fontSize: '13px', marginBottom: '20px', textAlign: 'center' }}>
             {error}
@@ -98,7 +100,7 @@ export default function SignIn() {
             
             <button 
               type="submit" 
-              disabled={loading}
+              disabled={loading || !configured}
               style={{ width: '100%', padding: '15px', backgroundColor: '#7042C8', color: '#fff', border: 'none', borderRadius: '100px', fontSize: '15px', fontWeight: '800', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1, transition: 'background-color 0.2s' }}
             >
               {loading ? 'Sending code...' : 'Continue with Email'}
@@ -148,7 +150,7 @@ export default function SignIn() {
 
             <button 
               type="button"
-              onClick={handleGoogleSignIn}
+              disabled={!configured || loading} onClick={handleGoogleSignIn}
               style={{ width: '100%', padding: '14px', backgroundColor: '#fff', color: '#11172B', border: '1px solid #D1D5DB', borderRadius: '100px', fontSize: '15px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', transition: 'background-color 0.2s' }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

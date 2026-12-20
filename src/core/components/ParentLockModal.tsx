@@ -19,7 +19,7 @@ async function hashPin(pin: string): Promise<string> {
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
   }
-  return `fallback:${pin}`;
+  throw new Error("Secure browser context required");
 }
 
 function bufferToBase64(buf: ArrayBuffer): string {

@@ -110,6 +110,7 @@ const MOCK_CHILD_LIST: Child[] = MOCK_CHILDREN.map((child) => ({
 
 function clearSharedDeviceStorage(): void {
   try {
+    window.sessionStorage.removeItem('parent_gate_unlocked');
     window.localStorage.removeItem('cubitx-active-child-id');
     window.localStorage.removeItem('cubitx-dev-day');
 
@@ -196,6 +197,7 @@ export function AuthProvider({
       setSession(currentSession);
 
       if (!currentSession) {
+        clearSharedDeviceStorage();
         setParent(null);
         setKids([]);
         setLoading(false);

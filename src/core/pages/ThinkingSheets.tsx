@@ -1,3 +1,4 @@
+import {usePaid} from '../../playground/Account';
 import { useMemo, useState } from 'react';
 import { useChild } from '../auth/ChildContext';
 import { useApp } from '../store';
@@ -98,10 +99,8 @@ export default function ThinkingSheets() {
     (activeChild as { board?: EducationBoard | null } | null)?.board ??
     'Maharashtra State Board';
 
-  const isPaid =
-    devPaidPreview ||
-    (typeof window !== 'undefined' &&
-      localStorage.getItem('cubitx-plan') === 'paid');
+  const confirmed = usePaid();
+  const isPaid = confirmed || (import.meta.env.DEV && devPaidPreview);
 
   // Auto-filter chapters for this student's Board and Class
   const classChapters = useMemo(() => {
