@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Box,
   Compass,
   GraduationCap,
   Heart,
@@ -20,6 +19,7 @@ import { Family, School, Save } from "./Account";
 import { Tile, Valley } from "./Art";
 import "@fontsource-variable/nunito/index.css";
 import "./studio.css";
+import { Welcome } from "./Welcome";
 
 function Card({ id }: { id: Slug }) {
   const [name, desc, topic] = activities[id];
@@ -218,8 +218,7 @@ export default function Studio() {
     <div className="studio">
       <header>
         <Link className="brand" to="/">
-          <Box />
-          Cubit<span>X</span>
+          <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />
         </Link>
         <nav>
           {(
@@ -233,11 +232,7 @@ export default function Studio() {
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) =>
-                isActive || (to === "/home" && pathname === "/")
-                  ? "current"
-                  : ""
-              }
+              className={({ isActive }) => (isActive ? "current" : "")}
             >
               <Icon size={18} />
               {label}
@@ -268,13 +263,15 @@ export default function Studio() {
         )}
       </header>
       <main key={pathname + (activeChild?.id ?? "") + (session?.user.id ?? "")}>
-        {school ? (
+        {pathname === "/" ? (
+          <Welcome />
+        ) : school ? (
           <School />
         ) : pathname === "/family" ? (
           <Family />
         ) : pathname === "/terms" ? (
           <div className="panel">
-            <h2>Family plan & support</h2>
+            <h1>Family plan & support</h1>
             <p>
               Adults can buy 365 days of access to guided cases and expanded
               family reports for ₹999. There is no automatic renewal. Free play
@@ -296,7 +293,9 @@ export default function Studio() {
         )}
       </main>
       <footer>
-        <b>CubitX</b>
+        <Link className="brand" to="/">
+          <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />
+        </Link>
         <a href="/privacy">Privacy</a>
         <Link to="/terms">Terms & refunds</Link>
         <a href="mailto:hello@cubitx.in">Contact</a>

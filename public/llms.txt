@@ -1,16 +1,23 @@
 # CubitX
 
-> Critical thinking platform for Classes 5 to 10 students in India (CBSE & Maharashtra State Board), combining Thinking Missions, Chapter Challenges, and step-by-step Brain Mapping for parents.
+> Free interactive logic games and chapter-based Thinking Sheets for children. Public games require no sign-in.
 
-CubitX trains students in Classes 5 to 10 to test ideas, verify clues, and solve unfamiliar application questions instead of memorizing textbook answers.
+## Games
 
-## Core Pages
-- [Home](https://www.cubitx.in/): Overview of Thinking Missions, Chapter Challenges, Your Kid's Brain Map, and plans.
-- [Free Critical Thinking Test](https://www.cubitx.in/signin): 10-minute baseline thinking assessment with auto-saved progress and 2 free daily Thinking Missions.
-- [Your Kid's Brain Map](https://www.cubitx.in/#brain-map): Interactive step-by-step reasoning replay, guessing vs. thinking habits, and 8-skill growth tracking.
-- [For Parents](https://www.cubitx.in/#for-parents): Family thinking conversations and dinner-table prompts.
-- [For Schools](https://www.cubitx.in/#schools): NEP 2020 weekly Critical Thinking Labs with a 14-day pilot for Classes 5 to 10.
-- [Plans](https://www.cubitx.in/#access): Free Forever (₹0), Explorer (₹999/year), Thinker Pro (₹1,499/year), and Scholar Elite (₹2,499/year) — one-time payment with zero auto-debit.
+- [Missions](https://www.cubitx.in/home): General logic games independent of any textbook.
+- [Lantern Valley](https://www.cubitx.in/discover/lights): A switching and pattern puzzle.
+- [River Rescue](https://www.cubitx.in/discover/crossing): A river crossing puzzle.
+- [Hidden Weight](https://www.cubitx.in/discover/balance): Reasoning with a balance beam.
 
-## Optional
-- [Privacy Policy](https://www.cubitx.in/privacy.html): Data protection and child privacy policy.
+## Maharashtra Class 5 EVS Part One
+
+- [Thinking Sheets](https://www.cubitx.in/sheets): Two interactive chapters.
+- [Planet Parade](https://www.cubitx.in/discover/orbit): Chapter 1 on the solar system.
+- [Catch the Daylight](https://www.cubitx.in/discover/earth): Chapter 2 on Earth's rotation.
+- [Printable sheet](https://www.cubitx.in/paper): Use coins to model day and night.
+
+## Adults
+
+- [Families](https://www.cubitx.in/family): Conversation examples and family access.
+- [Schools](https://www.cubitx.in/schools): Projector and printable resources.
+- [Privacy](https://www.cubitx.in/privacy)

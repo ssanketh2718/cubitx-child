@@ -5,8 +5,108 @@
       "destination": "/privacy.html"
     },
     {
-      "source": "/((?!api/|llms\\.txt|\\.well-known/.*|assets/.*|cubitx-logo\\.jpg|favicon\\.svg|icons\\.svg|privacy\\.html|robots\\.txt|sitemap\\.xml).*)",
-      "destination": "/index.html"
+      "source": "/home",
+      "destination": "/pages/home.html"
+    },
+    {
+      "source": "/sheets",
+      "destination": "/pages/sheets.html"
+    },
+    {
+      "source": "/discover/lights",
+      "destination": "/pages/discover-lights.html"
+    },
+    {
+      "source": "/discover/crossing",
+      "destination": "/pages/discover-crossing.html"
+    },
+    {
+      "source": "/discover/balance",
+      "destination": "/pages/discover-balance.html"
+    },
+    {
+      "source": "/discover/earth",
+      "destination": "/pages/discover-earth.html"
+    },
+    {
+      "source": "/discover/orbit",
+      "destination": "/pages/discover-orbit.html"
+    },
+    {
+      "source": "/paper",
+      "destination": "/pages/paper.html"
+    },
+    {
+      "source": "/schools",
+      "destination": "/pages/schools.html"
+    },
+    {
+      "source": "/family",
+      "destination": "/pages/family.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/pages/terms.html"
+    },
+    {
+      "source": "/signin",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/teacher",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/consent",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/switch",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/parent",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/chapters",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/try-at-home",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/play-who",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/onboard",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/add-child",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/baseline",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/dev/:path*",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/mission/:path*",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/play/:path*",
+      "destination": "/account.html"
     }
   ],
   "headers": [

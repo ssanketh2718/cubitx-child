@@ -42,7 +42,13 @@ export function Lantern({ lit = true }: { lit?: boolean }) {
   );
 }
 
-export function Valley({ fox = false }: { fox?: boolean }) {
+export function Valley({
+  fox = false,
+  bare = false,
+}: {
+  fox?: boolean;
+  bare?: boolean;
+}) {
   const id = useId();
   return (
     <svg
@@ -126,30 +132,41 @@ export function Valley({ fox = false }: { fox?: boolean }) {
       ))}
       {fox && (
         <g>
-          <path
-            d="M145 5Q446 121 758 21"
-            fill="none"
-            stroke="#151c41"
-            strokeWidth="4"
-          />
-          {[231, 336, 510, 727].map((x, i) => (
-            <g
-              key={x}
-              transform={
-                "translate(" +
-                x +
-                " " +
-                [33, 52, 56, 29][i] +
-                ") scale(" +
-                [0.63, 0.4, 0.52, 0.8][i] +
-                ")"
-              }
-            >
-              <circle cy="65" r="82" fill="#ffca67" opacity=".12" />
-              <LanternArt />
-            </g>
-          ))}
-          <g transform="translate(277 105) rotate(-6 140 155)">
+          {!bare && (
+            <>
+              {" "}
+              <path
+                d="M145 5Q446 121 758 21"
+                fill="none"
+                stroke="#151c41"
+                strokeWidth="4"
+              />
+              {[231, 336, 510, 727].map((x, i) => (
+                <g
+                  key={x}
+                  transform={
+                    "translate(" +
+                    x +
+                    " " +
+                    [33, 52, 56, 29][i] +
+                    ") scale(" +
+                    [0.63, 0.4, 0.52, 0.8][i] +
+                    ")"
+                  }
+                >
+                  <circle cy="65" r="82" fill="#ffca67" opacity=".12" />
+                  <LanternArt />
+                </g>
+              ))}
+            </>
+          )}
+          <g
+            transform={
+              bare
+                ? "translate(270 140) scale(.86) rotate(-6 140 155)"
+                : "translate(277 105) rotate(-6 140 155)"
+            }
+          >
             <path
               d="M203 325Q291 326 318 239Q396 338 274 383H187"
               fill="#f68636"

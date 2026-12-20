@@ -47,7 +47,8 @@ export default function App() {
   const { activeChild } = useChild();
   const dev = import.meta.env.DEV && isDevMode();
 
-  if (loading) {
+  const location = useLocation();
+  if (loading && location.pathname !== "/") {
     return (
       <div className="min-h-screen bg-[#F7F6F1] flex items-center justify-center text-[#142033]">
         <div className="animate-spin rounded-full h-7 w-7 border-2 border-[#142033] border-t-transparent"></div>
@@ -70,6 +71,7 @@ export default function App() {
         )}
 
         {[
+          "/",
           "/teacher",
           "/schools",
           "/terms",
@@ -94,7 +96,7 @@ export default function App() {
         {!session ? (
           <>
             <Route path="/signin" element={<SignIn />} />
-            <Route path="*" element={<Studio />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </>
         ) : !dev && !hasConsent ? (
           <>

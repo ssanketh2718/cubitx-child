@@ -67,7 +67,7 @@ export default function SignIn() {
       <div style={{ width: '100%', maxWidth: '420px', backgroundColor: '#fff', padding: '40px', borderRadius: '24px', boxShadow: '0 20px 40px rgba(17,23,43,0.05)', border: '1px solid rgba(23,26,23,0.08)' }}>
         
         <div style={{ textAlign: 'center', marginBottom: '35px' }}>
-          <a href="/" style={{fontSize:24,fontWeight:900,color:'#503ec2'}}>CubitX</a>
+          <a href="/" style={{fontSize:24,fontWeight:900,color:'#503ec2'}}><img className="cx-wordmark mx-auto mb-5" src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392"/></a>
           <h1 style={{ fontSize: '24px', fontWeight: '800', margin: '0 0 10px', color: '#11172B', fontFamily: 'Manrope, sans-serif', letterSpacing: '-0.03em' }}>
             {step === 'email' ? 'Welcome to CubitX' : 'Check your email'}
           </h1>
