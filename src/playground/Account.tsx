@@ -296,6 +296,38 @@ export function Family() {
   const id = activeChild?.id;
   const [refresh, bump] = useState(0);
   useEffect(() => {
+    if (!id || !hasConsent || !session) return;
+    let live = true;
+    let pending: number | undefined;
+    // Re-read under the current household policy instead of merging event bodies.
+    const invalidate = () => {
+      if (!live || pending !== undefined) return;
+      pending = window.setTimeout(() => {
+        pending = undefined;
+        if (live) bump((v) => v + 1);
+      }, 500);
+    };
+    const scope = {
+      schema: "public",
+      table: "cx_work",
+      filter: "child_id=eq." + id,
+    };
+    const channel = supabase
+      .channel("family-" + crypto.randomUUID())
+      .on("postgres_changes", { ...scope, event: "INSERT" }, invalidate)
+      .on("postgres_changes", { ...scope, event: "UPDATE" }, invalidate)
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") invalidate();
+      });
+    window.addEventListener("online", invalidate);
+    return () => {
+      live = false;
+      window.clearTimeout(pending);
+      window.removeEventListener("online", invalidate);
+      void supabase.removeChannel(channel);
+    };
+  }, [id, hasConsent, session?.user.id]);
+  useEffect(() => {
     const update = () => bump((v) => v + 1);
     window.addEventListener("cx-confirmed", update);
     window.addEventListener("focus", update);
