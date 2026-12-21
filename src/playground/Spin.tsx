@@ -4,6 +4,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
   const [surfaces, choose] = useState([0, 1]),
     [trial, run] = useState<number[]>([]),
     [answer, pick] = useState(""),
+    [original, save] = useState(""),
     [round, set] = useState(0);
   const fair = trial.length === 2 && surfaces.every((v) => v === 1);
   const choices = ["Green", "Gold", "Same time"];
@@ -12,6 +13,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
         "Case → The long spin",
         "Test → " + surfaces.map((x) => (x ? "Wood" : "Rug")).join(" / "),
         "Time → " + trial.join(" s / ") + " s",
+        original && "First check → " + original,
         answer && "After → " + answer,
         answer && "Evidence supports → Green",
       ]
@@ -126,7 +128,10 @@ export function Spin({ next }: { next: React.ReactNode }) {
                 <button
                   key={v}
                   aria-pressed={v === answer}
-                  onClick={() => pick(v)}
+                  onClick={() => {
+                    if (!original) save(v);
+                    pick(v);
+                  }}
                 >
                   {v}
                 </button>
@@ -142,9 +147,14 @@ export function Spin({ next }: { next: React.ReactNode }) {
           </>
         )}
       </div>
-      {answer && next}
+      {answer === "Green" && next}
       <small>Model times · Both tops get the same starting push.</small>
-      <Sync key={round} task="d3m2" detail={log} complete={!!answer} />
+      <Sync
+        key={round}
+        task="d3m2"
+        detail={log}
+        complete={answer === "Green"}
+      />
     </div>
   );
 }

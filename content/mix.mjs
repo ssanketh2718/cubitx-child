@@ -1,3 +1,4 @@
+import { reasons } from "./reasons.mjs";
 import { week } from "./week.mjs";
 import { month } from "./month.mjs";
 const places =
@@ -11,32 +12,32 @@ const names =
 // Each entry supplies what we can see before getting help. The last field invites a first idea.
 const starts =
   `After lunch, Aarav sees paw marks in Sangli.|A big dog lives by the gate. A cat visits too.|Who made the marks?
-Meera has two pots of seeds.|She wants to test water, not sunlight.|Which test should she use?
-Kabir leaves at 8:50. He must arrive by 9.|The park path looks shorter.|Which way should he go?
-A robot says it never rains here in May.|Zoya opens a rain diary from Kochi.|Can she prove the robot wrong?
-Tanvi draws a chalk line.|It stops at the gate after a shower.|Why is part of it missing?
+Meera has two pots of seeds.|She wants to test water, not sunlight.|Which test shows what water does?
+Kabir leaves at 8:50. He must arrive by 9.|The park path looks shorter than the road.|Which way should he go?
+A robot says it never rains in Kochi in May.|Zoya opens a rain diary from Kochi.|Can she prove the robot wrong?
+Tanvi draws a chalk line.|It stops at the gate after a shower.|What most likely happened?
 Vihaan fills a bird feeder.|By noon it is empty. It was windy.|Where did the seeds go?
 Diya finds red marks in class.|A path of red soil leads to the door.|What left the marks?
 Arjun sees a hole in a spider web.|There are birds and trees nearby.|What made the hole?
-Kavya sees drops on a window.|It is cold indoors. It rained outside.|Which side is wet?
+Kavya sees drops on a window.|It is cold indoors. It rained outside.|Which side has the drops?
 Rohan plays a red drum and a blue drum.|He counts beats until each sound stops.|Which sound lasts longer?
 Sana has two photos of poles.|The left pole has a longer shadow.|Which pole is taller?
 Ishaan has a wide jar and a tall jar.|He fills each with the same small cup.|Which jar holds more?
 Pari watches Asha and Ali walk.|Ali goes farther. Asha stops sooner.|Who walks faster?
 Nikhil hears a doorbell and a bike bell.|The doorbell sounds louder from his seat.|Which bell is louder at the same distance?
-Anaya wants to test sunlight on plants.|The pots have soil and seeds.|Which test changes only light?
+Anaya wants to test sunlight on plants.|The pots have soil and seeds.|Which test shows what sunlight does?
 Dev wants to see if wind dries socks faster.|He has a fan and two pairs of socks.|Which pair should he use?
-Anika wants to test a toy ramp.|She wants to change only the height.|Which test works?
+Anika wants to test a toy ramp.|Will a higher ramp make the car go farther?|Which test changes just the height?
 Farah tries a steel cup and a clay cup.|She wants to see which keeps milk warm.|Which test is fair?
-Ved has two kinds of seeds.|He wants to see which sprouts first.|Which test is fair?
+Ved has two kinds of seeds.|He wants to see which sprouts first.|Which test checks the seeds fairly?
 Ira has ₹30 for three friends.|Each friend needs one fruit.|Which basket works?
 Om must take eight books upstairs.|His cart has to fit in the lift.|Which cart works?
 Tara has 18 guests at the school fair.|They want to eat together.|Can they all sit at one table?
-Aditi sees two paths to a well.|One has a gate. The other is open.|Which path takes less time?
+Aditi sees two paths to a well.|Red has a gate. Blue is open.|Which path takes less time?
 Arnav must fit 13 players in a photo.|The steps have room for two rows.|Will everyone fit?
 Noor reads a sign in a garden.|It says every leaf here is green.|Is the sign right?
 Neel asks five friends about lunch.|All five want a longer break.|Does every child in school agree?
-Amol wins a race in new shoes.|He ran faster than last month.|Did the shoes alone cause the win?
+Amol wins a race in new shoes.|He ran faster than last month.|What can we say about the shoes?
 Riya reads a bus stop poster.|It says all buses came before nine.|Is the poster right?
 Sai sees a sale sign in Bengaluru.|It says the price fell by half.|Is the sign right?`
     .split("\n")
@@ -60,7 +61,8 @@ Nikhil sits alone at lunch.|I am reading a story.|Ask to sit with him|Yes, but l
 Anaya and her friend both want to lead.|I planned the dance.|Suggest two leaders|She can lead the second song.|Ask what matters to her|I want to teach the first step.`
     .split("\n")
     .map((s) => s.split("|"));
-const inventions = `Move a marble without touching it|paper tube|spoon|card
+const inventions =
+  `Move a marble without touching it with your hands|paper tube|spoon|card
 Help a lost visitor find the school gate|chalk|ribbon|map
 Make a shady spot for a toy|old scarf|sticks|box
 Help a friend carry three loose balls|bag|cloth|basket
@@ -74,8 +76,8 @@ Help a friend read a map at night|torch|bright tape|paper arrows
 Design a game for someone who cannot see the board|bell|soft ball|raised dots
 Save a seat for a friend without using words|picture|ribbon|bag
 Make a small home for a toy bird|leaves|box|wool`
-  .split("\n")
-  .map((s) => s.split("|"));
+    .split("\n")
+    .map((s) => s.split("|"));
 export function daily(day, paid) {
   if (!Number.isInteger(day) || day < 2 || day > 30) return;
   const d = day - 2,
@@ -86,7 +88,9 @@ export function daily(day, paid) {
   const [one, two, prompt] = starts[d],
     mystery = [...base];
   mystery[1] = prompt;
-  if (day === 2) mystery[4] = "The big dog was inside all afternoon.";
+  if (day === 2)
+    mystery[4] =
+      "The ground was smooth at lunch. The big dog stayed inside after lunch.";
   if (day === 3) {
     mystery[2] = "Test A";
     mystery[3] = "Test B";
@@ -94,44 +98,37 @@ export function daily(day, paid) {
   if (day === 5) {
     mystery[4] = "The diary shows 20 dry days in May.";
   }
-  if (day === 6) {
-    mystery[2] = "Tanvi stopped";
-    mystery[4] = "The ground past the gate is wet.";
-  }
   if (day === 17) {
     mystery[4] = "Two wet socks match. Only one gets wind.";
     mystery[5] =
       "The other socks are different sizes and made of different cloth.";
   }
-  if (day === 19)
-    mystery[4] = "A uses equal amounts of hot milk in cups of the same shape.";
   if (day === 28) mystery[3] = "The shoes did nothing";
   if (day === 18) {
     mystery[2] = "Test A";
     mystery[3] = "Test B";
-    mystery[8] = "What should stay the same?";
+    mystery[4] = "A changes the car and the ramp height.";
+    mystery[5] = "B uses the same car and floor. Only the height changes.";
+    mystery[6] = "1";
+    mystery[7] = "In B, a different car or floor cannot explain the result.";
   }
   if (day === 28) mystery[5] = "Amol also trained for six weeks.";
   if (day === 17) mystery[2] = "Two matching socks";
   if (day === 23) mystery[2] = "Yes";
   if (day === 15) mystery[4] = "The doorbell sounded louder near the door.";
   if (day === 6) {
-    mystery[5] = "The same line starts again under a bench.";
     mystery[7] = "Chalk stayed under cover. Rain is the better guess.";
   }
   const comparisons = {
-    3: ["A changes only water.", "B changes water and sunlight."],
-    16: ["A changes sunlight and soil.", "B changes only sunlight."],
+    3: ["A puts both pots in the sun.", "B puts one pot in the dark."],
+    16: ["A uses two kinds of soil.", "B uses one kind of soil."],
     17: [
-      "Only one matching sock gets wind.",
-      "The other pair has two kinds of cloth.",
+      "All four start equally wet.",
+      "Only one sock in each pair gets wind.",
     ],
-    18: [
-      "A changes the car and ramp height.",
-      "B changes the floor and ramp height.",
-    ],
+    18: ["A uses two cars.", "B uses one car."],
     19: ["A uses the same amount of milk.", "B uses more milk in one cup."],
-    20: ["A gives one pot extra water.", "B gives both pots the same care."],
+    20: ["A gives one pot more water.", "B gives both the same amount."],
     21: ["A has three bananas.", "B has two apples."],
     22: ["The wide cart is 80 cm across.", "The slim cart is 60 cm across."],
     25: ["Six can sit in front.", "Seven can stand behind them."],
@@ -173,6 +170,29 @@ export function daily(day, paid) {
     hints[d],
     comparisons[day] ? one + " " + two : "",
   );
+  const [reason, alt1, alt2, question] = reasons[d];
+  mystery[8] = question;
+  mystery.push(reason, alt1, alt2);
+  if (day === 11) mystery[7] = "The beat stayed steady. Blue rang for two beats longer than red.";
+  if (day === 16) mystery[7] = "If the soil changes too, we cannot tell what helped the plant grow.";
+  if (day === 30) mystery[7] = "Sai pays ₹40 and saves ₹40. That splits the old price into two equal parts.";
+  if (day === 6) {
+    mystery[4] = "A photo shows the full line before the rain.";
+    mystery[5] = "After rain, only the dry part under a bench is clear.";
+    mystery[2] = "Tanvi left a gap";
+  }
+  if (day === 14) mystery[1] = "Who walks farther in one minute on average?";
+  if (day === 16) mystery[5] = "B uses the same soil. Only sunlight changes.";
+  if (day === 19)
+    mystery[4] =
+      "A uses equal amounts. Both tests use matching cup shapes and the same starting heat.";
+  if (day === 20)
+    mystery[4] =
+      "In A both pots get the same light, but different amounts of water.";
+  if (day === 22)
+    mystery[13] =
+      "Om must take eight books in one trip. His cart must fit through the lift door.";
+  if (day === 28) mystery[2] = "Only the shoes helped";
   const game = (kind, title, goal, ...args) => [
     title,
     goal,
@@ -204,12 +224,16 @@ export function daily(day, paid) {
         : game(
             "scale",
             person + "’s balance",
-            "Use the weights to balance the fruit.",
+            "Match the fruit’s weight. Use each weight once.",
             String(6 + stage * 3 + (d % 5)),
           );
   const space =
     d % 3 === 0
-      ? game("mirror", city + " rangoli", "Make the right side match the left.")
+      ? game(
+          "mirror",
+          city + " rangoli",
+          "Copy the left side as a mirror image.",
+        )
       : d % 3 === 1
         ? game(
             "route",
@@ -219,7 +243,7 @@ export function daily(day, paid) {
         : game(
             "lights",
             city + " lanterns",
-            "Light all the lamps. A tap flips nearby lamps too.",
+            "Light all the lamps. Tap one to see which others change.",
           );
   const experiment =
     day === 3
@@ -228,18 +252,18 @@ export function daily(day, paid) {
         ? game(
             "water",
             person + "’s garden",
-            "Share the water. Fill each pot to its line.",
+            "Water each plant. Work out how much Mint needs.",
           )
         : d % 3 === 1
           ? game(
               "ramp",
               city + " toy track",
-              "Help " + person + " land the car on the flag.",
+              "Help " + person + " reach both flags, one at a time.",
             )
           : game(
               "mix",
               person + "’s paint shop",
-              "Mix the drops to match the colour card.",
+              "Match the recipe. How many yellow drops do you need?",
             );
   const human =
     d % 2 === 0

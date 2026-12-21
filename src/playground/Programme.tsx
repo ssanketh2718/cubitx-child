@@ -1,3 +1,4 @@
+import { badgesFor } from "./badges";
 import { Mixed, art } from "./Mixed";
 import { Scene, Field } from "./Field";
 import { Spin } from "./Spin";
@@ -189,6 +190,39 @@ function Mission({
         ? [SearchIcon, Timer, Cog, Route, Medal][Math.floor((day - 6) / 5)]
         : icons[(day - 1) * 5 + i];
   const investigation = r[9] === "case";
+  const [basis, pickBasis] = useState(-1);
+  const [attempts, setAttempts] = useState<string[]>([]);
+  const [feedback, explain] = useState("");
+  const [order] = useState(() => {
+    const cards = [0, 1, 2];
+    for (let n = 2; n > 0; n--) {
+      const j = Math.floor(Math.random() * (n + 1));
+      [cards[n], cards[j]] = [cards[j], cards[n]];
+    }
+    return cards;
+  });
+  const proof = investigation && !!r[16];
+  function check() {
+    if (!proof) {
+      end(true);
+      return;
+    }
+    if (answer < 0 || basis < 0) return;
+    const match = answer === Number(r[6]);
+    setAttempts([...attempts, options[answer] + " → " + r[14 + basis]]);
+    if (match && basis === 0) {
+      end(true);
+      return;
+    }
+    explain(
+      (match
+        ? "That reason does not fit the facts."
+        : "Read both facts again. Does your choice fit both?") +
+        " " +
+        r[12],
+    );
+    pickBasis(-1);
+  }
   const finished = day === 1 ? !!result : done;
   useEffect(() => {
     if (finished)
@@ -201,7 +235,7 @@ function Mission({
           key={k}
           aria-pressed={(final ? answer : guess) === k}
           disabled={final ? done : guess >= 0}
-          onClick={() => (final ? decide(k) : predict(k))}
+          onClick={() => (final ? (decide(k), pickBasis(-1)) : predict(k))}
         >
           <span>
             {(final ? answer : guess) === k ? (
@@ -229,6 +263,9 @@ function Mission({
       "Other clue → " + r[firstClue === 1 ? 5 : 4],
     "Clues → " + ((seen & 1) + (seen >> 1)) + "/2",
     answer >= 0 && "After → " + options[answer],
+    attempts.length && "First check → " + attempts[0],
+    attempts.length && "Checks → " + attempts.length,
+    proof && basis >= 0 && "Basis → " + r[14 + basis],
     done && "Evidence supports → " + options[Number(r[6])],
     why.trim().replace(/[\r\n]+/g, " ") &&
       "Reason → " + why.trim().replace(/[\r\n]+/g, " "),
@@ -303,6 +340,9 @@ function Mission({
                 open(0);
                 setFirst(0);
                 decide(-1);
+                pickBasis(-1);
+                setAttempts([]);
+                explain("");
                 end(false);
                 reason("");
                 question("");
@@ -314,6 +354,22 @@ function Mission({
           </div>
           {day !== 1 && (
             <>
+              {proof && (
+                <p className="proofWin">
+                  <strong>
+                    {badgesFor(
+                      day,
+                      options[guess],
+                      options[answer],
+                      attempts.length === 1,
+                    ).join(" · ")}
+                  </strong>
+                  <br />
+                  {attempts.length === 1
+                    ? "You matched the facts and the reason."
+                    : "You checked again and found a match."}
+                </p>
+              )}
               <div className="finding">
                 {answer === guess ? (
                   <>You kept your first idea.</>
@@ -392,7 +448,9 @@ function Mission({
                 {(seen & 2) !== 0
                   ? answer < 0
                     ? "Read the facts. Pick your final answer above."
-                    : "Ready to check?"
+                    : proof
+                      ? "Which reason fits your choice?"
+                      : "Ready to check?"
                   : guess < 0
                     ? seen
                       ? "Pick your first idea to open the facts."
@@ -438,7 +496,35 @@ function Mission({
                   node.scrollIntoView({ block: "nearest" });
               }}
             >
-              <button className="primary" onClick={() => end(true)}>
+              {proof && (
+                <section className="proofCards">
+                  <h3>Why did you pick “{options[answer]}”?</h3>
+                  {feedback && (
+                    <p role="alert">
+                      {feedback} You can change your answer above.
+                    </p>
+                  )}
+                  {attempts.length >= 2 && (
+                    <p>
+                      Look closely. {r[7]} Now match the idea and the reason.
+                    </p>
+                  )}
+                  {order.map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={basis === n}
+                      onClick={() => pickBasis(n)}
+                    >
+                      {r[14 + n]}
+                    </button>
+                  ))}
+                </section>
+              )}
+              <button
+                className="primary"
+                disabled={proof && basis < 0}
+                onClick={check}
+              >
                 Check my idea <ArrowRight size={18} />
               </button>
               <details>
@@ -593,7 +679,7 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
             <Spin next={<Advance {...{ day, i, rows, l, go }} />} />
           </section>
         ) : (
-          <Mission key={i + "-" + l} {...{ day, i, rows, l, go }} />
+          <Mission key={day + "-" + i + "-" + l} {...{ day, i, rows, l, go }} />
         )
       ) : (
         <>

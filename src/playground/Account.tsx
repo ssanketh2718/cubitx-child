@@ -1,3 +1,4 @@
+import { Moments } from "./Moments";
 import { SchoolDesk } from "./SchoolDesk";
 import { ChildSelect, Insights } from "./Insights";
 import { useLocation } from "react-router-dom";
@@ -281,7 +282,7 @@ export function Family() {
     ((plan === "monthly" ? 149 : 999) * (10 + 8 * (seats - 1))) /
     10
   ).toLocaleString("en-IN", { minimumFractionDigits: seats > 1 ? 2 : 0 });
-  const [list, set] = useState<
+  const [loadedRows, set] = useState<
       (Evidence & {
         id: string;
         created_at: string;
@@ -294,6 +295,7 @@ export function Family() {
     [busy, wait] = useState(false),
     [filter, pick] = useState(false);
   const id = activeChild?.id;
+  const [loadedFor, setLoadedFor]=useState("");
   const [refresh, bump] = useState(0);
   useEffect(() => {
     if (!id || !hasConsent || !session) return;
@@ -348,6 +350,7 @@ export function Family() {
         .then(({ data, error }) => {
           if (live) {
             say(error ? "Journal unavailable. Please try again later." : "");
+            setLoadedFor(id);
             set(data ?? []);
           }
         });
@@ -396,6 +399,7 @@ export function Family() {
   }
   const { hash } = useLocation();
   const tab = hash.slice(1) || "overview";
+  const list=loadedFor===id ? loadedRows : [];
   const items = list.filter((w) => syllabus(w.task) === filter);
 
   const ready = session && hasConsent && activeChild;
@@ -446,14 +450,15 @@ export function Family() {
       {ready && msg && <p role="status">{msg}</p>}
       {ready && ["skills", "replay"].includes(tab) && (
         <Insights
-          available={!msg}
-          key={tab}
+          available={loadedFor===id && !msg}
+          key={id+"-"+tab}
           paid={paid}
           list={list}
           view={tab}
         />
       )}
-      {(!ready || (!msg && tab === "overview")) && (
+      {ready && loadedFor===id && !msg && tab==="overview" && <Moments key={id} list={list}/>}
+      {(!ready || (!msg && loadedFor===id && tab === "overview")) && (
         <Growth list={list} paid={paid} ready={!!ready} />
       )}
       {ready && tab === "overview" && <League adult />}

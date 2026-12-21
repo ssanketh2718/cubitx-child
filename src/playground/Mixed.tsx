@@ -1,3 +1,4 @@
+import { secondMove } from "./secondMove";
 import { Link } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import {
@@ -68,7 +69,12 @@ export function Mixed({
     target = +r[10],
     total = moves.reduce((a, b) => a + b, 0),
     last = moves.at(-1) ?? 0;
+  const [plan, planFor] = useState(-1);
+  const [miss, missed] = useState(false);
+  const [flip, reverse] = useState(() => Math.random() < 0.5);
   const set = (a: number[]) => {
+    planFor(-1);
+    missed(false);
     started(true);
     update(a);
   };
@@ -362,6 +368,11 @@ export function Mixed({
             ")"
         : "#fff";
     };
+    const delta = goals[2] - goals[0];
+    const rule =
+      delta === 0
+        ? "the same as"
+        : Math.abs(delta) + (delta > 0 ? " more than" : " less than");
     ready = goals.every((v, j) => amounts[j] === v);
     log = names
       .map((name, i) => name + " " + amounts[i] + "/" + goals[i])
@@ -372,7 +383,7 @@ export function Mixed({
         : "The recipe matches!"
       : amounts.some((v, i) => v > goals[i])
         ? "Too much. Undo or take some back."
-        : "Tap + to add a drop.";
+        : "Tap + to add one drop. Check the missing number.";
     reflect = water
       ? "Which plant needed the most water?"
       : "What happens if you double every drop?";
@@ -384,6 +395,9 @@ export function Mixed({
             <span style={{ background: shade(amounts) }}>Yours</span>
           </div>
         )}
+        <p>
+          {names[2]} needs {rule} {names[0]}. Find the missing number.
+        </p>
         <div className="pots">
           {names.map((s, i) => (
             <div key={s}>
@@ -402,9 +416,9 @@ export function Mixed({
                       : ["#e84854", "#285fe6", "#eba900"][i],
                   }}
                 />
-                <i style={{ bottom: goals[i] * 16 + "%" }} />
+                {i !== 2 && <i style={{ bottom: goals[i] * 16 + "%" }} />}
               </div>
-              {amounts[i]} / {goals[i]}
+              {amounts[i]} / {i === 2 ? "?" : goals[i]}
               <button
                 aria-label={"Add " + s}
                 disabled={amounts[i] === 6}
@@ -429,30 +443,36 @@ export function Mixed({
   } else if (kind === "ramp") {
     const goal = 2 + (day % 5),
       high = last || 1;
-    ready = last === goal;
+    const second = goal > 3 ? goal - 2 : goal + 2;
+    const found = moves.includes(goal);
+    const flag = found ? second : goal;
+    ready = found && last === second;
     log = "Ramp heights " + moves.join(", ");
     feedback = !last
       ? "Pick a height to roll the car."
       : ready
         ? "Right on the flag!"
-        : last < goal
-          ? "It stopped short. Try a higher ramp."
-          : "It went too far. Try a lower ramp.";
+        : last === goal
+          ? "First flag reached! Move two spaces " +
+            (second > goal ? "farther." : "back.")
+          : last < flag
+            ? "It stopped short. Try a higher ramp."
+            : "It went too far. Try a lower ramp.";
     reflect = "What should stay the same for your next test?";
     board = (
       <>
         <div className="raceLane">
-          <Flag style={{ left: goal * 13 + "%" }} />
+          <Flag style={{ left: flag * 13 + "%" }} />
           <Car style={{ left: (last ? high * 13 : 0) + "%" }} />
         </div>
-        <p>Ramp height</p>
+        <p>{found ? "Flag 2 of 2" : "Flag 1 of 2"} · Ramp height</p>
         {buttons([1, 2, 3, 4, 5, 6], String)}
       </>
     );
   } else if (kind === "listen") {
     ready = moves.length > 0;
     feedback = ready
-      ? "What would you say next?"
+      ? "Read their reply. What do they want now?"
       : "Choose what to say. Listen to the reply.";
     reflect = "What could you ask before you help?";
     log = ready ? r[11 + last * 2] + " → " + r[12 + last * 2] : "";
@@ -468,7 +488,7 @@ export function Mixed({
   } else {
     ready = moves.length === 2;
     feedback = ready
-      ? "Tell someone how your idea works."
+      ? "Say how you would use both. Now test your idea."
       : "Pick two things to use together.";
     reflect = "How could you make it work with just one thing?";
     log = moves.map((n) => r[10 + n]).join(" + ");
@@ -494,19 +514,22 @@ export function Mixed({
     );
   }
   const open = kind === "listen" || kind === "invent";
+  const follow = open && ready ? secondMove(day, last) : null;
   result = feedback;
   if (open) {
-    verb = kind === "listen" ? "I listened" : "I tried my idea";
+    verb = kind === "listen" ? "Try my reply" : "Test my fix";
     result =
       kind === "listen"
-        ? "You listened to a reply."
-        : "You chose two things to use together.";
+        ? "Your next step fits what you heard."
+        : "You found a fix. Try it with your two things.";
   }
   const detail = [
     "Case → " + r[0],
     "Activity → " + kind,
     "Goal → " + r[1],
     "Observed → " + (moves.length ? log.slice(0, 480) : "Reset the board"),
+    follow && plan >= 0 && "Plan → " + follow[0] + " → " + follow[plan + 1],
+    follow && miss && "Retry → Yes",
     note.trim() && "Reason → " + note.trim().replace(/[\r\n]+/g, " "),
     done && "Result → " + result,
   ]
@@ -554,6 +577,9 @@ export function Mixed({
             {next}
             <button
               onClick={() => {
+                planFor(-1);
+                missed(false);
+                reverse(Math.random() < 0.5);
                 again(round + 1);
                 update([]);
                 started(false);
@@ -573,6 +599,30 @@ export function Mixed({
           <div className="outcome" aria-live="polite">
             {feedback}
           </div>
+          {follow && (
+            <section className="proofCards">
+              <h3>{follow[0]}</h3>
+              {(flip ? [1, 0] : [0, 1]).map((n) => (
+                <button
+                  key={n}
+                  aria-pressed={plan === n}
+                  onClick={() => planFor(n)}
+                >
+                  {follow[n + 1]}
+                </button>
+              ))}
+              {miss && plan !== 0 && (
+                <p role="alert">
+                  {kind === "listen"
+                    ? "Listen again. Which action fits these words? “" +
+                      r[12 + last * 2] +
+                      "”"
+                    : "Imagine trying that. Would it fix this problem? " +
+                      follow[0]}
+                </p>
+              )}
+            </section>
+          )}
           {ready && open && (
             <label>
               Say it aloud or write here
@@ -586,8 +636,14 @@ export function Mixed({
           <div className="moves">
             {ready ? (
               <button
+                disabled={open && plan < 0}
                 className="primary onward"
                 onClick={() => {
+                  if (open && plan !== 0) {
+                    missed(true);
+                    planFor(-1);
+                    return;
+                  }
                   end(true);
                   window.scrollTo(0, 0);
                 }}

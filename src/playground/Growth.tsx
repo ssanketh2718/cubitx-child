@@ -7,11 +7,13 @@ type Entry = {
   finished?: boolean;
   id: string;
 };
-const field = (w: Entry, name: string) =>
+const rawField = (w: Entry, name: string) =>
   w.detail
     .split("\n")
     .find((s) => s.startsWith(name + " → "))
     ?.slice(name.length + 3);
+// Keep the initial post-facts decision separate from a corrected finish.
+const field=(w:Entry,name:string)=> name==="After" ? rawField(w,"First check")?.split(" → ")[0] || rawField(w,name) : rawField(w,name);
 const stages = [
   "First explorations",
   "Observation",
@@ -135,7 +137,7 @@ const metrics = [
                 ? solved +
                   " of " +
                   scored +
-                  " checked cases solved at least once."
+                  " cases had a matching answer on the first check of at least one play."
                 : "Hands-on discoveries count as completed. Checked results appear separately."
               : "Parents see completed missions and how often a child reached a conclusion supported by the clues."}
           </p>
@@ -166,7 +168,7 @@ const metrics = [
           </div>
         ))}
       </div>
-      {ready&&period.length>0&&<div className="stepNote"><Lightbulb size={24}/><div><b>{revised?"A moment worth noticing":investigate?"Something to revisit":"A next step"}</b><p>{revised?"In "+field(revised,"Case")+", the first choice was “"+field(revised,"First")+"”. After the clues, the choice changed to “"+field(revised,"After")+"”, which fits the evidence.":investigate?"In "+field(investigate,"Case")+", the final choice differed from the result. Replaying it with one clue at a time may help.":"Try a new case together. Let your child point out one clue that helped them decide."}</p></div></div>}
+      {ready&&period.length>0&&<div className="stepNote"><Lightbulb size={24}/><div><b>{revised?"A moment worth noticing":investigate?"Something to revisit":"A next step"}</b><p>{revised?"In "+field(revised,"Case")+", the first choice was “"+field(revised,"First")+"”. After the clues, the choice changed to “"+field(revised,"After")+"”, which fits the evidence.":investigate?"In "+field(investigate,"Case")+", the first check differed from the result. Replaying it with one clue at a time may help.":"Try a new case together. Let your child point out one clue that helped them decide."}</p></div></div>}
       <div className="gxGrid">
         <section>
           <small>{ready ? "IN THEIR OWN WORDS" : "SAMPLE REFLECTION"}</small>
@@ -204,7 +206,7 @@ const metrics = [
             <>
               <h3>Across two periods</h3>
               <p>
-                Final choices supported by the clues, using the first completed
+                First checks supported by the clues, using the first completed
                 attempt per case in each period.
               </p>
               <div className="gxBar">
@@ -221,7 +223,7 @@ const metrics = [
               </p>
               <h3>Before and after clues</h3>
               <p>
-                Compare the first choice with the answer after both clues. Each
+                Compare the first idea with the first answer checked after the facts. Each
                 row counts only activities with a recorded evidence key. Replays
                 are included.
               </p>
@@ -277,7 +279,7 @@ const metrics = [
           ) : (
             <>
               <p>
-                Compare first and final choices, review your child’s own
+                Compare first and first checks, review your child’s own
                 questions and explore 14 or 30 days of practice.
               </p>
               <a href="#plans">View family plans →</a>

@@ -83,7 +83,7 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
         <>
           <h1>Plan a few moves ahead.</h1>
           <p>
-            Tier 2 · Classes 8–10. Try a longer challenge. You can undo a move
+            Classes 8–10. Try a longer challenge. You can undo a move
             or start again.
           </p>
           <div className="columns">

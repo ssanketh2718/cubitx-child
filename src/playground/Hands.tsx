@@ -39,21 +39,25 @@ export function Hands({
     mass = weights.reduce((s, w, j) => s + (n & (1 << j) ? w : 0), 0);
   const ready = [
     tries === 3,
-    n > 0,
+    tries === 3 && n > 0,
     !!(n & 1 && n & 4 && n & 18 && mass < 2000),
     tries > 0,
-    n > 0,
+    n === 7 && guess !== "",
   ][i];
   const names = [t[10], t[15], t[12], t[13], t[14]];
   const log = [
     t[4],
-    "A 7/10 · B " + (mode ? 10 : 7) + "/10",
+    [
+      "B open 7/10 · B covered 10/10",
+      "B उघडा 7/10 · झाकलेला 10/10",
+      "B खुला 7/10 · ढका 10/10",
+    ][l],
     names.filter((_, j) => n & (1 << j)).join(", ") + " · " + mass + " g",
     t[18],
-    t[20],
+    guess,
   ][i];
   const detail = [
-    guess && "First → " + guess,
+    guess && (i === 4 ? "Picked question" : "First") + " → " + guess,
     ready ? "Observed → " + log : "Exploring",
     note.trim() && "Reason → " + note.trim().replace(/[\r\n]+/g, " "),
     ask.trim() && "Question → " + ask.trim().replace(/[\r\n]+/g, " "),
@@ -148,6 +152,21 @@ export function Hands({
         {i === 1 && (
           <>
             <p>{t[8]}</p>
+            <p>
+              {
+                [
+                  "Try B open and covered. Wait each time.",
+                  "B उघडा आणि झाकून पाहा. दोन्ही वेळा थांब.",
+                  "B खुला और ढककर देखो। दोनों बार रुको।",
+                ][l]
+              }
+            </p>
+            {tries > 0 && (
+              <b>
+                {tries & 1 ? t[33] + " 7/10 " : ""}
+                {tries & 2 ? t[6] + " 10/10" : ""}
+              </b>
+            )}
             <div className="cups">
               {[n ? 7 : 10, n ? (mode ? 10 : 7) : 10].map((x, j) => (
                 <div key={j}>
@@ -174,7 +193,13 @@ export function Hands({
               >
                 B · {mode ? t[33] : t[6]}
               </button>
-              <button onClick={() => set(1)} disabled={!!n}>
+              <button
+                onClick={() => {
+                  set(1);
+                  mark(tries | k);
+                }}
+                disabled={!!n}
+              >
                 {t[7]}
               </button>
             </div>
@@ -233,12 +258,21 @@ export function Hands({
         {i === 4 && (
           <>
             <h3>{t[19]}</h3>
-            <p>{t[20]}</p>
+            <p>
+              {
+                [
+                  "Tap all three pictures. Pick a question to explore.",
+                  "तिन्ही चित्रांना स्पर्श कर. एक प्रश्न निवड.",
+                  "तीनों चित्र छुओ। एक सवाल चुनो।",
+                ][l]
+              }
+            </p>
             <div className="grove">
               <TreeDeciduous size={178} fill="#6cc78c" />
               {["🐦", "🐜", "☁️"].map((s, j) => (
                 <button
                   key={j}
+                  disabled={!!(n & (1 << j))}
                   aria-pressed={!!(n & (1 << j))}
                   onClick={() => set(n | (1 << j))}
                 >
@@ -249,6 +283,28 @@ export function Hands({
           </>
         )}
       </div>
+      {i === 4 && n === 7 && (
+        <div className="proofCards">
+          {[
+            [
+              "How does a nest stay up?",
+              "Where do ants go when it rains?",
+              "What makes a leaf fall?",
+            ],
+            ["घरटे खाली का पडत नाही?", "पावसात मुंग्या कुठे जातात?", "पान का पडते?"],
+            [
+              "घोंसला क्यों नहीं गिरता?",
+              "बारिश में चींटियाँ कहाँ जाती हैं?",
+              "पत्ता क्यों गिरता है?",
+            ],
+          ][l].map((x) => (
+            <button key={x} aria-pressed={guess === x} onClick={() => pick(x)}>
+              {x}
+            </button>
+          ))}
+          {guess && <p>{t[35]}</p>}
+        </div>
+      )}
       {ready && (
         <>
           <button className="primary" onClick={() => finish(detail)}>

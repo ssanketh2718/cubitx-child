@@ -75,7 +75,7 @@ export function Welcome() {
             </Link>
           </div>
           <div className="free">
-            <Link to="/challenge">Classes 8–10 · Tier 2 missions →</Link>
+            <Link to="/challenge">Classes 8–10 · Longer missions →</Link>
           </div>
         </div>
         <FirstPuzzle />
@@ -217,7 +217,7 @@ export function Welcome() {
         <details>
           <summary>Can my child try a mission without an account?</summary>
           <p>
-            Yes. All five Day 1 missions, picnic extras, three Tier 2 challenges
+            Yes. All five Day 1 missions, picnic extras, three challenges for Classes 8–10
             and both visual Thinking Sheets are free. Guest attempts stay on the
             screen and disappear when you leave. A parent account is required to
             save work to a family journal.

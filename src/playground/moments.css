@@ -1,0 +1,89 @@
+.studio.studio .cxMoment {
+  margin: 20px 0;
+  padding: clamp(16px, 3vw, 30px);
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 22px;
+  color: #162d4e;
+  overflow-wrap: anywhere;
+}
+.studio.studio .cxMoment small {
+  display: block;
+  font: 600 13px/1.45 system-ui;
+  color: #42657a;
+  letter-spacing: 0.015em;
+}
+.studio.studio .cxMoment h3 {
+  font: 700 clamp(19px, 2vw, 23px)/1.35 system-ui;
+  margin: 5px 0 18px;
+}
+.studio.studio .cxMoment p,
+.studio.studio .cxMoment details {
+  font: 400 15px/1.55 system-ui;
+  max-width: 75ch;
+  margin: 10px 0;
+  color: #334966;
+}
+.cxChain {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 9px;
+}
+.cxChain div {
+  padding: 16px;
+  background: #f1f5fa;
+  border-radius: 14px;
+  font: 500 16px/1.4 system-ui;
+}
+.cxChain div:last-child {
+  background: #def6ec;
+  color: #12564d;
+}
+.cxChain strong {
+  display: block;
+  margin-top: 6px;
+}
+.cxAwards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+.studio.studio .cxAwards details {
+  background: #fff4d8;
+  color: #724108;
+  padding: 10px 14px;
+  border-radius: 13px;
+  margin: 2px 0;
+}
+.studio.studio .cxMoment summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  font: 650 15px/1.6 system-ui;
+}
+.cxMoment summary:after {
+  content: "+";
+  margin-left: 6px;
+}
+.cxMoment details[open] summary:after {
+  content: "−";
+}
+.studio.studio .cxShare summary {
+  padding: 8px 0;
+  color: #2546aa;
+}
+@media (max-width: 640px) {
+  .cxChain {
+    grid-template-columns: 1fr;
+  }
+  .cxChain div {
+    padding: 12px;
+  }
+}
+@media print {
+  .cxShare {
+    display: none;
+  }
+}

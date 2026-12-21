@@ -90,3 +90,19 @@ test("Production browser bundle omits local catalogue and developer preview", ()
     );
   }
 });
+test("Each investigation has two facts, a reason, two alternatives and a new question", () => {
+  const stems = new Set();
+  for (let day = 2; day <= 30; day++) {
+    const row = daily(day, true).find((r) => r[9] === "case");
+    assert.equal(row.length, 17);
+    for (const i of [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 14, 15, 16])
+      assert(row[i].trim(), day + " field " + i);
+    assert.equal(new Set(row.slice(14)).size, 3);
+    assert(row[8].endsWith("?"));
+    stems.add(row[8]);
+    assert(!row.slice(14).includes(row[7]));
+    const worst = 2 * row.join(" ").length + 225 + 200;
+    assert(worst <= 1600, "Review saved detail size on day " + day);
+  }
+  assert.equal(stems.size, 29);
+});

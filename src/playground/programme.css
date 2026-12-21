@@ -253,3 +253,17 @@
     transition: none;
   }
 }
+
+.studio.studio .proofCards {
+  width:100%;flex-basis:100%;display:grid;gap:9px;padding:16px;
+  background:#f3f5ff;border-radius:20px;color:#192a50;text-align:left;
+}
+.studio.studio .proofCards h3{font-size:17px;line-height:1.4;margin:0 0 5px}
+.studio.studio .proofCards button {
+  border:2px solid #dce1f2;border-radius:13px;background:white;color:#223458;
+  min-height:46px;padding:11px 14px;justify-content:flex-start;text-align:left;font:inherit;font-size:16px;line-height:1.4;white-space:normal;
+}
+.studio.studio .proofCards button[aria-pressed=true]{background:#e4e0ff;border-color:#5741cc;color:#362389}
+.studio.studio .proofCards p,.studio.studio .proofWin{background:#e0f6ee;color:#16574a;font-size:16px;padding:12px;border-radius:14px;margin:0}
+.studio.studio .proofCards p[role=alert]{background:#fff0d4;color:#70401b}
+.studio.studio .finishLine:has(.proofCards){display:flex;flex-wrap:wrap;gap:12px}
