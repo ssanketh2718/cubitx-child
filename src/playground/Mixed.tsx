@@ -1,0 +1,615 @@
+import { Link } from "react-router-dom";
+import { useState, type ReactNode } from "react";
+import {
+  Undo2,
+  RotateCcw,
+  Check,
+  Coins,
+  Scale,
+  Lightbulb,
+  Flag,
+  Backpack,
+  MapPin,
+  Droplets,
+  Car,
+  Palette,
+  Paintbrush,
+  MessagesSquare,
+  Hammer,
+  Trophy,
+  ScanSearch,
+  Flower2,
+  Orbit,
+  Footprints,
+  Ban,
+  Sparkles,
+} from "lucide-react";
+import { Sync } from "./Sync";
+import "./mixed.css";
+export const activities = {
+  runs: Trophy,
+  coins: Coins,
+  scale: Scale,
+  route: MapPin,
+  mirror: Flower2,
+  lights: Lightbulb,
+  water: Droplets,
+  ramp: Car,
+  mix: Palette,
+  listen: MessagesSquare,
+  invent: Hammer,
+  case: ScanSearch,
+  spin: Orbit,
+};
+export const art = (kind: string) =>
+  activities[kind as keyof typeof activities] || Sparkles;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const paint = (n: number) => ["#fff5d5", "#ff9f48", "#5c58cf", "#02a087"][n];
+const count = (a: number[], v: number) => a.filter((x) => x === v).length;
+export function Mixed({
+  r,
+  day,
+  task,
+  next,
+}: {
+  r: string[];
+  day: number;
+  task: string;
+  next: ReactNode;
+}) {
+  const [moves, update] = useState<number[]>([]),
+    [played, started] = useState(false),
+    [note, write] = useState(""),
+    [done, end] = useState(false),
+    [round, again] = useState(0);
+  const kind = r[9],
+    Icon = art(kind),
+    level = Math.floor((day - 1) / 6),
+    target = +r[10],
+    total = moves.reduce((a, b) => a + b, 0),
+    last = moves.at(-1) ?? 0;
+  const set = (a: number[]) => {
+    started(true);
+    update(a);
+  };
+  const add = (n: number) => set([...moves, n]);
+  let board: ReactNode,
+    ready = false,
+    feedback = "",
+    result = "",
+    log = "",
+    reflect = "",
+    verb = "Finish";
+  const buttons = (
+    ns: number[],
+    format: (n: number) => string,
+    disabled: (n: number) => boolean = () => false,
+  ) => (
+    <div className="tokens">
+      {ns.map((n) => (
+        <button key={n} disabled={disabled(n)} onClick={() => add(n)}>
+          {format(n)}
+        </button>
+      ))}
+    </div>
+  );
+  if (["runs", "coins", "scale"].includes(kind)) {
+    const cricket = kind === "runs",
+      scale = kind === "scale",
+      balls = +r[11],
+      left = target - total;
+    const nums = cricket
+      ? [0, 1, 2, 3, 4, 6]
+      : scale
+        ? [1, 2, 3, 5, 8, 13]
+        : [1, 2, 5, 10];
+    const show = (n: number) =>
+      cricket ? String(n) : scale ? n + " kg" : "₹" + n;
+    ready = left === 0 && (!cricket || moves.length === balls);
+    log = moves.map(show).join(" + ") + " = " + show(total);
+    feedback = ready
+      ? "Exactly right!"
+      : left < 0
+        ? "Over by " + show(-left) + ". Undo a move."
+        : cricket && moves.length === balls
+          ? "No balls left. Try changing a shot."
+          : left === 0
+            ? "Use the last balls without scoring."
+            : show(left) + " left";
+    reflect = cricket
+      ? "Can you do it without a six?"
+      : scale
+        ? "Can you swap one weight for two?"
+        : "Could you pay with fewer coins?";
+    board = (
+      <>
+        <div className={"score " + kind}>
+          <Icon size={38} />
+          <b>
+            {show(total)} / {show(target)}
+          </b>
+          {cricket ? (
+            <div className="balls">
+              {range(balls).map((i) => (
+                <span key={i}>{moves[i] ?? "·"}</span>
+              ))}
+            </div>
+          ) : scale ? (
+            <div
+              className="weightArm"
+              style={{
+                transform:
+                  "rotate(" +
+                  Math.max(-12, Math.min(12, (total - target) * 2)) +
+                  "deg)",
+              }}
+            >
+              <span>Fruit</span>
+              <span>Weights</span>
+            </div>
+          ) : (
+            <div className="balls">
+              {moves.map((v, i) => (
+                <span key={i}>₹{v}</span>
+              ))}
+            </div>
+          )}
+        </div>
+        <p>
+          {cricket
+            ? "Tap a score for each ball."
+            : scale
+              ? "Use each weight once."
+              : "Tap coins to pay."}
+        </p>
+        {buttons(nums, show, (n) =>
+          cricket
+            ? moves.length >= balls
+            : total >= target || (scale && moves.includes(n)),
+        )}
+      </>
+    );
+  } else if (kind === "mirror") {
+    const size = 3 + (level >= 2 ? 1 : 0),
+      cells = range(size * size),
+      colours = level >= 3 ? 4 : 3;
+    const colour = (n: number) =>
+      (day * 7 + Math.floor(n / size) * 3 + n * n + Math.floor(n / 2)) %
+      colours;
+    const current = (n: number) => count(moves, n) % colours;
+    const matched = cells.filter((j) => colour(j) === current(j)).length;
+    ready = matched === cells.length;
+    feedback = ready
+      ? "The two halves match!"
+      : cells.length - matched + " tiles to change";
+    reflect = "Where else can you spot a mirror pattern?";
+    log =
+      matched +
+      " of " +
+      cells.length +
+      " tiles match after " +
+      moves.length +
+      " taps";
+    board = (
+      <>
+        <div className="rangoli">
+          {[false, true].map((right) => (
+            <div
+              key={String(right)}
+              style={{ gridTemplateColumns: "repeat(" + size + ",1fr)" }}
+            >
+              {cells.map((j) => {
+                const n = right
+                  ? j
+                  : Math.floor(j / size) * size + size - 1 - (j % size);
+                const v = right ? current(n) : colour(n);
+                return (
+                  <button
+                    key={j}
+                    disabled={!right}
+                    aria-label={
+                      (right ? "Right" : "Left") +
+                      " tile " +
+                      (j + 1) +
+                      ", symbol " +
+                      v
+                    }
+                    style={{ background: paint(v) }}
+                    onClick={() => add(n)}
+                  >
+                    {["·", "◆", "✿", "★"][v]}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <p>Tap a tile on the right to change it.</p>
+      </>
+    );
+  } else if (kind === "lights") {
+    const size = level >= 3 ? 4 : 3,
+      cells = range(size * size);
+    const initial = range(2 + level).map((i) => (i * 5 + day) % cells.length);
+    const on = (n: number) =>
+      [...initial, ...moves].filter(
+        (k) =>
+          Math.abs((n % size) - (k % size)) +
+            Math.abs(Math.floor(n / size) - Math.floor(k / size)) <=
+          1,
+      ).length %
+        2 ===
+      0;
+    const dark = cells.filter((n) => !on(n)).length;
+    ready = dark === 0;
+    feedback = ready ? "All the lamps glow!" : dark + " still dark";
+    log = moves.map((n) => n + 1).join(", ") + " · " + dark + " dark";
+    reflect = "What happens when you tap the same lamp twice?";
+    board = (
+      <>
+        <div
+          className="lampGrid"
+          style={{ gridTemplateColumns: "repeat(" + size + ",1fr)" }}
+        >
+          {cells.map((n) => (
+            <button
+              key={n}
+              aria-label={"Lamp " + (n + 1)}
+              aria-pressed={on(n)}
+              onClick={() => add(n)}
+            >
+              <Lightbulb size={28} />
+            </button>
+          ))}
+        </div>
+        <p>Tap a lamp. It also changes the lamps above, below and beside it.</p>
+        <details>
+          <summary>Show a hint</summary>Reset. Try lamp {initial[0] + 1} first.
+          Count from the top left, across each row.
+        </details>
+      </>
+    );
+  } else if (kind === "route") {
+    const size = level >= 2 ? 5 : 4,
+      end = size * size - 1,
+      stop = day % 2 ? size - 1 : size * (size - 1);
+    const blocked = (n: number) =>
+      n % size > 0 &&
+      n % size < size - 1 &&
+      n >= size &&
+      n < size * (size - 1) &&
+      (day + n) % 3 !== 1;
+    const near = (n: number) =>
+      Math.abs((last % size) - (n % size)) +
+        Math.abs(Math.floor(last / size) - Math.floor(n / size)) ===
+      1;
+    const got = moves.includes(stop),
+      limit = 2 * (size - 1) + Math.max(0, 4 - 2 * level);
+    ready = last === end && got && moves.length <= limit;
+    log =
+      "Path " +
+      [0, ...moves].map((x) => x + 1).join(" → ") +
+      (got ? " · Tiffin collected" : "");
+    feedback = ready
+      ? "Lunch delivered!"
+      : moves.length >= limit
+        ? "Out of moves. Undo a step."
+        : limit -
+          moves.length +
+          " steps left · " +
+          (got ? "Go to the flag" : "Get the tiffin");
+    reflect = "Can you find another path?";
+    board = (
+      <>
+        <div
+          className="pathGrid"
+          style={{ gridTemplateColumns: "repeat(" + size + ",1fr)" }}
+        >
+          {range(end + 1).map((n) => {
+            const Tile =
+              n === last
+                ? Footprints
+                : blocked(n)
+                  ? Ban
+                  : n === stop && !got
+                    ? Backpack
+                    : n === end
+                      ? Flag
+                      : null;
+            return (
+              <button
+                key={n}
+                aria-label={
+                  "Square " +
+                  (n + 1) +
+                  (n === end ? " finish" : n === stop ? " tiffin" : "")
+                }
+                className={
+                  n === last ? "here" : moves.includes(n) ? "walked" : ""
+                }
+                disabled={!near(n) || blocked(n) || moves.length >= limit}
+                onClick={() => add(n)}
+              >
+                {Tile ? <Tile size={22} /> : "·"}
+              </button>
+            );
+          })}
+        </div>
+        <p>Tap a square next to you. Avoid blocked roads.</p>
+      </>
+    );
+  } else if (kind === "water" || kind === "mix") {
+    const water = kind === "water",
+      names = water ? ["Tulsi", "Rose", "Mint"] : ["Red", "Blue", "Yellow"];
+    const goals = range(3).map(
+      (n) =>
+        1 +
+        ((day * 7 + n * 2 + Math.floor(day / 3)) % (3 + Math.min(2, level))),
+    );
+    const amounts = range(3).map((n) => count(moves, n));
+    const shade = (ns: number[]) => {
+      const [a, b, c] = ns,
+        k = a + b + c;
+      return k
+        ? "rgb(" +
+            [
+              240 * a + 40 * b + 250 * c,
+              72 * a + 95 * b + 212 * c,
+              97 * a + 230 * b + 50 * c,
+            ]
+              .map((x) => Math.round(x / k))
+              .join(",") +
+            ")"
+        : "#fff";
+    };
+    ready = goals.every((v, j) => amounts[j] === v);
+    log = names
+      .map((name, i) => name + " " + amounts[i] + "/" + goals[i])
+      .join(", ");
+    feedback = ready
+      ? water
+        ? "Each plant has enough."
+        : "The recipe matches!"
+      : amounts.some((v, i) => v > goals[i])
+        ? "Too much. Undo or take some back."
+        : "Tap + to add a drop.";
+    reflect = water
+      ? "Which plant needed the most water?"
+      : "What happens if you double every drop?";
+    board = (
+      <>
+        {!water && (
+          <div className="paintPots">
+            <span style={{ background: shade(goals) }}>Goal</span>
+            <span style={{ background: shade(amounts) }}>Yours</span>
+          </div>
+        )}
+        <div className="pots">
+          {names.map((s, i) => (
+            <div key={s}>
+              {water ? (
+                <Flower2 size={30} />
+              ) : (
+                <Paintbrush color={["#e84854", "#285fe6", "#eba900"][i]} />
+              )}
+              <b>{s}</b>
+              <div className="tank">
+                <div
+                  style={{
+                    height: amounts[i] * 16 + "%",
+                    background: water
+                      ? "#56bafa"
+                      : ["#e84854", "#285fe6", "#eba900"][i],
+                  }}
+                />
+                <i style={{ bottom: goals[i] * 16 + "%" }} />
+              </div>
+              {amounts[i]} / {goals[i]}
+              <button
+                aria-label={"Add " + s}
+                disabled={amounts[i] === 6}
+                onClick={() => add(i)}
+              >
+                +
+              </button>
+              <button
+                aria-label={"Remove " + s}
+                disabled={amounts[i] === 0}
+                onClick={() =>
+                  set(moves.filter((_, k) => k !== moves.lastIndexOf(i)))
+                }
+              >
+                −
+              </button>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  } else if (kind === "ramp") {
+    const goal = 2 + (day % 5),
+      high = last || 1;
+    ready = last === goal;
+    log = "Ramp heights " + moves.join(", ");
+    feedback = !last
+      ? "Pick a height to roll the car."
+      : ready
+        ? "Right on the flag!"
+        : last < goal
+          ? "It stopped short. Try a higher ramp."
+          : "It went too far. Try a lower ramp.";
+    reflect = "What should stay the same for your next test?";
+    board = (
+      <>
+        <div className="raceLane">
+          <Flag style={{ left: goal * 13 + "%" }} />
+          <Car style={{ left: (last ? high * 13 : 0) + "%" }} />
+        </div>
+        <p>Ramp height</p>
+        {buttons([1, 2, 3, 4, 5, 6], String)}
+      </>
+    );
+  } else if (kind === "listen") {
+    ready = moves.length > 0;
+    feedback = ready
+      ? "What would you say next?"
+      : "Choose what to say. Listen to the reply.";
+    reflect = "What could you ask before you help?";
+    log = ready ? r[11 + last * 2] + " → " + r[12 + last * 2] : "";
+    board = (
+      <>
+        <blockquote>“{r[10]}”</blockquote>
+        {buttons([0, 1], (n) => r[11 + n * 2])}
+        {ready && (
+          <blockquote className="reply">“{r[12 + last * 2]}”</blockquote>
+        )}
+      </>
+    );
+  } else {
+    ready = moves.length === 2;
+    feedback = ready
+      ? "Tell someone how your idea works."
+      : "Pick two things to use together.";
+    reflect = "How could you make it work with just one thing?";
+    log = moves.map((n) => r[10 + n]).join(" + ");
+    board = (
+      <>
+        <div className="makers">
+          {range(3).map((n) => (
+            <button
+              key={n}
+              aria-pressed={moves.includes(n)}
+              disabled={ready && !moves.includes(n)}
+              onClick={() =>
+                moves.includes(n) ? set(moves.filter((i) => i !== n)) : add(n)
+              }
+            >
+              <Hammer />
+              {r[10 + n]}
+            </button>
+          ))}
+        </div>
+        <h3>{log}</h3>
+      </>
+    );
+  }
+  const open = kind === "listen" || kind === "invent";
+  result = feedback;
+  if (open) {
+    verb = kind === "listen" ? "I listened" : "I tried my idea";
+    result =
+      kind === "listen"
+        ? "You listened to a reply."
+        : "You chose two things to use together.";
+  }
+  const detail = [
+    "Case → " + r[0],
+    "Activity → " + kind,
+    "Goal → " + r[1],
+    "Observed → " + (moves.length ? log.slice(0, 480) : "Reset the board"),
+    note.trim() && "Reason → " + note.trim().replace(/[\r\n]+/g, " "),
+    done && "Result → " + result,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return (
+    <section
+      className={
+        "caseboard panel expedition mixed tone" +
+        ({
+          runs: 2,
+          coins: 3,
+          scale: 1,
+          route: 0,
+          mirror: 1,
+          lights: 2,
+          water: 4,
+          ramp: 2,
+          mix: 1,
+          listen: 3,
+          invent: 0,
+        }[kind] ?? 0)
+      }
+    >
+      <div className="fieldBar">
+        <Link to={"?tier=1&day=" + day}>← Back</Link>
+        <Sync
+          key={round}
+          task={task}
+          detail={played || note ? detail : ""}
+          complete={done}
+        />
+      </div>
+      <div className="sceneHeading">
+        <span>
+          <Icon />
+        </span>
+        <h1>{r[0]}</h1>
+      </div>
+      {done ? (
+        <div className="discovery">
+          <h3>{result}</h3>
+          <p>{reflect}</p>
+          <div className="moves">
+            {next}
+            <button
+              onClick={() => {
+                again(round + 1);
+                update([]);
+                started(false);
+                write("");
+                end(false);
+              }}
+            >
+              <RotateCcw />
+              Try again
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <h3 className="prompt">{r[1]}</h3>
+          <div className="worktop">{board}</div>
+          <div className="outcome" aria-live="polite">
+            {feedback}
+          </div>
+          {ready && open && (
+            <label>
+              Say it aloud or write here
+              <textarea
+                maxLength={160}
+                value={note}
+                onChange={(e) => write(e.target.value)}
+              />
+            </label>
+          )}
+          <div className="moves">
+            {ready ? (
+              <button
+                className="primary onward"
+                onClick={() => {
+                  end(true);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                {verb}
+                <Check />
+              </button>
+            ) : null}
+            <button
+              disabled={!moves.length}
+              onClick={() => set(moves.slice(0, -1))}
+            >
+              <Undo2 size={16} />
+              Undo
+            </button>
+            <button disabled={!moves.length} onClick={() => set([])}>
+              <RotateCcw size={16} />
+              Reset
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

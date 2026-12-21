@@ -75,7 +75,7 @@ function House({ on = false }: { on?: boolean }) {
     </g>
   );
 }
-function Scene({ n, seen }: { n: number; seen: number }) {
+export function Scene({ n, seen }: { n: number; seen: number }) {
   const a = !!(seen & 1),
     b = !!(seen & 2);
   return (

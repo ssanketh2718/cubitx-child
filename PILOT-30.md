@@ -1,6 +1,14 @@
 # Tier 1 pilot release
 
-This release extends the first month in PROGRAMME.md. Days 1–5 introduce observation, alternatives, testing, planning and checking a claim. Days 6–10 emphasise detail and uncertainty, 11–15 comparable measures, 16–20 isolating changes, 21–25 constraints, 26–30 checking claims. This is a common Classes 5–7 progression. It does not yet adapt to individual attainment. Day 1 has five interactive activities in three languages. Days 2–5 use 20 English cases. Days 6–30 add 25 authored cases plus 100 templated English practice variations. Each day includes an authored case in its two free slots. Check the repeated templates with children before describing them as original experiences.
+Day 1 offers five open activities in English, Marathi and Hindi. Days 2–30 use the mixed English catalogue in content/mix.mjs. The browser requests mix=1. The old pack stays available to earlier client versions under the same access checks. Existing task IDs identify a daily slot, so a previously completed slot stays completed when its activity changes. Use the case title and activity type to interpret old answers.
+
+## Local developer catalogue
+
+Run `npm run dev` and open the local address printed by Vite with `/dev/missions`. Select a day or open `/dev/missions?day=2&step=3` for the rangoli. The preview loads content locally. It does not require sign-in, record work or run the retry queue. Never expose the development server publicly. The production build excludes the preview catalogue. For real sync tests, use /home with a consenting test account.
+
+## How to evaluate the new mix
+
+Each day after the opener includes a short investigation, a number task, a spatial task, a hands-on test and a listening or invention activity. The free pair rotates. Investigations show two observations and three choices. A hint can be opened without making a prediction. Facts unlock after a prediction. The last choice can differ from the first. Listening and invention are open activities. Finishing one provides no evidence of empathy, originality or the quality of speech. In a small supervised pilot, ask children to show what changed on the board and why. Check which kinds they freely choose again over a week. Record whether they needed adult help and distinguish voluntary visits from assigned practice before claiming any change in engagement.
 
 ## Deployment order
 

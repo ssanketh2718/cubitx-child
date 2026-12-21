@@ -21,6 +21,7 @@ import WhoIsPlaying from "./pages/WhoIsPlaying";
 import Play from "./pages/Play";
 import Consent from "./pages/Consent";
 
+const Preview = import.meta.env.DEV ? lazy(()=>import("../playground/Preview")) : null;
 const DevAnalysis = lazy(() => import("./pages/DevAnalysis"));
 import BaselineDiscoveryMission from "../features/missions/components/BaselineDiscoveryMission";
 
@@ -47,6 +48,7 @@ export default function App() {
   const dev = import.meta.env.DEV && isDevMode();
 
   const location = useLocation();
+  if(Preview && location.pathname==="/dev/missions")return <Suspense fallback="Opening…"><Preview/></Suspense>;
   if (
     (loading || (session && hasConsent && kids.length === 1 && !activeChild)) &&
     location.pathname !== "/"

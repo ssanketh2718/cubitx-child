@@ -1,3 +1,4 @@
+import {daily} from "../content/mix.mjs";
 import { month } from "../content/month.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { week } from "../content/week.mjs";
@@ -48,7 +49,7 @@ export default async function handler(req, res) {
     ]);
     if (!adult.data?.consent_given || !child.data) return fail(403);
     return res.json({
-      rows: pack(day, !!paid.data?.length),
+      rows: (req.query.mix === "1" ? daily : pack)(day, !!paid.data?.length),
       limited: !!paid.error,
     });
   } catch {

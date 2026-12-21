@@ -110,7 +110,8 @@ export function Sync({
 }) {
   const { session, hasConsent } = useAuth(),
     { activeChild } = useChild();
-  const owner = session?.user.id,
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.pathname==="/dev/missions"
+  const owner = preview ? undefined : session?.user.id,
     child = activeChild?.id;
   const [id] = useState(() => crypto.randomUUID());
   const key = prefix + owner + ":" + child + ":" + id;
@@ -151,6 +152,7 @@ export function Sync({
     void send(key, owner);
     return () => window.removeEventListener("cx-sync", update);
   }, [key, owner, child, hasConsent, id, task, detail, complete]);
+  if(preview)return null;
   if (!owner || !child || !hasConsent)
     return <small>Guest · This work won’t be saved</small>;
   if (!detail) return null;

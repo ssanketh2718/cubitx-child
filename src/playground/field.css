@@ -10,19 +10,19 @@
   box-shadow: 0 15px 40px #23396310;
   scroll-margin-top: 72px;
 }
-.studio .expedition.tone1 {
+.studio.studio .expedition.caseboard.tone1 {
   --dark: #5944ad;
   --light: #ede9ff;
 }
-.studio .expedition.tone2 {
+.studio.studio .expedition.caseboard.tone2 {
   --dark: #215694;
   --light: #dceeff;
 }
-.studio .expedition.tone3 {
+.studio.studio .expedition.caseboard.tone3 {
   --dark: #974035;
   --light: #ffebe0;
 }
-.studio .expedition.tone4 {
+.studio.studio .expedition.caseboard.tone4 {
   --dark: #146078;
   --light: #daf5f6;
 }

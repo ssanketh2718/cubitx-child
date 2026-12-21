@@ -67,8 +67,8 @@ const tags = (r: RecordRow) => [
   field(r, "Evidence supports") === "I need more clues",
   !!field(r, "Reason"),
   !!(field(r, "Clues") || field(r, "Test")),
-  day(r) === 5 || day(r) >= 26,
-  day(r) === 4 || (day(r) >= 21 && day(r) <= 25),
+  (!field(r,"Activity") || field(r,"Activity")==="case") && (day(r) === 5 || day(r) >= 26),
+  (!field(r,"Activity") || field(r,"Activity")==="case") && (day(r) === 4 || (day(r) >= 21 && day(r) <= 25)),
   !!field(r, "First") &&
     !!field(r, "After") &&
     field(r, "First") !== field(r, "After"),
@@ -144,6 +144,7 @@ export function Insights({
   const selected = completed.filter((r) => tags(r)[focus]);
   const current = completed[index] || completed[0];
   const steps = [
+    "Goal",
     "First clue",
     "First",
     "Other clue",
@@ -155,6 +156,7 @@ export function Insights({
     "Reason",
     "Question",
     "Evidence supports",
+    "Result",
   ];
   const old = Object.values(older.missionResponses).sort(
     (a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt),

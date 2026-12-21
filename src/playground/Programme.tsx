@@ -1,4 +1,5 @@
-import { Field } from "./Field";
+import { Mixed, art } from "./Mixed";
+import { Scene, Field } from "./Field";
 import { Spin } from "./Spin";
 import { League } from "./League";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +10,8 @@ import {
   ArrowRight,
   Check,
   ScanSearch as SearchIcon,
+  Lightbulb,
+  BookOpen,
   Compass,
   RotateCcw,
   Footprints,
@@ -142,11 +145,7 @@ function Advance({
 }) {
   const next = rows[i + 1],
     last = day === 30 && !next;
-  const url = next
-    ? go(i + 2)
-    : last
-      ? go(0)
-      : "/home?tier=1&day=" + (day + 1) + "&step=1";
+  const url = next ? go(i + 2) : last ? go(0) : go(-1);
   const label = last
     ? "Back to missions"
     : next
@@ -184,10 +183,12 @@ function Mission({
   const t = copy[l],
     r = rows[i],
     options = [r[2], r[3], t[3]],
-    Icon =
-      day > 5
+    Icon = r[9]
+      ? art(r[9])
+      : day > 5
         ? [SearchIcon, Timer, Cog, Route, Medal][Math.floor((day - 6) / 5)]
         : icons[(day - 1) * 5 + i];
+  const investigation = r[9] === "case";
   const finished = day === 1 ? !!result : done;
   useEffect(() => {
     if (finished)
@@ -218,9 +219,14 @@ function Mission({
   );
   const detail = [
     "Case → " + r[0],
+    investigation && "Activity → case",
+    investigation && seen & 1 && "First clue → " + r[12],
+    investigation && seen & 2 && "Other clue → " + r[4] + " " + r[5],
     firstClue && "First clue → " + r[firstClue === 1 ? 4 : 5],
     guess >= 0 && "First → " + options[guess],
-    seen === 3 && "Other clue → " + r[firstClue === 1 ? 5 : 4],
+    !investigation &&
+      seen === 3 &&
+      "Other clue → " + r[firstClue === 1 ? 5 : 4],
     "Clues → " + ((seen & 1) + (seen >> 1)) + "/2",
     answer >= 0 && "After → " + options[answer],
     done && "Evidence supports → " + options[Number(r[6])],
@@ -241,7 +247,9 @@ function Mission({
         <Sync
           key={round}
           task={"d" + day + "m" + (i + 1)}
-          detail={day === 1 ? result || draft : seen ? detail : ""}
+          detail={
+            day === 1 ? result || draft : seen || guess >= 0 ? detail : ""
+          }
           complete={day === 1 ? !!result : done}
         />
       </div>
@@ -252,9 +260,11 @@ function Mission({
         <h1>{r[0]}</h1>
         {!finished && day !== 1 && (
           <div className="trail" aria-label="Progress">
-            {[seen > 0, guess >= 0, seen === 3, answer >= 0].map((v, k) => (
-              <i key={k} className={v ? "lit" : ""} />
-            ))}
+            {[guess >= 0, seen > 0, (seen & 2) !== 0, answer >= 0].map(
+              (v, k) => (
+                <i key={k} className={v ? "lit" : ""} />
+              ),
+            )}
           </div>
         )}
       </div>
@@ -338,60 +348,112 @@ function Mission({
         <Hands {...{ i, l }} finish={report} record={record} />
       ) : (
         <>
-          <h3 className="prompt">{r[1]}</h3>
-          <Field
-            day={day}
-            i={i}
-            r={r}
-            seen={seen}
-            enabled={guess >= 0}
-            inspect={(bit) => {
-              if (!seen) setFirst(bit);
-              open((old) => old | bit);
-            }}
-          />
-          {!seen ? null : guess < 0 ? (
+          {investigation && (
             <>
-              <div className="cue">What’s your first idea?</div>
-              {choice(false)}
-            </>
-          ) : seen !== 3 ? (
-            <div className="cue" role="status">
-              You picked <b>{options[guess]}</b>. Check the other clue.
-            </div>
-          ) : (
-            <>
-              <div className="cue">{t[5]}</div>
-              {choice(true)}
-              {answer >= 0 && (
-                <div
-                  className="finishLine"
-                  ref={(node) => {
-                    if (
-                      node &&
-                      document.activeElement?.closest(".fieldAnswers")
-                    )
-                      node.scrollIntoView({ block: "nearest" });
-                  }}
-                >
-                  <button className="primary" onClick={() => end(true)}>
-                    Check my idea <ArrowRight size={18} />
-                  </button>
-                  <details>
-                    <summary>Add a reason (optional)</summary>
-                    <label>
-                      {t[12]}
-                      <textarea
-                        value={why}
-                        onChange={(e) => reason(e.target.value)}
-                        placeholder={t[10]}
-                        maxLength={125}
-                      />
-                    </label>
-                  </details>
+              {day === 2 && (
+                <div>
+                  <Scene n={0} seen={seen} />
                 </div>
               )}
+              {r[13] && <p>{r[13]}</p>}
+              <div className="startFacts">
+                <div>{r[10]}</div>
+                <div>{r[11]}</div>
+              </div>
             </>
+          )}
+          <h3 className="prompt">{r[1]}</h3>
+          {investigation ? (
+            <>
+              {choice((seen & 2) !== 0)}
+              <div className="revealSteps">
+                <button
+                  disabled={!!(seen & 1)}
+                  className={seen & 1 ? "opened" : ""}
+                  onClick={() => {
+                    open(seen | 1);
+                  }}
+                >
+                  <Lightbulb /> <span>{seen & 1 ? r[12] : "Clue"}</span>
+                </button>
+                <button
+                  disabled={(seen & 2) !== 0 || guess < 0}
+                  className={(seen & 2) !== 0 ? "opened" : ""}
+                  onClick={() => {
+                    open(seen | 2);
+                    decide(-1);
+                  }}
+                >
+                  <BookOpen />
+                  <span>{(seen & 2) !== 0 ? r[4] + "\n" + r[5] : "Facts"}</span>
+                </button>
+              </div>
+              <div className="cue" role="status">
+                {(seen & 2) !== 0
+                  ? answer < 0
+                    ? "Read the facts. Pick your final answer above."
+                    : "Ready to check?"
+                  : guess < 0
+                    ? seen
+                      ? "Pick your first idea to open the facts."
+                      : "Pick your first idea or ask for a clue."
+                    : "Open the facts to check your idea."}
+              </div>
+            </>
+          ) : (
+            <>
+              <Field
+                day={day}
+                i={i}
+                r={r}
+                seen={seen}
+                enabled={guess >= 0}
+                inspect={(bit) => {
+                  if (!seen) setFirst(bit);
+                  open((old) => old | bit);
+                }}
+              />
+              {!seen ? null : guess < 0 ? (
+                <>
+                  <div className="cue">What’s your first idea?</div>
+                  {choice(false)}
+                </>
+              ) : seen !== 3 ? (
+                <div className="cue" role="status">
+                  You picked <b>{options[guess]}</b>. Check the other clue.
+                </div>
+              ) : (
+                <>
+                  <div className="cue">{t[5]}</div>
+                  {choice(true)}
+                </>
+              )}
+            </>
+          )}
+          {answer >= 0 && (
+            <div
+              className="finishLine"
+              ref={(node) => {
+                if (node && document.activeElement?.closest(".fieldAnswers"))
+                  node.scrollIntoView({ block: "nearest" });
+              }}
+            >
+              <button className="primary" onClick={() => end(true)}>
+                Check my idea <ArrowRight size={18} />
+              </button>
+              <details>
+                <summary>Add a reason (optional)</summary>
+                <label>
+                  {t[12]}
+                  <textarea
+                    value={why}
+                    onChange={(e) => reason(e.target.value)}
+                    placeholder={t[10]}
+                    maxLength={125}
+                  />
+                </label>
+              </details>
+            </div>
           )}
         </>
       )}
@@ -406,7 +468,8 @@ const stages = [
   "Work within limits",
   "Question the claim",
 ];
-export function Programme() {
+export function Programme({ preview }: { preview?: string[][] } = {}) {
+  const base = preview ? "/dev/missions" : "/home";
   const navigate = useNavigate();
   const { search } = useLocation();
   const params = new URLSearchParams(search);
@@ -427,20 +490,28 @@ export function Programme() {
   const [content, set] = useState<string[][]>([]),
     [msg, say] = useState("Opening…");
   const rows =
-    day === 1 ? first[l] : child && token && hasConsent ? content : [];
+    day === 1
+      ? first[l]
+      : (preview ?? (child && token && hasConsent ? content : []));
   const go = (step: number, language = l) =>
-    "/home?tier=1&day=" +
-    day +
-    "&lang=" +
-    ["en", "mr", "hi"][language] +
-    (step ? "&step=" + step : "");
+    step === -1
+      ? base + "?tier=1&day=" + (day + 1) + "&step=1"
+      : base +
+        "?tier=1&day=" +
+        day +
+        "&lang=" +
+        ["en", "mr", "hi"][language] +
+        (step ? "&step=" + step : "");
   useEffect(() => {
-    if (day === 1 || !child || !token || !hasConsent) return;
+    if (preview || day === 1 || !child || !token || !hasConsent) return;
     const controller = new AbortController();
-    fetch("/api/programme?day=" + day + "&child=" + encodeURIComponent(child), {
-      signal: controller.signal,
-      headers: { Authorization: "Bearer " + token },
-    })
+    fetch(
+      "/api/programme?mix=1&day=" + day + "&child=" + encodeURIComponent(child),
+      {
+        signal: controller.signal,
+        headers: { Authorization: "Bearer " + token },
+      },
+    )
       .then(async (res) => {
         if (!res.ok) throw Error();
         const data = await res.json();
@@ -458,7 +529,7 @@ export function Programme() {
           say("Could not open these missions. Refresh to try again.");
       });
     return () => controller.abort();
-  }, [day, child, token, hasConsent]);
+  }, [day, child, token, hasConsent, preview]);
   return (
     <div className="programme">
       {!rows[i] && (
@@ -468,7 +539,7 @@ export function Programme() {
             <select
               aria-label="Choose day"
               value={day}
-              onChange={(e) => navigate("/home?tier=1&day=" + e.target.value)}
+              onChange={(e) => navigate(base + "?tier=1&day=" + e.target.value)}
             >
               {Array.from({ length: 30 }, (_, k) => (
                 <option key={k} value={k + 1}>
@@ -485,7 +556,7 @@ export function Programme() {
               <Link
                 aria-current={day === k + 1 ? "page" : undefined}
                 key={k}
-                to={"/home?tier=1&day=" + (k + 1)}
+                to={base + "?tier=1&day=" + (k + 1)}
               >
                 {t[1]} {k + 1}
               </Link>
@@ -507,7 +578,15 @@ export function Programme() {
         </div>
       )}
       {rows[i] ? (
-        day === 3 && i === 1 ? (
+        rows[i][9] && !["spin", "case"].includes(rows[i][9]) ? (
+          <Mixed
+            key={day + "-" + i}
+            r={rows[i]}
+            day={day}
+            task={"d" + day + "m" + (i + 1)}
+            next={<Advance {...{ day, i, rows, l, go }} />}
+          />
+        ) : day === 3 && i === 1 ? (
           <section className="caseboard panel">
             <Link to={go(0)}>← Back</Link>
             <h1>The long spin</h1>
@@ -528,7 +607,7 @@ export function Programme() {
                 : themes[day - 1] || stages[Math.floor((day - 1) / 5)]}
             </h1>
             {!!rows.length && <p>{t[13]}</p>}
-            {!session && day > 1 ? (
+            {preview ? null : !session && day > 1 ? (
               <Link to="/signin" className="primary">
                 Sign in for Day {day} →
               </Link>
@@ -540,8 +619,9 @@ export function Programme() {
           </div>
           <div className="missionGrid">
             {rows.map((r, j) => {
-              const Icon =
-                day > 5
+              const Icon = r[9]
+                ? art(r[9])
+                : day > 5
                   ? [SearchIcon, Timer, Cog, Route, Medal][
                       Math.floor((day - 6) / 5)
                     ]
@@ -559,8 +639,8 @@ export function Programme() {
               );
             })}
           </div>
-          {child && session && hasConsent && <League />}
-          {day === 1 && l === 0 && (
+          {!preview && child && session && hasConsent && <League />}
+          {!preview && day === 1 && l === 0 && (
             <details>
               <summary>Extra practice · The picnic</summary>
               <DayList />
