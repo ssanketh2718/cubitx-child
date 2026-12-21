@@ -9,7 +9,7 @@ with sync_playwright() as w:
  calls=[]
  p.on('request',lambda r:calls.append(r.url) if 'cx_record_work' in r.url or '/api/programme' in r.url else None)
  errors=[];p.on('pageerror',lambda x:errors.append(x))
- p.goto('http://127.0.0.1:5190/dev/missions?day=1&step=1')
+ p.goto('http://127.0.0.1:5190/dev/missions?archive&day=1&step=1')
  def click(x):p.get_by_role("button",name=x,exact=False).click()
  def exact(s):p.get_by_role("button",name=s,exact=True).click()
  def check(v):

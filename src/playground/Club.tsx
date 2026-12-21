@@ -17,35 +17,19 @@ import {
   Flag,
 } from "lucide-react";
 import { supabase } from "../core/lib/supabase";
-import { badgesFor } from "./badges";
+import { trailAwards } from "./trailLogic";
 import { League } from "./League";
 import "./club.css";
 
 const collection = [
   ["First Flight", "Finish any Day 1 mission.", Orbit],
-  [
-    "Reason Builder",
-    "Match your idea and reason on your first check.",
-    Lightbulb,
-  ],
-  ["Sharp Eye", "Spot when the facts are too few and explain why.", Eye],
-  [
-    "Try Again Star",
-    "Fix an answer or reason after a missed check.",
-    RefreshCw,
-  ],
-  [
-    "Mind Changer",
-    "Use a fact to switch from one answer to another.",
-    RefreshCw,
-  ],
-  [
-    "Fair Tester",
-    "Find a fair test and explain it on Days 16–20.",
-    FlaskConical,
-  ],
-  ["Wise Planner", "Find a plan that fits the limits on Days 21–25.", Map],
-  ["Smart Checker", "Check a claim on Day 5 or Days 26–30.", ShieldCheck],
+  ["Reason Builder", "Make equal rows", Lightbulb],
+  ["Sharp Eye", "Find the missing detail", Eye],
+  ["Try Again Star", "Finish after another try.", RefreshCw],
+  ["Mind Changer", "Reorder the cards", RefreshCw],
+  ["Fair Tester", "Set up comparisons", FlaskConical],
+  ["Wise Planner", "Pack a kit", Map],
+  ["Smart Checker", "Complete routes", ShieldCheck],
 ] as const;
 const seniorBadges = [
   [
@@ -112,37 +96,10 @@ export function Club({
     seen = new Set(list.map((r) => r.task));
   if (senior) {
     for (const [label, , id] of seniorBadges) if (seen.has(id)) wins.add(label);
-  } else
-    for (const r of list) {
-      if (/^d1m[1-5]$/.test(r.task)) wins.add("First Flight");
-      const get = (key: string) =>
-        r.detail
-          .split("\n")
-          .find((l) => l.startsWith(key + " → "))
-          ?.slice(key.length + 3);
-      const first = get("First"),
-        after = get("After"),
-        reason = get("Basis"),
-        count = Number(get("Checks"));
-      if (
-        !first ||
-        !after ||
-        !reason ||
-        get("Activity") !== "case" ||
-        after !== get("Evidence supports") ||
-        !(count > 0)
-      )
-        continue;
-      if (count === 1 && get("First check") !== after + " → " + reason)
-        continue;
-      for (const label of badgesFor(
-        Number(r.task.slice(1, -2)),
-        first,
-        after,
-        count === 1,
-      ))
-        wins.add(label);
-    }
+  } else {
+    if (list.some((r) => /^d1m[1-5]$/.test(r.task))) wins.add("First Flight");
+    for (const win of trailAwards(list)) wins.add(win);
+  }
   const badges = senior
     ? seniorBadges.map(([a, b, , icon]) => [a, b, icon] as const)
     : collection;
@@ -168,7 +125,7 @@ export function Club({
             {senior
               ? "Can you get everyone across the river?"
               : day === 1
-                ? "Can folded paper hold four coins?"
+                ? "Can you help Meera test her idea?"
                 : "Pick your next adventure."}
           </p>
           <Link className="cxFly" to={target}>
@@ -243,8 +200,8 @@ export function Club({
           </b>
           {" · "}
           {badges[focus][1]}
-          {!senior && [2, 4, 5, 6, 7].includes(focus)
-            ? " Match both on your first check."
+          {!senior && [1, 2, 4, 5, 6, 7].includes(focus)
+            ? " on three different programme days, with no hints or retries."
             : ""}
           <Link
             className="cxEarn"
@@ -252,9 +209,9 @@ export function Club({
               senior
                 ? "/discover/" + seniorBadges[focus][2]
                 : "/home?day=" +
-                  [1, 2, 2, 2, 5, 17, 22, 27][focus] +
+                  [1, 1, 1, 1, 1, 1, 1, 2][focus] +
                   "&step=" +
-                  (focus === 4 ? 2 : 1)
+                  [1, 2, 4, 1, 5, 1, 3, 3][focus]
             }
           >
             {wins.has(badges[focus][0]) ? "Play again" : "Try this badge"} →

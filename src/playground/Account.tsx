@@ -555,7 +555,7 @@ export function Family() {
         </section>
       )}
       {!senior && ready && loadedFor === id && !msg && tab === "overview" && (
-        <Moments key={id} list={list} />
+        <Moments key={id} list={list} paid={paid} />
       )}
       {(!ready ||
         (!senior && !msg && loadedFor === id && tab === "overview")) && (

@@ -1,3 +1,4 @@
+import {trail} from "../content/trail.mjs";
 import {daily} from "../content/mix.mjs";
 import { month } from "../content/month.mjs";
 import { createClient } from "@supabase/supabase-js";
@@ -49,7 +50,7 @@ export default async function handler(req, res) {
     ]);
     if (!adult.data?.consent_given || ![5,6,7].includes(Number(child.data?.class_level))) return fail(403);
     return res.json({
-      rows: (req.query.mix === "1" ? daily : pack)(day, !!paid.data?.length),
+      rows: (req.query.trail === "1" ? trail : req.query.mix === "1" ? daily : pack)(day, !!paid.data?.length),
       limited: !!paid.error,
     });
   } catch {

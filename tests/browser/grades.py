@@ -44,7 +44,7 @@ with sync_playwright() as w:
  p.route('https://placeholder.supabase.co/**',db)
  p.set_default_timeout(5000)
  from urllib.parse import urlparse,parse_qs
- rows=json.loads(subprocess.check_output(["node","--input-type=module","-e","import {daily} from './content/mix.mjs';console.log(JSON.stringify(Array.from({length:31},(_,d)=>daily(d,true))))"]))
+ rows=json.loads(subprocess.check_output(["node","--input-type=module","-e","import {trail as daily} from './content/trail.mjs';console.log(JSON.stringify(Array.from({length:31},(_,d)=>daily(d,true))))"]))
  limit=[5]
  p.route('**/api/programme?**',lambda route:route.fulfill(json={'rows':rows[int(parse_qs(urlparse(route.request.url).query)['day'][0])][:limit[0]]}))
  go('switch');p.wait_for_selector('.profiles');click('Sample')
@@ -53,6 +53,32 @@ with sync_playwright() as w:
  for u in ['discover/crossing','discover/lights','challenge','home?level=2']:
   go(u);p.wait_for_selector('.cxClub');assert 'LEVEL 1' in p.locator('.cxClub').inner_text()
  print('junior isolation OK')
+ limit[0]=2
+ go('home?day=3&step=4')
+ p.wait_for_selector('.trMap')
+ assert p.locator('.trMap a').count()==2
+ limit[0]=5
+ go('home?day=3&step=4')
+ p.wait_for_selector('.trBoard')
+ go('home?day=1&step=1')
+ p.wait_for_selector('.trPair')
+ fail[0]=True
+ p.locator('.trPair button').nth(1).click()
+ p.get_by_text('Waiting to sync · Retry').first.wait_for()
+ fail[0]=False
+ p.get_by_text('Waiting to sync · Retry').first.click()
+ p.get_by_text('Draft saved',exact=True).wait_for()
+ for k in range(3):
+  if k:p.locator('.trPair button').nth([1,1,0][k]).click()
+  p.locator('.trBoard footer .fly').click()
+  p.locator('.trResult b').wait_for()
+  assert not p.locator('.trResult [role=alert]').count(),(k,p.locator('.trResult').inner_text())
+  p.locator('.trBoard footer .fly').click()
+ p.locator('.trEnd textarea').fill('Only the water changed.')
+ p.get_by_text('Saved',exact=True).wait_for()
+ saved=[r for r in records.values() if r['detail'].startswith('Edition → Trail 1')]
+ assert len(saved)==1 and saved[0]['finished'] and 'Only the water changed.' in saved[0]['detail']
+ print('Mocked two/five access, retry, final record and note OK')
  go('switch');click('Riya')
  p.wait_for_selector('.cxClub')
  for u in ['discover/mango','home?tier=1&day=1&step=1','home?day=2','play/1/1/0','baseline','mission/m1','/home'.strip('/'),'home?level=1&step=1']:
@@ -71,7 +97,7 @@ with sync_playwright() as w:
  for j,answers in enumerate([[24,3],[39,11],[5,26],[24,6],[75,90]]):
   box=p.locator('.cxWork').nth(j)
   for value in [999]+answers:
-   box.locator('input').fill(str(value));box.locator('button').click()
+   box.locator('input').fill(str(value));box.get_by_role('button',name='Check',exact=True).click()
   box.get_by_text('Both checks passed').wait_for()
  go('family');p.wait_for_selector('.growth,.insTabs')
  assert '150 missions' not in p.locator('main').inner_text()

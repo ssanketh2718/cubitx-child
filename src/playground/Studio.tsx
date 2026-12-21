@@ -1,3 +1,4 @@
+import {Trail} from "./Trail";
 import { Maths } from "./Maths";
 import { showEVS } from "./schoolwork";
 import { Club } from "./Club";
@@ -145,7 +146,7 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
           </div>
         </>
       ) : (
-        <Programme key={new URLSearchParams(search).get("day")} />
+        ["mr","hi"].includes(new URLSearchParams(search).get("lang")||"") && new URLSearchParams(search).get("day")==="1" ? <Programme key="regional" /> : <Trail/>
       )}
     </>
   );

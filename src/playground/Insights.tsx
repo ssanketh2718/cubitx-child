@@ -62,7 +62,7 @@ const field = (r: RecordRow, s: string) =>
     .find((x) => x.startsWith(s + " → "))
     ?.slice(s.length + 3);
 const day = (r: RecordRow) => Number(r.task.slice(1, -2));
-const tags = (r: RecordRow) => [
+const tags = (r: RecordRow) => field(r,"Activity")==="trail"?Array(8).fill(false):[
   !!field(r, "Question"),
   field(r, "Evidence supports") === "I need more clues",
   !!field(r, "Reason"),
@@ -144,7 +144,7 @@ export function Insights({
   const selected = completed.filter((r) => tags(r)[focus]);
   const current = completed[index] || completed[0];
   const steps = [
-    "Goal",
+    "Thread","Round 1","Round 2","Round 3","Goal",
     "First clue",
     "First",
     "Other clue",

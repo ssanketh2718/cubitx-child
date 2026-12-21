@@ -1,4 +1,3 @@
-import { badgesFor } from "./badges";
 import { useState } from "react";
 import { Award, Share2 } from "lucide-react";
 import "./moments.css";
@@ -18,7 +17,7 @@ function read(row: Work) {
   const first = fields.get("First"),
     after = fields.get("After"),
     proof = fields.get("Basis");
-  const day = Number(row.task.match(/^d(\d+)/)?.[1]);
+
   if (
     fields.get("Activity") !== "case" ||
     !first ||
@@ -32,7 +31,7 @@ function read(row: Work) {
     fields.get("Checks") === "1" &&
     fields.get("First check") === after + " → " + proof;
   if (!checked && !(Number(fields.get("Checks")) > 1)) return null;
-  const wins = badgesFor(day, first, after, checked);
+  const wins: string[] = [];
   return {
     wins,
     first,
@@ -57,8 +56,64 @@ const meanings: Record<string, string> = {
   "Fair Tester": "Matched a test with the reason it was fair or unfair.",
   "Try Again Star": "Found a match after another try.",
 };
-export function Moments({ list }: { list: Work[] }) {
+export function Moments({ list, paid }: { list: Work[]; paid: boolean }) {
   const [status, say] = useState("");
+  const records = list
+    .filter(
+      (r) =>
+        r.finished &&
+        r.detail.startsWith("Edition → Trail 1\n") &&
+        Date.parse(r.created_at) > Date.now() - 7 * 86400000,
+    )
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  if (records.length) {
+    const get = (r: Work, k: string) =>
+      r.detail
+        .split("\n")
+        .find((l) => l.startsWith(k + " → "))
+        ?.slice(k.length + 3);
+    const latest = records[0];
+    const thread = get(latest, "Thread");
+    const related = records.filter((r) => get(r, "Thread") === thread);
+    return (
+      <section className="cxMoment">
+        <small>Activity records · Last 7 days</small>
+        <h3>{get(latest, "Case")}</h3>
+        <p>
+          {thread} · {new Set(related.map((r) => r.task)).size} different
+          missions
+        </p>
+        <p>
+          {get(latest, "Record")} · {get(latest, "Round 1")?.split(" • ")[0]}
+        </p>
+        {paid ? (
+          related.slice(0, 5).map((r, i) => (
+            <details key={i} open={i === 0}>
+              <summary>
+                {get(r, "Case")} ·{" "}
+                {new Date(r.created_at).toLocaleDateString("en-IN", {
+                  timeZone: "Asia/Kolkata",
+                })}
+              </summary>
+              {[1, 2, 3].map(
+                (n) =>
+                  get(r, "Round " + n) && <p key={n}>{get(r, "Round " + n)}</p>,
+              )}
+              {(get(r, "Reason") || get(r, "Question")) && (
+                <q>{get(r, "Reason") || get(r, "Question")}</q>
+              )}
+            </details>
+          ))
+        ) : (
+          <p>Family reports include round-by-round choices and notes.</p>
+        )}
+        <small>
+          These records describe play. They cannot tell us why a child chose an
+          answer.
+        </small>
+      </section>
+    );
+  }
   const recent = list
     .filter(
       (w) =>
