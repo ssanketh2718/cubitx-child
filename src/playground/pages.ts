@@ -9,6 +9,7 @@ export const pages: Record<string, [string, string]> = {
     "Try five free missions in English, Marathi or Hindi. Follow clues, test ideas and check claims over 30 days.",
   ],
   "/class-play": ["15-minute team games for schools | CubitX","Play mental maths, missing number and pattern games with two to four teams on one screen. Review team answers together."],
+  "/labs": ["Level 1 · Days 1–10 One-Screen Missions (EN, मराठी, हिन्दी) | CubitX","100 bite-sized, visual critical-thinking missions for Classes 5–7 with gradual difficulty: shadows, mango rows, road paths, fair tests, perspective boxes, balances, mirrors, gears, circuits and claim traps."],
   "/challenge": [
     "Classes 8–10 | CubitX Level 2 missions",
     "Try River Rescue, Lantern Valley and Hidden Weight to practise planning, reasoning and checking predictions.",

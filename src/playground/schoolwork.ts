@@ -118,18 +118,18 @@ export const maths: Record<number, Sheet[]> = {
     ],
     [
       "Perimeter and area",
-      "Two rectangular gardens use 24 m of fence each. One is 8 m long. The other is square.",
+      "Each garden has 24 m of fencing. The long sides of Garden A are 8 m each. Garden B is a square.",
       [
-        "How wide is the first garden in metres?",
+        "Garden A • How long is one short side in metres?",
         4,
-        "Two long sides already use 16 m.",
+        "8 + 8 = 16 m. Share the remaining 8 m equally between the two short sides.",
       ],
       [
-        "How many more square metres does the square enclose?",
+        "How many more square metres does Garden B have than A?",
         4,
-        "Find the area of each garden before comparing.",
+        "A covers 8 × 4 = 32 squares. B covers 6 × 6 = 36 squares. How many extra squares is that?",
       ],
-      "Draw another garden with the same fence. Can it hold more than the square?",
+      "Draw a 7 m by 5 m garden. It uses the same fence. Which garden has the most space?",
     ],
     [
       "Money and bills",

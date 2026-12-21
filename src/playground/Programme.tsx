@@ -669,6 +669,28 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
           </div>
         </>
       )}
+      {day >= 1 && day <= 10 && !rows[i] && (
+        <Link
+          to={"/labs?day=" + day}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            background: "linear-gradient(90deg, #142033, #312e81)",
+            color: "#fff",
+            padding: "12px 16px",
+            borderRadius: 16,
+            marginBottom: 14,
+            fontWeight: 800,
+            fontSize: 14,
+            textDecoration: "none",
+          }}
+        >
+          <span>✨ New: Play Day {day} as 10 One-Screen Missions (English · मराठी · हिन्दी)</span>
+          <span>Open →</span>
+        </Link>
+      )}
       {day === 1 && !rows[i] && (
         <>
           <div className="tools languages">

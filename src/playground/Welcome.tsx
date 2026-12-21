@@ -22,8 +22,8 @@ export function Welcome() {
             what changed their mind — not rote tuition.
           </p>
           <div className="actions">
-            <Link to="/home?tier=1&day=1&step=1" className="primary">
-              <Play size={17} fill="currentColor" /> Start Day 1 · Classes 5–7
+            <Link to="/labs" className="primary">
+              <Play size={17} fill="currentColor" /> Start Day 1–10 · EN / मराठी / हिन्दी
             </Link>
             <Link to="/family">
               <BookOpen size={19} /> Parent dashboard
@@ -33,15 +33,16 @@ export function Welcome() {
             No ads · No AI chatbot · No auto-renewal · DPDP-aligned · Under ₹3/day
           </p>
           <div className="free">
-            <Link to="/home?level=2">Classes 8–10 · Longer missions →</Link>
+            <Link to="/home?tier=1&day=1&step=1">Classic 30-day calendar</Link> ·{" "}
+            <Link to="/home?level=2">Level 2 (Classes 8–10) →</Link>
           </div>
         </div>
         <BagDemo />
       </section>
       <section className="cxProofRow" aria-label="Built for Indian classrooms and homes">
         <div>
-          <strong>30</strong>
-          <span>Daily hands-on missions (Classes 5–7)</span>
+          <strong>100</strong>
+          <span>Level 1 one-screen missions (Days 1–10, EN / मराठी / हिन्दी)</span>
         </div>
         <div>
           <strong>25</strong>

@@ -230,4 +230,76 @@ test("Quality Gate 10: Launch readiness — ErrorBoundary, PWA, legal links, int
   assert(readFileSync("src/playground/Account.tsx", "utf8").includes("SCHOOL PILOT"));
 });
 
+import { days1to10, diffForDay } from "../src/playground/labs/days1to10.ts";
+test("Quality Gate 11: Level 1 Days 1-10 deliver 100 verified EN/MR/HI one-screen missions with gradual difficulty", () => {
+  assert.equal(days1to10.length, 100);
+  for (let d = 1; d <= 10; d++) {
+    const group = days1to10.filter((m) => m.day === d);
+    assert.equal(group.length, 10, `Day ${d} must have 10 missions`);
+    if (d > 1) assert(diffForDay(d) >= diffForDay(d - 1), `Difficulty must not drop on Day ${d}`);
+  }
+  const ids = new Set();
+  for (const m of days1to10) {
+    assert(!ids.has(m.id), `Duplicate id: ${m.id}`);
+    ids.add(m.id);
+    for (const f of [m.city, m.skill, m.title, m.prompt, m.why]) {
+      assert(f.en.trim() && f.mr.trim() && f.hi.trim(), `Missing translation on ${m.id}`);
+      assert(/[\u0900-\u097F]/.test(f.mr), `Missing Marathi Devanagari on ${m.id}`);
+      assert(/[\u0900-\u097F]/.test(f.hi), `Missing Hindi Devanagari on ${m.id}`);
+    }
+    const c = m.config;
+    if (c.kind === "roadTile") {
+      // BFS shortest path through optional stop
+      const bfs = (s, goal) => {
+        const q = [[s, 0]], seen = new Set([s]);
+        while (q.length) {
+          const [u, dist] = q.shift();
+          if (u === goal) return dist;
+          const x = u % c.size, y = Math.floor(u / c.size);
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (nx < 0 || ny < 0 || nx >= c.size || ny >= c.size) continue;
+            const v = ny * c.size + nx;
+            if (!c.blocked.includes(v) && !seen.has(v)) { seen.add(v); q.push([v, dist + 1]); }
+          }
+        }
+        return Infinity;
+      };
+      const total = c.stop !== undefined ? bfs(c.start, c.stop) + bfs(c.stop, c.end) : bfs(c.start, c.end);
+      assert(total <= c.maxSteps, `Unsolvable roadTile on ${m.id}: ${total} > ${c.maxSteps}`);
+    }
+    if (c.kind === "mirror") {
+      assert.equal(c.mirrors.length, c.solution.length);
+      let [x, y] = c.start, dir = c.start[2], hit = false;
+      const d = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
+      for (let s = 0; s < 20; s++) {
+        x += d[dir][0]; y += d[dir][1];
+        if (x === c.target[0] && y === c.target[1]) { hit = true; break; }
+        const mi = c.mirrors.findIndex(([mx, my]) => mx === x && my === y);
+        if (mi >= 0) {
+          const sl = c.solution[mi];
+          dir = sl === "/" ? ({ R: "U", L: "D", U: "R", D: "L" }[dir]) : ({ R: "D", L: "U", U: "L", D: "R" }[dir]);
+        }
+      }
+      assert(hit, `Mirror solution fails on ${m.id}`);
+    }
+    if (c.kind === "tapTrap") {
+      assert(c.cards.some((x) => x.catch), `tapTrap missing catch on ${m.id}`);
+    }
+    if (c.kind === "order") {
+      assert.equal(c.cards.length, c.answer.length);
+      assert(!c.answer.every((v, idx) => v === idx), `Order shortcut [0,1,2...] on ${m.id}`);
+    }
+    if (c.kind === "shareEqual") {
+      const fits = c.options.some((n) => c.total % n === 0);
+      assert(fits || c.allowNone, `Unsolvable shareEqual on ${m.id}`);
+    }
+    if (c.kind === "bagLite") {
+      const mustSum = c.must.reduce((s, i) => s + c.items[i].w, 0);
+      const minBottle = c.swapPair ? Math.min(c.items[c.swapPair[0]].w, c.items[c.swapPair[1]].w) : 0;
+      assert(mustSum + minBottle <= c.limit, `Unsolvable bagLite on ${m.id}`);
+    }
+  }
+});
+
+
 

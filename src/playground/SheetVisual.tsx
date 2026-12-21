@@ -2,7 +2,7 @@
  * Bespoke visual SVG diagram models for all 25 Class 5–10 Maths Thinking Sheets.
  * Visualizes ONLY the given problem setup (never reveals the final answer).
  */
-export function SheetVisual({ grade, index }: { grade: number; index: number }) {
+export function SheetVisual({ grade, index, step = 0 }: { grade: number; index: number; step?: number }) {
   const wrap = (label: string, body: React.ReactNode) => (
     <figure className="cxSheetViz" aria-label={label}>
       <svg viewBox="0 0 460 118" width="100%" role="img" aria-label={label}>
@@ -30,16 +30,57 @@ export function SheetVisual({ grade, index }: { grade: number; index: number }) 
     );
   }
   if (grade === 5 && index === 1) {
-    return wrap(
-      "Two 24 m perimeter gardens",
-      <>
-        <rect x="44" y="34" width="160" height="58" rx="6" fill="#dcfce7" stroke="#15803d" strokeWidth="2.5" />
-        <text x="124" y="24" textAnchor="middle" fill="#166534" fontSize="12" fontWeight="800">Rectangle · Fence = 24 m</text>
-        <text x="124" y="67" textAnchor="middle" fill="#14532d" fontSize="13" fontWeight="800">8 m × ? m</text>
-        <rect x="278" y="28" width="76" height="72" rx="6" fill="#fef3c7" stroke="#b45309" strokeWidth="2.5" />
-        <text x="316" y="20" textAnchor="middle" fill="#92400e" fontSize="12" fontWeight="800">Square · Fence = 24 m</text>
-        <text x="316" y="68" textAnchor="middle" fill="#78350f" fontSize="13" fontWeight="800">? × ? m</text>
-      </>,
+    const label = step
+      ? "Each tile is one square metre. A is 8 by 4. B is 6 by 6."
+      : "A has two 8 m sides and two equal unknown sides. B has four equal sides.";
+    return (
+      <figure className="cxSheetViz" style={{ margin: "12px 0" }}>
+        <svg viewBox="0 0 380 196" role="img" width="100%" aria-label={label}>
+          {([
+            [8, 4, 22, 65],
+            [6, 6, 246, 47],
+          ] as const).map(([w, h, x, y], i) => (
+            <g key={i} fontSize="16" textAnchor="middle" fontWeight="700" fill="#18395a">
+              <text x={x + 9 * w} y="20">{i ? "B · Square" : "A · Rectangle"}</text>
+              <rect
+                x={x}
+                y={y}
+                width={18 * w}
+                height={18 * h}
+                fill={i ? "#fef3c7" : "#dcfce7"}
+                stroke={i ? "#ab580b" : "#15803d"}
+                strokeWidth="2"
+              />
+              {step > 0 &&
+                Array.from({ length: w * h }, (_, k) => (
+                  <rect
+                    key={k}
+                    x={x + 18 * (k % w)}
+                    y={y + 18 * Math.floor(k / w)}
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="#355269"
+                    strokeOpacity=".45"
+                  />
+                ))}
+              <text x={x + w * 9} y={y - 7}>{i ? (step ? "6 m" : "? m") : "8 m"}</text>
+              <text x={x + w * 9} y={y + 18 * h + 18}>{i ? (step ? "6 m" : "? m") : "8 m"}</text>
+              {!i &&
+                [x - 11, x + 18 * w + 11].map((pos) => (
+                  <text key={pos} transform={`translate(${pos},${y + 9 * h}) rotate(-90)`} dy="5">
+                    {step ? "4 m" : "? m"}
+                  </text>
+                ))}
+            </g>
+          ))}
+        </svg>
+        <figcaption>
+          {step
+            ? "Each small square covers 1 m²."
+            : "Follow the edge of each garden. The fence goes all the way around."}
+        </figcaption>
+      </figure>
     );
   }
   if (grade === 5 && index === 2) {

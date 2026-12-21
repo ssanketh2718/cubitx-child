@@ -1,4 +1,5 @@
 import { Maths } from "./Maths";
+import { LabPlayer } from "./labs/LabPlayer";
 import { showEVS } from "./schoolwork";
 import { Club } from "./Club";
 import { ClassPlay } from "./ClassPlay";
@@ -422,6 +423,8 @@ export default function Studio() {
           />
         ) : pathname === "/class-play" ? (
           <ClassPlay />
+        ) : pathname === "/labs" ? (
+          <LabPlayer />
         ) : school ? (
           <School />
         ) : pathname === "/family" ? (
