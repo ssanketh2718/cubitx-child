@@ -1,3 +1,4 @@
+import { Reason } from "./Reason";
 import { useState } from "react";
 import { Sync } from "./Sync";
 export function Spin({ next }: { next: React.ReactNode }) {
@@ -6,6 +7,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
     [answer, pick] = useState(""),
     [original, save] = useState(""),
     [round, set] = useState(0);
+  const [proof, prove] = useState("");
   const fair = trial.length === 2 && surfaces.every((v) => v === 1);
   const choices = ["Green", "Gold", "Same time"];
   const log = trial.length
@@ -13,6 +15,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
         "Case → The long spin",
         "Test → " + surfaces.map((x) => (x ? "Wood" : "Rug")).join(" / "),
         "Time → " + trial.join(" s / ") + " s",
+        proof && "Checked → " + proof,
         original && "First check → " + original,
         answer && "After → " + answer,
         answer && "Evidence supports → Green",
@@ -93,6 +96,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
                     choose(surfaces.map((x, k) => (i === k ? j : x)));
                     run([]);
                     pick("");
+                    prove("");
                   }}
                 >
                   {v}
@@ -108,6 +112,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
           run([surfaces[0] ? 11 : 9, surfaces[1] ? 7 : 5]);
           set(round + 1);
           pick("");
+          prove("");
         }}
       >
         Spin both →
@@ -131,6 +136,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
                   onClick={() => {
                     if (!original) save(v);
                     pick(v);
+                    prove("");
                   }}
                 >
                   {v}
@@ -140,21 +146,26 @@ export function Spin({ next }: { next: React.ReactNode }) {
             {answer && (
               <p>
                 {answer === "Green" ? "You found it! " : "Compare the times. "}
-                Green spun for 11 seconds. Gold stopped 4 seconds earlier. What
-                else should we keep the same?
+                Green spun for 11 seconds and Gold for 7. What else should we
+                keep the same?
               </p>
             )}
           </>
         )}
       </div>
-      {answer === "Green" && next}
+      {answer === "Green" && !proof && (
+        <Reason
+          test={[
+            "Gold spins 2 seconds longer on another try. Green stays at 11. By how many seconds does Green lead now?",
+            2,
+            "Add 2 to Gold’s time. Then compare.",
+          ]}
+          pass={prove}
+        />
+      )}
+      {proof && next}
       <small>Model times · Both tops get the same starting push.</small>
-      <Sync
-        key={round}
-        task="d3m2"
-        detail={log}
-        complete={answer === "Green"}
-      />
+      <Sync key={round} task="d3m2" detail={log} complete={!!proof} />
     </div>
   );
 }

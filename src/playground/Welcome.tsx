@@ -142,7 +142,7 @@ export function Welcome() {
           <small>FOR SCHOOLS</small>
           <h2>One screen. A whole class of ideas.</h2>
           <p>
-            Play a 15-minute team challenge. Try quick sums, missing numbers and
+            Give two to four teams their own keypads on one screen. Try quick sums, missing numbers and
             patterns. See which questions to revisit.
           </p>
         </div>

@@ -46,3 +46,18 @@ begin
  begin perform cx_connections('join',kid,room,code);assert false;exception when raise_exception then assert sqlerrm like 'Code expired%';end;
  assert not exists(select from cx_roster where child_id=kid);
 end $$;
+update children set class_level=10,board='CBSE' where id='00000000-0000-0000-0000-000000000001';
+set role authenticated;
+set app.uid='00000000-0000-0000-0000-000000000001';
+do $$
+declare item text;
+begin
+ foreach item in array array['math-m-10-1','math-c-9-1','earth','orbit','d1m1','puddle'] loop
+  begin perform cx_record_work(gen_random_uuid(),auth.uid(),item,'wrong grade or board',true,1);
+  assert false;
+  exception when insufficient_privilege then null; end;
+ end loop;
+ perform cx_record_work(gen_random_uuid(),auth.uid(),'math-c-10-2','Checked',true,1);
+ perform cx_record_work(gen_random_uuid(),auth.uid(),'crossing','Done',true,1);
+end $$;
+reset role;

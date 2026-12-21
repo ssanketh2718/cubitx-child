@@ -134,8 +134,8 @@ export function Insights({
       range === "all" ||
       Date.parse(r.created_at) >= Date.now() - parseInt(range) * 86400000,
   );
-  const started = rows.filter((r) => /^d\d+m\d$/.test(r.task));
-  const completed = started.filter((r) => r.finished !== false);
+  const started = rows.filter((r) => Number(activeChild?.class_level)>=8?["balance","crossing","lights"].includes(r.task):/^d\d+m\d$/.test(r.task));
+  const completed = started.filter((r) => r.finished !== false).map(r=>["balance","crossing","lights"].includes(r.task)?{...r,detail:"Case → "+r.task+"\nRecord → "+r.detail}:r);
   const counts = skills.map(
     (_, i) => completed.filter((r) => tags(r)[i]).length,
   );
@@ -156,11 +156,11 @@ export function Insights({
     "Checks",
     "After",
     "Basis",
-    "Plan", "Picked question", "Retry",
+    "Plan", "Picked question", "Retry","First bag","Earlier reply","Checked",
     "Reason",
     "Question",
     "Evidence supports",
-    "Result",
+    "Result","Record",
   ];
   const old = Object.values(older.missionResponses).sort(
     (a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt),

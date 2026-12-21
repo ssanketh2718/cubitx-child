@@ -7,7 +7,7 @@ create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select current_setting('app.uid')::uuid $$;
 grant usage on schema auth to authenticated;
 create table parents(id uuid primary key,consent_given boolean);
-create table children(id uuid primary key,parent_id uuid references parents,class_level int default 6);
+create table children(id uuid primary key,parent_id uuid references parents,class_level int default 6,board text default 'CBSE');
 grant select on parents,children to authenticated;
 create publication supabase_realtime;
 -- MIGRATION

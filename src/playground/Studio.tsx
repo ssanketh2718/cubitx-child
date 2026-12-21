@@ -1,3 +1,5 @@
+import { Maths } from "./Maths";
+import { showEVS } from "./schoolwork";
 import { Club } from "./Club";
 import { ClassPlay } from "./ClassPlay";
 import { Sync, useRetry } from "./Sync";
@@ -54,25 +56,36 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
   return sheets ? (
     <>
       <div className="intro">
-        <small>MAHARASHTRA STATE BOARD　 /　 CLASS 5　 /　 EVS PART ONE</small>
+        <small>
+          {signed ? "CLASS " + activeChild?.class_level : "SAMPLE · CLASS 5"}
+        </small>
         <h1>Thinking Sheets</h1>
         <p>
-          Pick a textbook chapter. Build a model, make a prediction and check
-          it.
+          {signed
+            ? "Practise one idea, then try it in a different situation."
+            : "Sign in to open your class and board."}
         </p>
       </div>
-      <div className="columns">
-        <Card id="orbit" />
-        <Card id="earth" />
-      </div>
-      <SheetPack />
-      <div className="tools">
-        <Link to="/paper">
-          <Printer />
-          Print day & night activity
-        </Link>
-        {signed && <Link to="/chapters">Chapter question bank →</Link>}
-      </div>
+      <Maths
+        grade={signed ? Number(activeChild?.class_level) : 5}
+        board={signed ? activeChild?.board : "Maharashtra State Board"}
+      />
+      {(!signed ||
+        showEVS(Number(activeChild?.class_level), activeChild?.board)) && (
+        <>
+          <h2>Class 5 · Maharashtra EVS</h2>
+          <div className="columns">
+            <Card id="orbit" />
+            <Card id="earth" />
+          </div>
+          <SheetPack />
+          <div className="tools">
+            <Link to="/paper">
+              <Printer /> Print day & night activity
+            </Link>
+          </div>
+        </>
+      )}
     </>
   ) : (
     <>
@@ -91,11 +104,6 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
         </>
       ) : (
         <Programme key={new URLSearchParams(search).get("day")} />
-      )}
-      {signed && !senior && !new URLSearchParams(search).has("step") && (
-        <div className="panel mint">
-          <Link to="/baseline">Open guided cases →</Link>
-        </div>
       )}
     </>
   );
@@ -225,8 +233,8 @@ export default function Studio() {
   const { pathname: rawPath, search, hash } = useLocation();
   const pathname = rawPath.toLowerCase().replace(/\/+$/, "") || "/";
   useEffect(() => {
-    const staff=hash==="#staff" && document.getElementById("staff");
-    if(staff) staff.scrollIntoView({block:"center"});
+    const staff = hash === "#staff" && document.getElementById("staff");
+    if (staff) staff.scrollIntoView({ block: "center" });
     else window.scrollTo(0, 0);
   }, [pathname, search, hash]);
   const { task } = useParams();
@@ -250,6 +258,26 @@ export default function Studio() {
     !params.has("step") &&
     !params.has("tier");
   const missions = senior ? "/challenge" : "/home?day=1";
+  if (session && !signed && kid)
+    return <Navigate replace to={hasConsent ? "/switch" : "/consent"} />;
+  if (signed && pathname === "/") return <Navigate replace to="/home" />;
+  if (
+    signed &&
+    ![5, 6, 7, 8, 9, 10].includes(Number(activeChild.class_level)) &&
+    kid
+  )
+    return (
+      <section className="studio">
+        <p>Check this child’s class before playing.</p>
+        <Link to="/switch">Change profile</Link>
+      </section>
+    );
+  if (
+    signed &&
+    (pathname === "/paper" || (id && syllabus(id))) &&
+    !showEVS(Number(activeChild.class_level), activeChild.board)
+  )
+    return <Navigate replace to="/sheets" />;
   if (task && !id) return <Navigate replace to="/home" />;
   if (
     session &&
@@ -378,6 +406,7 @@ export default function Studio() {
           <Paper />
         ) : id ? (
           <Player
+            key={id}
             id={id}
             classroom={search === "?class=1" && syllabus(id) && !signed}
           />

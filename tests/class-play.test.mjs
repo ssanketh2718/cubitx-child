@@ -44,7 +44,7 @@ test("School game is discoverable and claims only pilot rounds", () => {
   assert.doesNotMatch(home, /monthly prizes/i);
   assert.match(
     readFileSync("dist/pages/class-play.html", "utf8"),
-    /Tigers vs Falcons/,
+    /Each team gets a keypad/,
   );
 });
 test("The signed Level 1 API checks class even for old catalogue requests", async (t) => {

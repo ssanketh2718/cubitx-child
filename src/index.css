@@ -172,3 +172,4 @@
 .cx-water-drop {
   animation: waterDropFall 1.3s ease-in infinite;
 }
+@media(scripting:enabled){.guestPreview{display:none!important}}

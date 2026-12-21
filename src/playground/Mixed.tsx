@@ -1,3 +1,5 @@
+import { budget, briefs } from "./rules";
+import { Reason, type Check as Proof } from "./Reason";
 import { secondMove } from "./secondMove";
 import { Link } from "react-router-dom";
 import { useState, type ReactNode } from "react";
@@ -69,10 +71,14 @@ export function Mixed({
     target = +r[10],
     total = moves.reduce((a, b) => a + b, 0),
     last = moves.at(-1) ?? 0;
+  const [verified, verify] = useState("");
+  const [heard, hear] = useState("");
+  let extra: Proof | undefined;
   const [plan, planFor] = useState(-1);
   const [miss, missed] = useState(false);
   const [flip, reverse] = useState(() => Math.random() < 0.5);
   const set = (a: number[]) => {
+    verify("");
     planFor(-1);
     missed(false);
     started(true);
@@ -104,46 +110,60 @@ export function Mixed({
       scale = kind === "scale",
       balls = +r[11],
       left = target - total;
-    const missing = (
-      {
-        8: 6,
-        9: 10,
-        10: 5,
-        13: 13,
-        14: 4,
-        16: 13,
-        17: 6,
-        18: 10,
-        20: 6,
-        22: 8,
-        23: 4,
-        24: 5,
-        25: 8,
-        26: 6,
-        27: 10,
-        28: 13,
-        29: 6,
-        30: 5,
-      } as Record<number, number>
-    )[day];
-    const nums = cricket
-      ? [0, 1, 2, 3, 4, 6]
-      : scale
-        ? [1, 2, 3, 5, 8, 13]
-        : [1, 2, 5, 10];
+    const {
+      available: nums,
+      missing,
+      rule,
+      valid,
+      limit,
+    } = budget(day, kind, target, balls);
+    if (cricket)
+      extra = [
+        "Another team loses two runs from " +
+          target +
+          ". What is the new total?",
+        target - 2,
+        "Remove four, then put back two.",
+      ];
+    if (scale)
+      extra = [
+        "Two baskets each weigh " +
+          target +
+          " kg. Take 3 kg out of one. How many kg in all now?",
+        2 * target - 3,
+        "Start with two baskets, then remove 3 kg just once.",
+      ];
+    if (kind === "coins") {
+      const paid = 10 * (Math.floor(target / 10) + 1);
+      extra = [
+        "A friend pays ₹" +
+          paid +
+          " for the same ₹" +
+          target +
+          " order. How much change in rupees?",
+        paid - target,
+        "What would you add to the price to reach the amount paid?",
+      ];
+    }
     const show = (n: number) =>
       cricket ? String(n) : scale ? n + " kg" : "₹" + n;
-    ready = left === 0 && (!cricket || moves.length === balls);
+    ready = valid(moves);
     log = moves.map(show).join(" + ") + " = " + show(total);
     feedback = ready
       ? "Exactly right!"
       : left < 0
         ? "Over by " + show(-left) + ". Undo a move."
-        : cricket && moves.length === balls
-          ? "No balls left. Try changing a shot."
-          : left === 0
-            ? "Use the last balls without scoring."
-            : show(left) + " left";
+        : !cricket && moves.length >= limit && left > 0
+          ? "No room left. Swap a smaller value for a larger one."
+          : cricket && moves.length === balls
+            ? left === 0
+              ? rule
+              : "No balls left. Try changing a shot."
+            : left === 0
+              ? cricket && moves.length < balls
+                ? "You hit the total early. Use every ball."
+                : rule
+              : show(left) + " left";
     reflect = cricket
       ? "Which two shots could you swap and keep the same score?"
       : scale
@@ -189,6 +209,7 @@ export function Mixed({
             : scale
               ? "Use each weight once."
               : "Tap coins to pay."}
+          <strong style={{ display: "block" }}>{rule}</strong>
           {missing && (
             <strong style={{ display: "block", color: "#5537a4" }}>
               {cricket
@@ -205,7 +226,9 @@ export function Mixed({
           (n) =>
             cricket
               ? moves.length >= balls
-              : total >= target || (scale && moves.includes(n)),
+              : moves.length >= limit ||
+                total >= target ||
+                (scale && moves.includes(n)),
         )}
       </>
     );
@@ -407,6 +430,17 @@ export function Mixed({
       delta === 0
         ? "the same as"
         : Math.abs(delta) + (delta > 0 ? " more than" : " less than");
+    extra = water
+      ? [
+          "A second garden needs twice as much water. How many drops for Mint there?",
+          2 * goals[2],
+          "Take the Mint amount twice.",
+        ]
+      : [
+          "Make three pots of this paint. How many yellow drops altogether?",
+          3 * goals[2],
+          "Count the yellow drops for each pot.",
+        ];
     ready = goals.every((v, j) => amounts[j] === v);
     log = names
       .map((name, i) => name + " " + amounts[i] + "/" + goals[i])
@@ -480,6 +514,15 @@ export function Mixed({
     const second = goal > 3 ? goal - 2 : goal + 2;
     const found = moves.includes(goal);
     const flag = found ? second : goal;
+    extra = [
+      "The two flags are at " +
+        goal +
+        " and " +
+        second +
+        ". Which height lands halfway between them?",
+      (goal + second) / 2,
+      "Find a number equally far from both flags.",
+    ];
     ready = found && last === second;
     log = "Ramp heights " + moves.join(", ");
     feedback = !last
@@ -513,27 +556,37 @@ export function Mixed({
     board = (
       <>
         <blockquote>“{r[10]}”</blockquote>
-        {buttons([0, 1], (n) => r[11 + n * 2])}
+        {heard && <p>Now try the other reply. What changes?</p>}
+        {buttons(
+          [0, 1],
+          (n) => r[11 + n * 2],
+          (n) => !!heard && heard.startsWith(r[11 + n * 2] + " →"),
+        )}
         {ready && (
           <blockquote className="reply">“{r[12 + last * 2]}”</blockquote>
         )}
       </>
     );
   } else {
-    ready = moves.length === 2;
+    const [exclude, brief, hint] = briefs[(day - 3) / 2];
+    const full = moves.length === 2;
+    ready = full && !moves.includes(exclude);
     feedback = ready
       ? "Say how you would use both. Now test your idea."
-      : "Pick two things to use together.";
+      : full
+        ? hint + " Tap a tool to put it back."
+        : "Pick two things to use together.";
     reflect = "How could you make it work with just one thing?";
     log = moves.map((n) => r[10 + n]).join(" + ");
     board = (
       <>
+        <p>{brief}</p>
         <div className="makers">
           {range(3).map((n) => (
             <button
               key={n}
               aria-pressed={moves.includes(n)}
-              disabled={ready && !moves.includes(n)}
+              disabled={full && !moves.includes(n)}
               onClick={() =>
                 moves.includes(n) ? set(moves.filter((i) => i !== n)) : add(n)
               }
@@ -562,6 +615,8 @@ export function Mixed({
     "Activity → " + kind,
     "Goal → " + r[1],
     "Observed → " + (moves.length ? log.slice(0, 480) : "Reset the board"),
+    heard && "Earlier reply → " + heard,
+    verified && "Checked → " + verified,
     follow && plan >= 0 && "Plan → " + follow[0] + " → " + follow[plan + 1],
     follow && miss && "Retry → Yes",
     note.trim() && "Reason → " + note.trim().replace(/[\r\n]+/g, " "),
@@ -614,6 +669,8 @@ export function Mixed({
                 planFor(-1);
                 missed(false);
                 reverse(Math.random() < 0.5);
+                hear("");
+                verify("");
                 again(round + 1);
                 update([]);
                 started(false);
@@ -667,8 +724,11 @@ export function Mixed({
               />
             </label>
           )}
+          {ready && extra && !verified && (
+            <Reason key={moves.join("-")} test={extra} pass={verify} />
+          )}
           <div className="moves">
-            {ready ? (
+            {ready && (!extra || verified) ? (
               <button
                 disabled={open && plan < 0}
                 className="primary onward"
@@ -676,6 +736,12 @@ export function Mixed({
                   if (open && plan !== 0) {
                     missed(true);
                     planFor(-1);
+                    return;
+                  }
+                  if (kind === "listen" && !heard && follow) {
+                    hear(log + " → " + follow[1]);
+                    set([]);
+                    reverse(Math.random() < 0.5);
                     return;
                   }
                   end(true);

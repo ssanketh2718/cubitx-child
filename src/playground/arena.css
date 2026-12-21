@@ -137,3 +137,15 @@
     transition: width 0.4s ease-out;
   }
 }
+.cxSides>section{min-width:0}
+.studio .cxSides>section:nth-child(3){background:#ddd7ff;color:#39278b}
+.studio .cxSides>section:nth-child(4){background:#cce6ff;color:#144679}
+.cxSides output{display:block;background:#ffffffba;border-radius:12px;font:700 23px/1.6 system-ui;margin:8px 0;font-variant-numeric:tabular-nums}
+.cxPad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:330px;margin:auto;touch-action:manipulation}
+.studio.studio .cxArena .cxPad button{border:0;border-radius:12px;background:white;color:#182945;padding:0;margin:0;font-size:clamp(15px,2.2vw,24px);min-width:0;width:100%;height:clamp(45px,6.5vh,74px);box-shadow:0 3px 0 #16234921;touch-action:none;user-select:none}
+.studio.studio .cxArena .cxPad button:last-child{font-size:clamp(12px,1.45vw,17px);background:#183451;color:white}
+.cxArena:has(.cxPad) .cxPitch{padding:10px}
+.cxArena:has(.cxPad) .cxSum{margin:4px;font-size:clamp(28px,4vw,53px)}
+.cxArena .cxSides section{padding:clamp(5px,1vw,16px);font-size:clamp(13px,2vw,23px)}
+@media(min-width:710px){.cxCount3{grid-template-columns:repeat(3,minmax(0,1fr))}.cxCount4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:370px){.cxPad{gap:3px}.cxArena .cxSides{margin-inline:-8px}}

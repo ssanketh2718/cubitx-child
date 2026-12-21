@@ -350,3 +350,15 @@
 }
 
 .cxCups progress{width:90%;accent-color:#2182e8}
+.studio .cxReason{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:18px;margin:16px 0;border:1px solid #b9c5fc;background:#f1f4ff;color:#18295a;border-radius:18px;text-align:left}
+.studio .cxReason label{display:grid;gap:10px;flex:1 1 240px;font-weight:750;line-height:1.45}
+.studio .cxReason input{width:116px;background:white;border:2px solid #7988da;font-size:18px;border-radius:12px;padding:10px}
+.studio .cxReason p{width:100%;margin:0;color:#71310b}
+.cxWork{padding:22px 0;border-top:1px solid #cbd6e8;margin-top:20px}
+.cxWork textarea{width:100%;min-height:84px}
+.onPaper{display:none}
+@media print{
+.studio:has(.cxMath) :is(header,footer,button,.digital,textarea,.intro),.studio:has(.cxMath) main>:not(.cxMath){display:none!important}
+.cxMath .onPaper{display:block}.cxMath .onPaper p{margin-bottom:40px}
+.cxWork{break-inside:avoid;padding-bottom:50px}
+}

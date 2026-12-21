@@ -1,3 +1,4 @@
+import { Reason } from "./Reason";
 import { useState } from "react";
 import {
   Sun,
@@ -46,7 +47,8 @@ export const activities = {
   ],
 };
 export type Slug = keyof typeof activities;
-export const syllabus = (id: Slug) => id === "earth" || id === "orbit";
+export const syllabus = (id: Slug) =>
+  id === "earth" || id === "orbit" || id.startsWith("math-");
 export type Evidence = { task: Slug; detail: string };
 type Finish = (detail: string) => void;
 export function Game({ task, finish }: { task: Slug; finish: Finish }) {
@@ -210,6 +212,7 @@ function Balance({ finish }: { finish: Finish }) {
   const [guess, set] = useState(1),
     [tests, record] = useState<number[]>([]);
   const last = tests.at(-1);
+  const [proved, prove] = useState(false);
   return (
     <>
       <p>
@@ -227,6 +230,7 @@ function Balance({ finish }: { finish: Finish }) {
         Each box weighs <b>{guess} kg</b>
         <input
           type="range"
+          disabled={last === 4}
           min="1"
           max="8"
           value={guess}
@@ -238,16 +242,28 @@ function Balance({ finish }: { finish: Finish }) {
         disabled={last === 4}
         onClick={() => {
           record([...tests, guess]);
-          if (guess === 4)
-            finish(
-              "Balanced two boxes and 2 kg against 10 kg. Tested box weights of " +
-                [...tests, guess].join(", ") +
-                " kg.",
-            );
         }}
       >
         Test weight
       </button>
+      {last === 4 && !proved && (
+        <Reason
+          test={[
+            "Now use three of these boxes and a 5 kg weight. How many kg balance them?",
+            17,
+            "Count the three boxes before adding 5 kg.",
+          ]}
+          pass={(x) => {
+            prove(true);
+            finish(
+              "Tested box weights " +
+                tests.join(", ") +
+                ". Each box weighs 4 kg. " +
+                x,
+            );
+          }}
+        />
+      )}
       <p role="status">
         {last &&
           "At " +
@@ -263,6 +279,7 @@ function Balance({ finish }: { finish: Finish }) {
 function Earth({ finish }: { finish: Finish }) {
   const [answers, set] = useState<boolean[]>([]);
   const step = answers.length;
+  const [done, complete] = useState(false);
   return (
     <>
       <p>
@@ -346,14 +363,6 @@ function Earth({ finish }: { finish: Finish }) {
               key={String(day)}
               onClick={() => {
                 set([...answers, day]);
-                if (step === 1)
-                  finish(
-                    "Predicted " +
-                      [...answers, day]
-                        .map((x) => (x ? "day" : "night"))
-                        .join(" then ") +
-                      ". Town A moved into night, then back into day.",
-                  );
               }}
             >
               {day ? <Sun /> : <Moon />}
@@ -361,6 +370,24 @@ function Earth({ finish }: { finish: Finish }) {
             </button>
           ))}
         </div>
+      )}
+      {step === 2 && !done && (
+        <Reason
+          test={[
+            "Town A starts in daylight. After 3 half turns, how many times has it moved from light to dark?",
+            2,
+            "Draw three arrows starting in daylight. Count only arrows that end in darkness.",
+          ]}
+          pass={(x) => {
+            complete(true);
+            finish(
+              "Predicted " +
+                answers.map((a) => (a ? "day" : "night")).join(" then ") +
+                ". Town A moved into night, then back into day. " +
+                x,
+            );
+          }}
+        />
       )}
       <p role="status">
         {step > 0 &&

@@ -207,10 +207,7 @@ function Mission({
   const handsOn = investigation && hasTrial(day);
   const proof = investigation && !!r[16];
   function check() {
-    if (!proof) {
-      end(true);
-      return;
-    }
+    if (!proof) return;
     if (answer < 0 || basis < 0) return;
     const match = answer === Number(r[6]);
     setAttempts([...attempts, options[answer] + " → " + r[14 + basis]]);
@@ -542,7 +539,7 @@ function Mission({
               )}
               <button
                 className="primary"
-                disabled={proof && basis < 0}
+                disabled={!proof || basis < 0}
                 onClick={check}
               >
                 Check my idea <ArrowRight size={18} />

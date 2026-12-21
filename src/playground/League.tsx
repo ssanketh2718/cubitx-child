@@ -64,25 +64,30 @@ export function League({ adult = false }: { adult?: boolean }) {
       )}
       {adult ? (
         <>
-          <h3>Weekly Thinking League</h3>
-          <p>
-            Four pilot rounds for Classes 5–7. One entry each week. Private
-            grade ranks after the round closes on Monday at midnight IST. Ties
-            share a rank.
-          </p>
-          {data.paid ? (
-            <button
-              disabled={busy}
-              aria-pressed={data.allowed}
-              onClick={() => update({ allow_play: !data.allowed })}
-            >
-              {data.allowed
-                ? "Leave future rounds"
-                : "Allow weekly participation"}
-            </button>
-          ) : (
-            <p>Weekly entries are included with Complete.</p>
-          )}
+          {Number(activeChild?.class_level) < 8 && (
+            <>
+              {" "}
+              <h3>Weekly Thinking League</h3>
+              <p>
+                Four pilot rounds for Classes 5–7. One entry each week. Private
+                grade ranks after the round closes on Monday at midnight IST.
+                Ties share a rank.
+              </p>
+              {data.paid ? (
+                <button
+                  disabled={busy}
+                  aria-pressed={data.allowed}
+                  onClick={() => update({ allow_play: !data.allowed })}
+                >
+                  {data.allowed
+                    ? "Leave future rounds"
+                    : "Allow weekly participation"}
+                </button>
+              ) : (
+                <p>Weekly entries are included with Complete.</p>
+              )}
+            </>
+          )}{" "}
           {data.classes.map((c) => (
             <div key={c.id}>
               <h3>{c.label}</h3>

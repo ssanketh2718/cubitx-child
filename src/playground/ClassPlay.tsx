@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { games, puzzle } from "./rounds";
+import { games, puzzle, emptyPads, press, gradePads } from "./rounds";
 import "./arena.css";
-type Turn = ReturnType<typeof puzzle> & { scores: boolean[]; game: string };
-const teams = ["Tigers", "Falcons"];
+type Turn = ReturnType<typeof puzzle> & {
+  scores: boolean[];
+  answers: string[];
+  game: string;
+};
+const squads = ["Tigers", "Falcons", "Cobras", "Dolphins"];
 const instructions = [
   "Work out the total.",
   "Find the missing number.",
@@ -59,8 +63,12 @@ export function ClassPlay() {
     [paused, pause] = useState(false);
   const [q, show] = useState(() => puzzle(0, 0, false)),
     [log, record] = useState<Turn[]>([]);
-  const [reveal, open] = useState(false),
-    [scores, mark] = useState<(boolean | null)[]>([null, null]);
+  const [count, resize] = useState(2),
+    [pads, setPads] = useState(() => emptyPads(2));
+  const teams = squads.slice(0, count);
+  const reveal = left === 0 || pads.every((p) => p.locked);
+  const scores = gradePads(pads, q.answer);
+  const answers = pads.map((p) => (p.locked ? p.digits : "No answer"));
   const game = choice < 0 ? round : choice;
   useEffect(() => {
     if (phase !== "play" || paused || reveal || !left) return;
@@ -72,55 +80,95 @@ export function ClassPlay() {
     start(n);
     tick(seconds);
     pause(false);
-    open(false);
-    mark([null, null]);
+    setPads(emptyPads(count));
     show(puzzle(choice < 0 ? n : choice, n, hard));
     go("play");
   }
-  function next() {
-    if (scores.includes(null)) return;
-    record([...log, { ...q, game: games[game], scores: scores.map(Boolean) }]);
-    mark([null, null]);
-    open(false);
-    if (!left) {
-      go(round === 2 ? "report" : "break");
-      return;
-    }
-    show(puzzle(game, round, hard));
+  function next(action: "more" | "end" | "report") {
+    if (reveal || pads.some((p) => p.locked))
+      record((old) => [...old, { ...q, game: games[game], scores, answers }]);
+    setPads(emptyPads(count));
+    if (action === "report") go("report");
+    else if (!left || action === "end") go(round === 2 ? "report" : "break");
+    else show(puzzle(game, round, hard));
   }
-  const totals = teams.map((_, i) => log.filter((t) => t.scores[i]).length);
+  const totals = teams.map(
+    (_, i) =>
+      log.filter((t) => t.scores[i]).length +
+      Number(phase === "play" && reveal && scores[i]),
+  );
+  const leaders = teams.filter((_, i) => totals[i] === Math.max(...totals));
+  const played = log.length + Number(phase === "play" && reveal);
   const time = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   const marks = (
-    <div className="cxSides">
+    <div className={"cxSides cxCount" + count}>
       {teams.map((name, i) => (
         <section key={name}>
           <strong>
-            <Mascot falcon={i === 1} /> {name} · {totals[i]}
+            <Mascot falcon={i % 2 === 1} /> {name} · {totals[i]}
           </strong>
-          {log.length > 0 && (
+          {played > 0 && (
             <div
               className="cxTrack"
-              aria-label={totals[i] + " of " + log.length + " correct"}
+              aria-label={totals[i] + " of " + played + " correct"}
             >
-              <div style={{ width: (100 * totals[i]) / log.length + "%" }} />
+              <div style={{ width: (100 * totals[i]) / played + "%" }} />
             </div>
           )}
-          {phase === "play" && reveal && (
-            <div>
-              {["Correct", "Missed"].map((v, k) => (
-                <button
-                  key={v}
-                  aria-label={name + " " + v}
-                  aria-pressed={scores[i] === (k === 0)}
-                  onClick={() =>
-                    mark(scores.map((s, j) => (i === j ? k === 0 : s)))
-                  }
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          )}
+          {phase === "play" &&
+            (reveal ? (
+              <p>
+                {answers[i]} · {scores[i] ? "+1 point" : "0 points"}
+              </p>
+            ) : (
+              <>
+                <output aria-label={name + " answer"}>
+                  {paused
+                    ? "Paused"
+                    : pads[i].locked
+                      ? "✓ Locked"
+                      : pads[i].digits || "—"}
+                </output>
+                <div className="cxPad">
+                  {[
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "erase",
+                    "0",
+                    "lock",
+                  ].map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-label={name + " " + k}
+                      disabled={
+                        paused ||
+                        pads[i].locked ||
+                        (!pads[i].digits && ["lock", "erase"].includes(k))
+                      }
+                      onPointerDown={event=>{
+                        if(event.pointerType==="touch" && !event.currentTarget.disabled) {
+                          event.preventDefault()
+                          setPads(prev=>press(prev,i,k))
+                        }
+                      }}
+                      onClick={event=>{
+                        if((event.nativeEvent as PointerEvent).pointerType!=="touch")setPads(prev=>press(prev,i,k))
+                      }}
+                    >
+                      {k === "erase" ? "⌫" : k === "lock" ? "Lock" : k}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ))}
         </section>
       ))}
     </div>
@@ -133,13 +181,23 @@ export function ClassPlay() {
           <div className="cxPitch">
             <small>CLASS PLAY　 /　 ONE SCREEN</small>
             <h1>
-              <Mascot falcon={false} /> Tigers vs Falcons <Mascot falcon />
+              <Mascot falcon={false} /> Team challenge <Mascot falcon />
             </h1>
-            <p>Two teams. Three rounds. Can both teams crack the last one?</p>
+            <p>One screen. Three rounds. Each team gets a keypad.</p>
           </div>
           <div className="cxSetup">
             <div>
-              <h2>Pick a game</h2>
+              <h2>How many teams?</h2>
+              {[2, 3, 4].map((n) => (
+                <button
+                  key={n}
+                  aria-pressed={n === count}
+                  onClick={() => resize(n)}
+                >
+                  {n} teams
+                </button>
+              ))}
+              <h3>Pick a game</h3>
               {["Mix all three", ...games].map((v, i) => (
                 <button
                   key={v}
@@ -173,21 +231,21 @@ export function ClassPlay() {
             <div>
               <h2>Run it in one period</h2>
               <p>
-                1. Form two mixed teams. Make groups of 3–5 inside each. Give
-                each group paper and a pen.
+                1. Give each team a side of the screen. Use a multi-touch
+                display for simultaneous taps.
               </p>
               <p>
-                2. Everyone solves the same question. Rotate the group speaking
-                for each team. Both hold up answers together.
+                2. Enter a number and tap Lock. Only locked answers count.
+                Everyone gets the same time.
               </p>
               <p>
-                3. Reveal and mark both answers. Each correct answer earns one
-                point. Ask a new speaker to explain.
+                3. Answers appear when all teams lock or time runs out. Each
+                correct answer earns one point. Swap players after each
+                question.
               </p>
-              <p>
-                Allow about 15 minutes with two-minute rounds. The clock stops
-                for marking. End early for a shorter class.
-              </p>
+              <small>
+                Allow 15 minutes with discussion. The clock stops for review.
+              </small>
               <button className="primary" onClick={() => begin(0)}>
                 Start round 1 →
               </button>
@@ -226,31 +284,22 @@ export function ClassPlay() {
                     <p>{q.why}</p>
                   </>
                 ) : (
-                  <button onClick={() => open(true)}>
-                    {left ? "Reveal answer" : "Time’s up · Reveal last answer"}
-                  </button>
+                  <p>
+                    {pads.filter((p) => p.locked).length} of {count} locked
+                  </p>
                 )}
               </>
             )}
           </div>
           {marks}
           <div className="cxActions">
-            {reveal ? (
-              <button
-                className="primary"
-                disabled={scores.includes(null)}
-                onClick={next}
-              >
-                {left ? "Next question →" : "Finish round"}
+            {reveal && left > 0 && (
+              <button className="primary" onClick={() => next("more")}>
+                Next question →
               </button>
-            ) : (
-              !paused && (
-                <button onClick={() => go(round === 2 ? "report" : "break")}>
-                  End round
-                </button>
-              )
             )}
-            <button onClick={() => go("report")}>Review marked answers</button>
+            <button onClick={() => next("end")}>End round</button>
+            <button onClick={() => next("report")}>Review scores</button>
           </div>
         </>
       ) : phase === "break" ? (
@@ -273,14 +322,14 @@ export function ClassPlay() {
           <h2>
             {!log.length
               ? "No questions marked yet"
-              : totals[0] === totals[1]
-                ? "A draw!"
-                : teams[Number(totals[1] > totals[0])] + " win!"}
+              : leaders.length > 1
+                ? "Tie · " + leaders.join(" & ")
+                : leaders[0] + " win!"}
           </h2>
           <p>
-            {log.length} questions marked · Both teams solved{" "}
+            {log.length} questions marked · All teams solved{" "}
             {log.filter((t) => t.scores.every(Boolean)).length}. These results
-            describe the two team answers, not individual pupils.
+            describe team answers, not individual pupils.
           </p>
           {[...new Set(log.map((t) => t.skill))].map((skill) => {
             const group = log.filter((t) => t.skill === skill);
@@ -308,6 +357,11 @@ export function ClassPlay() {
                   {t.text} · {teams.filter((_, j) => !t.scores[j]).join(" & ")}
                 </summary>
                 {t.answer} · {t.why}
+                <p>
+                  {teams
+                    .map((team, i) => team + " " + t.answers[i])
+                    .join(" · ")}
+                </p>
               </details>
             ))}
           <p>

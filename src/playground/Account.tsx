@@ -1,4 +1,4 @@
-import {Connections} from "./Connections";
+import { Connections } from "./Connections";
 import { Moments } from "./Moments";
 import { SchoolDesk } from "./SchoolDesk";
 import { ChildSelect, Insights } from "./Insights";
@@ -61,7 +61,8 @@ function StaffLogin() {
     [busy, wait] = useState(false);
   return (
     <form
-      className="panel" id="staff"
+      className="panel"
+      id="staff"
       onSubmit={async (e) => {
         e.preventDefault();
         wait(true);
@@ -168,9 +169,11 @@ export function School() {
         <small>FOR SCHOOLS</small>
         <h1>What happened after the lesson?</h1>
         <p>Review participation, then try a fresh question together.</p>
-        <Link className="primary" to="/class-play">Play a 15-minute team game →</Link>
+        <Link className="primary" to="/class-play">
+          Play a 15-minute team game →
+        </Link>
       </div>
-      {!session ? <StaffLogin/> : <Connections key={session.user.id}/>}
+      {!session ? <StaffLogin /> : <Connections key={session.user.id} />}
       {!session && (
         <SchoolDesk
           sample
@@ -193,7 +196,10 @@ export function School() {
       <div className="columns">
         <div>
           {!session ? (
-            <p>Once verified, you can create a private code for each family. Existing learners keep their profile.</p>
+            <p>
+              Once verified, you can create a private code for each family.
+              Existing learners keep their profile.
+            </p>
           ) : (
             <div className="panel">
               <h3>Staff access</h3>
@@ -298,7 +304,7 @@ export function Family() {
     [busy, wait] = useState(false),
     [filter, pick] = useState(false);
   const id = activeChild?.id;
-  const [loadedFor, setLoadedFor]=useState("");
+  const [loadedFor, setLoadedFor] = useState("");
   const [refresh, bump] = useState(0);
   useEffect(() => {
     if (!id || !hasConsent || !session) return;
@@ -402,10 +408,18 @@ export function Family() {
   }
   const { hash } = useLocation();
   const tab = hash.slice(1) || "overview";
-  const list=loadedFor===id ? loadedRows : [];
+  const list = loadedFor === id ? loadedRows : [];
   const items = list.filter((w) => syllabus(w.task) === filter);
 
   const ready = session && hasConsent && activeChild;
+  const senior = Number(activeChild?.class_level) >= 8;
+  const finishedTasks = new Set(
+    list.filter((r) => r.finished !== false).map((r) => r.task),
+  );
+  const seniorWork = (["crossing", "lights", "balance"] as const).filter((t) =>
+    finishedTasks.has(t),
+  );
+
   if (session && hasConsent && !activeChild && children.length)
     return (
       <section className="panel">
@@ -451,20 +465,56 @@ export function Family() {
           </div>
         </>
       )}
-      {ready && tab==="school" && <Connections key={activeChild.id} kid={activeChild.id} name={activeChild.name}/>}
-      {!ready && <Link className="primary" to={session?"/home":"/signin?role=parent"}>{session?"Finish family setup":"Parent sign in"}</Link>}
+      {ready && tab === "school" && (
+        <Connections
+          key={activeChild.id}
+          kid={activeChild.id}
+          name={activeChild.name}
+        />
+      )}
+      {!ready && (
+        <Link
+          className="primary"
+          to={session ? "/home" : "/signin?role=parent"}
+        >
+          {session ? "Finish family setup" : "Parent sign in"}
+        </Link>
+      )}
       {ready && msg && <p role="status">{msg}</p>}
       {ready && ["skills", "replay"].includes(tab) && (
         <Insights
-          available={loadedFor===id && !msg}
-          key={id+"-"+tab}
+          available={loadedFor === id && !msg}
+          key={id + "-" + tab}
           paid={paid}
           list={list}
           view={tab}
         />
       )}
-      {ready && loadedFor===id && !msg && tab==="overview" && <Moments key={id} list={list}/>}
-      {(!ready || (!msg && loadedFor===id && tab === "overview")) && (
+      {ready && loadedFor === id && !msg && tab === "overview" && (
+        <section className="panel">
+          <h2>Class {activeChild.class_level} · Completed work</h2>
+          {senior && (
+            <>
+              <h3>{seniorWork.length} of 3 Level 2 challenges</h3>
+              <progress max={3} value={seniorWork.length} />
+              <p>
+                {seniorWork.map((t) => activities[t][0]).join(" · ") ||
+                  "No completed Level 2 challenge yet."}
+              </p>
+            </>
+          )}
+          <p>
+            {[...finishedTasks].filter(syllabus).length} distinct Thinking
+            Sheets completed
+          </p>
+          <Link to="/family#journal">Read the responses →</Link>
+        </section>
+      )}
+      {!senior && ready && loadedFor === id && !msg && tab === "overview" && (
+        <Moments key={id} list={list} />
+      )}
+      {(!ready ||
+        (!senior && !msg && loadedFor === id && tab === "overview")) && (
         <Growth list={list} paid={paid} ready={!!ready} />
       )}
       {ready && tab === "overview" && <League adult />}
@@ -496,6 +546,12 @@ export function Family() {
                     <summary>
                       {w.finished === false ? "Draft · " : ""}
                       {activities[w.task]?.[0] ??
+                        (w.task.startsWith("math-")
+                          ? "Maths · Class " +
+                            w.task.split("-")[2] +
+                            " · Sheet " +
+                            w.task.at(-1)
+                          : undefined) ??
                         "Day " +
                           w.task.slice(1, -2) +
                           " · Mission " +
@@ -507,6 +563,12 @@ export function Family() {
                     </small>
                     <h3>
                       {activities[w.task]?.[0] ??
+                        (w.task.startsWith("math-")
+                          ? "Maths · Class " +
+                            w.task.split("-")[2] +
+                            " · Sheet " +
+                            w.task.at(-1)
+                          : undefined) ??
                         "Day " +
                           w.task.slice(1, -2) +
                           " · Mission " +
@@ -569,7 +631,14 @@ export function Family() {
                   folded paper. Their own question was “What if I make just one
                   fold?”
                 </p>
-                <Link className="primary" to="/home?tier=1&day=1&step=1">
+                <Link
+                  className="primary"
+                  to={
+                    Number(activeChild?.class_level) >= 8
+                      ? "/challenge"
+                      : "/home?day=1&step=1"
+                  }
+                >
                   Try the bridge <ArrowRight />
                 </Link>
               </>
@@ -585,9 +654,7 @@ export function Family() {
               {paid ? "Your family pass is active" : "Think together at home."}
             </h2>
             <p>
-              Day 1 is free. Sign in for two free missions per day on Days 2–30.
-              A pass opens all five each day, guided cases and family
-              activities. The first 30 days are available now.
+              {senior?"Level 2 has three challenges. The 30-day programme is for Classes 5–7. A family pass includes detailed reports.":"For Classes 5–7, Day 1 is free. Sign in for two free missions per day on Days 2–30. A pass opens all five each day and detailed family reports."}
             </p>
             {!paid && (
               <>
@@ -618,8 +685,8 @@ export function Family() {
                 Set up family access
               </Link>
             ) : paid ? (
-              <Link className="primary" to="/baseline">
-                Open guided cases
+              <Link className="primary" to="/home">
+                Open missions
               </Link>
             ) : (
               <>
@@ -641,7 +708,7 @@ export function Family() {
                 <p role="status">{payment}</p>
               </>
             )}
-            {paid && <FamilyCards />}
+            {paid && !senior && <FamilyCards />}
             <p>
               <a href="/privacy">Privacy</a> ·{" "}
               <Link to="/terms">Terms and refunds</Link>

@@ -1,3 +1,4 @@
+import { weights, massOf, pack, fits } from "./rules";
 import { useState } from "react";
 import "./photo.css";
 
@@ -99,12 +100,6 @@ export function MedalPhoto({ index }: { index: number }) {
     <div className="cxCoin" aria-hidden="true" style={tile(index, "badges")} />
   );
 }
-export const weights = [600, 700, 500, 400, 350];
-export const massOf = (n: number) =>
-  weights.reduce((sum, w, j) => sum + (n & (1 << j) ? w : 0), 0);
-export const pack = (n: number, j: number) =>
-  (n ^ (1 << j)) & ~(j === 1 ? 16 : j === 4 ? 2 : 0);
-export const packed = (n: number) => !!(n & 1 && n & 4 && n & 18);
 export function Kit({
   names,
   n,
@@ -136,18 +131,19 @@ export function BagDemo() {
   const [n, set] = useState(0),
     [second, change] = useState(false);
   const mass = massOf(n),
-    limit = second ? 1500 : 2000;
-  const ready = packed(n) && mass <= limit;
+    limit = second ? 1900 : 2000;
+  const ready = fits(n, second);
   return (
     <section className="cxDemo">
       <div className="cxDemoHead">
         <div style={tile(5, "kit")} />
         <div>
           <small>TRY IT · NO SIGN-UP</small>
-          <h2>{second ? "A lighter bag" : "Pack for the trip"}</h2>
+          <h2>{second ? "A change of plan" : "Pack for the trip"}</h2>
           <p>
-            Pack a book, lunch and one bottle.{" "}
-            {second ? "Now stay within 1,500 g." : "Stay within 2,000 g."}
+            {second
+              ? "Water is available at school. Keep a bottle, book and lunch. Add the toy. Limit 1,900 g."
+              : "No refill today. Take the big bottle, a book and lunch. Limit 2,000 g."}
           </p>
         </div>
       </div>
@@ -166,11 +162,11 @@ export function BagDemo() {
             ? "Over by " +
               (mass - limit) +
               " g. What could you swap or leave behind?"
-            : !packed(n)
+            : !ready
               ? "Tap an item to pack it. Tap again to take it out."
               : second
-                ? "Everything fits. Could the big bottle work too?"
-                : "Everything fits. Can you still pack all three with a smaller limit?"}
+                ? "Everything fits. The smaller bottle made room for the toy."
+                : "Ready! Now a friend needs the toy too."}
         </p>
       </div>
       {ready && !second ? (

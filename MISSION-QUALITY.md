@@ -26,3 +26,21 @@ The free pair rotates. Each full day from Day 2 has one case, number task, spati
 ## Child pilot
 
 Observe children from each class independently. Avoid reading the rules for them. Ask “What are you trying to do?” before their first action. After completion change one fact and ask “What would you do now?” Record the exact phrase they misread, repeated guesses, help used and whether they could explain the changed case in their own language. Revise any item where two reasonable interpretations lead to different answers. A passing browser test says nothing about comprehension or long-term learning.
+
+## Deployment rule
+
+A mission must demand a decision that changes the outcome. Reading a card, touching all objects or matching a displayed total is insufficient. Before changing a release fingerprint:
+
+1. State the thinking skill, available evidence, constraint, a tempting failure and what shows the child why that choice fails. A reviewer must solve the task without the answer key. Reject wording with a second defensible interpretation or an unstated assumption.
+2. Test one successful path and two shortcuts. Try the first option repeatedly, a correct total that breaks a rule, or an answer with an unrelated reason. A new clue must change a decision, test a prediction or require application. A required text box is insufficient. Never assign personality traits or IQ from a click.
+3. Check hint, undo, retry, language, keyboard and small-screen behaviour. Verify that an unfinished attempt stays a draft. Check both sibling profiles and reload a bookmarked link. Keep past attempts readable. For curriculum material check the current board, book, class and chapter before claiming coverage.
+4. Run the matching browser suite and review any changed content with children before expanding a pilot. Record any help needed and a fresh problem they can solve afterwards. A build can verify a solution and reject a known shortcut. It cannot demonstrate learning.
+5. Update only the reviewed entries in tests/reviewed-content.json using SHA-256 of the UTF-8 text with LF line endings. Register new source files and add a negative test for new mechanics. The production build runs the Node suite and rejects changed files without a matching review entry.
+
+### Browser checks
+
+Use a local checkout with Node 24, Python Playwright and Chromium. Set CHROMIUM_BIN if Chromium is installed outside Playwright. Build without production credentials for the mock accounts. Run npm run dev -- --host 127.0.0.1 --port 5190 --strictPort for the two local catalogue tests. Run each file in tests/browser with Python from the repository root. Grade and classroom tests load the built files and mock account data. These are separate from the build tests.
+
+### Current scope
+
+Day 1 requires an applicable check after exploration. The bag has two briefs. Coin sets must fit a limited purse and use different values. Cricket and scales require different choices. Experiments require a second calculation. Conversation tasks require both branches. Design tasks reject pairs that break the brief. The current grade-specific maths set is two concept sheets per grade, shared across the two boards. Class 5 Maharashtra also has its EVS material. Full textbook coverage, independent teacher review and measured learning outcomes remain open.

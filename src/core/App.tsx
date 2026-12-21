@@ -7,8 +7,6 @@ import DevBar from "./components/DevBar";
 import TopBar from "./components/TopBar";
 
 import Studio from "../playground/Studio";
-import ThinkingSheets from "./pages/ThinkingSheets";
-import Mission from "./pages/Mission";
 import Profile from "./pages/Profile";
 
 import SignIn from "./pages/SignIn";
@@ -18,12 +16,10 @@ import ParentLockModal from "./components/ParentLockModal";
 import { useNavigate } from "react-router-dom";
 
 import WhoIsPlaying from "./pages/WhoIsPlaying";
-import Play from "./pages/Play";
 import Consent from "./pages/Consent";
 
 const Preview = import.meta.env.DEV ? lazy(()=>import("../playground/Preview")) : null;
 const DevAnalysis = lazy(() => import("./pages/DevAnalysis"));
-import BaselineDiscoveryMission from "../features/missions/components/BaselineDiscoveryMission";
 
 function Adult({ children }: { children: ReactNode }) {
   const { session, signOut } = useAuth();
@@ -50,8 +46,7 @@ export default function App() {
   const location = useLocation();
   if(Preview && location.pathname==="/dev/missions")return <Suspense fallback="Opening…"><Preview/></Suspense>;
   if (
-    (loading || (session && hasConsent && kids.length === 1 && !activeChild)) &&
-    location.pathname !== "/"
+    (loading || (session && hasConsent && kids.length === 1 && !activeChild)) 
   ) {
     return (
       <div className="min-h-screen bg-[#F7F6F1] flex items-center justify-center text-[#142033]">
@@ -162,10 +157,10 @@ function MainLayout() {
         <Routes>
           <Route path="/" element={<Navigate to="/home" replace />} />
 
-          <Route path="/chapters" element={<ThinkingSheets />} />
-          <Route path="/baseline" element={<BaselineDiscoveryMission />} />
-          <Route path="/mission/:id" element={<Mission />} />
-          <Route path="/play/:tier/:day/:idx" element={<Play />} />
+          <Route path="/chapters" element={<Navigate to="/sheets" replace/>} />
+          <Route path="/baseline" element={<Navigate to="/home" replace/>} />
+          <Route path="/mission/:id" element={<Navigate to="/home" replace/>} />
+          <Route path="/play/:tier/:day/:idx" element={<Navigate to="/home" replace/>} />
           <Route path="/profile" element={<Profile />} />
           <Route
             path="/try-at-home"

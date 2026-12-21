@@ -59,7 +59,7 @@ try {
 <meta name="twitter:description" content="${desc}"/>
 <meta name="twitter:image" content="${site}/social.jpg"/>
 ${path === "/" ? '<script type="application/ld+json" id="site-schema">' + JSON.stringify(schema) + "</script>" : ""}`;
-    const body = path ? render(path) : "";
+    const body=path ? '<div class="guestPreview">'+render(path)+'</div>' : "";
     if (path && !body.includes("<h1") && path != "/terms")
       throw Error("Missing heading " + path);
     return shell

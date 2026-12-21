@@ -76,3 +76,19 @@ export function puzzle(
       (stage === 2 ? ", then " + extra + ". Repeat." : " each time."),
   };
 }
+
+export type Pad = { digits: string; locked: boolean };
+export const emptyPads = (count: number): Pad[] =>
+  Array.from({ length: count }, () => ({ digits: "", locked: false }));
+export function press(pads: Pad[], team: number, key: string) {
+  return pads.map((pad, i) => {
+    if (i !== team || pad.locked) return pad;
+    const { digits } = pad;
+    if (key === "lock") return digits ? { digits, locked: true } : pad;
+    if (key === "erase") return { digits: digits.slice(0, -1), locked: false };
+    if (!/^[0-9]$/.test(key) || digits.length >= 4) return pad;
+    return { digits: (digits === "0" ? "" : digits) + key, locked: false };
+  });
+}
+export const gradePads = (pads: Pad[], answer: number) =>
+  pads.map((p) => p.locked && p.digits !== "" && Number(p.digits) === answer);

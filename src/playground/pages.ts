@@ -8,7 +8,7 @@ export const pages: Record<string, [string, string]> = {
     "My missions and badges for Classes 5–10 | CubitX",
     "Try five free missions in English, Marathi or Hindi. Follow clues, test ideas and check claims over 30 days.",
   ],
-  "/class-play": ["15-minute team games for schools | CubitX","Play mental maths, missing number and pattern games with two teams on one screen. Review team answers together."],
+  "/class-play": ["15-minute team games for schools | CubitX","Play mental maths, missing number and pattern games with two to four teams on one screen. Review team answers together."],
   "/challenge": [
     "Classes 8–10 | CubitX Level 2 missions",
     "Try River Rescue, Lantern Valley and Hidden Weight to practise planning, reasoning and checking predictions.",
@@ -38,7 +38,7 @@ export const pages: Record<string, [string, string]> = {
     "Read the picnic price tags and find out whether an AI helper got the total right.",
   ],
   "/sheets": [
-    "Maharashtra Class 5 EVS Thinking Sheets | CubitX",
+    "Thinking Sheets for Classes 5–10 | CubitX",
     "Explore the solar system and Earth’s rotation in the first two chapters of Maharashtra Standard Five Environmental Studies Part One.",
   ],
   "/discover/lights": [
