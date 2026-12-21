@@ -1,0 +1,351 @@
+.studio.studio.kidSpace {
+  background: #f4f6ff;
+}
+.studio.studio .cxClub {
+  padding-bottom: 40px;
+}
+.studio.studio .cxSky,
+.studio.studio .journey.cxSky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 45%, #6456cf, transparent 58%),
+    linear-gradient(120deg, #142655, #3f2d92);
+  border-radius: 28px;
+  padding: clamp(22px, 4vw, 48px);
+  color: white;
+}
+.studio.studio .cxSky h1 {
+  color: white;
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 950;
+  line-height: 1.13;
+  margin: 10px 0;
+  max-width: 62%;
+}
+.studio.studio .cxSky p {
+  color: #f2efff;
+  font-size: clamp(16px, 2vw, 19px);
+  margin: 5px 0 12px;
+  max-width: 60%;
+}
+.studio.studio .cxSky small {
+  color: #ffdc82;
+  font: 800 13px system-ui;
+  letter-spacing: 0.08em;
+}
+.cxRocket {
+  position: absolute;
+  right: 1%;
+  height: 100%;
+  width: 46%;
+  top: 0;
+  z-index: -1;
+}
+.studio.studio .cxFly {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffdc73;
+  color: #24204b;
+  border-radius: 16px;
+  padding: 12px 20px;
+  box-shadow: 0 4px #ec9c46;
+  font-weight: 900;
+  margin: 6px 0;
+}
+.cxShort,
+.cxStamps {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 18px 0;
+}
+.studio.studio .cxShort a,
+.cxShelf {
+  border: 1px solid #e2e6f5;
+  border-radius: 21px;
+  box-shadow: 0 5px 14px #34467308;
+  background: white;
+  padding: clamp(14px, 2.5vw, 26px);
+}
+.studio.studio .cxShort a,
+.cxShelf > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 900;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.studio.studio .cxShort a {
+  justify-content: flex-start;
+  background: #e3ddff;
+  color: #3a258b;
+}
+.studio.studio .cxShort a:last-child {
+  background: #cff3e8;
+  color: #115b53;
+}
+.cxShort svg:last-child {
+  margin-left: auto;
+}
+.studio.studio .cxShelf h2 {
+  font-size: 23px;
+  margin: 0;
+}
+.studio.studio .cxShelf p,
+.studio.studio .cxShelf aside {
+  font-size: 15px;
+  margin: 6px 0;
+}
+.cxShelf aside {
+  padding: 14px;
+  background: #eff2ff;
+  border-radius: 12px;
+}
+.cxStamps {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+.studio.studio .cxStamps button {
+  background: #fafaff;
+  flex-direction: column;
+  color: #313560;
+  font-size: 14px;
+  padding: 12px 3px;
+  line-height: 1.2;
+  border: 2px solid transparent;
+  box-shadow: none;
+}
+.studio.studio .cxStamps button[aria-pressed="true"] {
+  border-color: #6854ce;
+  background: #f1eeff;
+}
+.cxStamps span {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  background: #e7e9f8;
+  color: #636e9c;
+  border: 4px double currentColor;
+  position: relative;
+}
+.cxStamps [data-earned="true"] span {
+  background: #ffdc76;
+  color: #87480f;
+  box-shadow: 0 4px #eaa034;
+}
+.cxStamps i {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  color: white;
+  background: #087958;
+  border-radius: 50%;
+  padding: 4px;
+  font-style: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cxFloat {
+    animation: cxBob 5s ease-in-out infinite;
+  }
+  @keyframes cxBob {
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+  .cxStamps button:hover,
+  .cxFly:hover,
+  .cxShort a:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 615px) {
+  .cxShort {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cxRocket {
+    width: 52%;
+    right: -8%;
+    top: 0;
+  }
+  .cxStamps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .studio.studio .cxSky small {
+    font-size: 11px;
+  }
+}
+.studio.studio .cxDeck .caseLink {
+  --sky: #c8efff;
+  --land: #75d2b2;
+  --ink2: #144a78;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 0 16px;
+  border: 1px solid #d7e0f7;
+  border-radius: 23px;
+  gap: 9px;
+  overflow: hidden;
+  box-shadow: 0 5px 0 #dce2f4;
+  transition: transform 0.18s;
+}
+.studio.studio .cxDeck .caseLink:nth-child(2) {
+  --sky: #d8d8ff;
+  --land: #9987ed;
+  --ink2: #4c398f;
+}
+.studio.studio .cxDeck .caseLink:nth-child(3) {
+  --sky: #ffedb8;
+  --land: #ffa873;
+  --ink2: #813919;
+}
+.studio.studio .cxDeck .caseLink:nth-child(4) {
+  --sky: #ffd5e7;
+  --land: #ee90af;
+  --ink2: #87295d;
+}
+.studio.studio .cxDeck .caseLink:nth-child(5) {
+  --sky: #d0f7ce;
+  --land: #7bd2a0;
+  --ink2: #146047;
+}
+.studio.studio .cxDeck .caseLink:hover {
+  transform: translateY(-4px);
+}
+.studio.studio .cxDeck .caseLink .cxScene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-content: center;
+  height: 128px;
+  background:
+    radial-gradient(
+      ellipse 75% 46% at 0 110%,
+      var(--land) 99%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 76% 56% at 100% 119%,
+      var(--land) 99%,
+      transparent 100%
+    ),
+    radial-gradient(circle at 76% 28%, #fff9ce 0 14px, transparent 15px),
+    var(--sky);
+}
+.studio.studio .cxScene:after {
+  content: "✦";
+  position: absolute;
+  right: 16%;
+  bottom: 14%;
+  color: white;
+  font-size: 28px;
+}
+.studio.studio .cxDeck .caseLink .cxScene > svg {
+  width: 76px;
+  height: 76px;
+  padding: 12px;
+  background: white;
+  border-radius: 42% 55% 45% 50%;
+  color: var(--ink2);
+  transform: rotate(-9deg);
+  box-shadow: 0 6px #24284f20;
+}
+.studio.studio .cxDeck .cxScene small {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  color: var(--ink2);
+}
+.studio.studio .cxDeck .caseLink :is(h3, b, span) {
+  margin: 0 16px;
+  line-height: 1.32;
+}
+.studio.studio .cxDeck .caseLink h3 {
+  font-size: 19px;
+  margin-top: 7px;
+}
+.studio.studio .cxDeck .caseLink span {
+  font-size: 16px;
+}
+.studio.studio .cxDeck .caseLink b {
+  margin-top: auto;
+  background: var(--sky);
+  color: var(--ink2);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+@media (max-width: 560px) {
+  .studio.studio .cxDeck .caseLink {
+    display: grid;
+    grid-template-columns: 95px 1fr;
+    padding: 0;
+    gap: 6px 0;
+  }
+  .studio.studio .cxDeck .caseLink .cxScene {
+    grid-row: 1/4;
+    height: 100%;
+    min-height: 136px;
+  }
+  .studio.studio .cxDeck .caseLink .cxScene > svg {
+    width: 58px;
+    height: 58px;
+  }
+  .studio.studio .cxDeck .caseLink b {
+    margin-bottom: 12px;
+    padding: 6px;
+  }
+  .studio.studio .cxDeck .caseLink h3 {
+    margin-top: 12px;
+  }
+}
+.cxTrail {
+  display: flex;
+  gap: 7px;
+  margin: 18px 0 0;
+  flex-wrap: wrap;
+}
+.studio.studio .cxTrail a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #262561c9;
+  border: 2px solid #cad5ff;
+  color: white;
+  font-weight: 900;
+}
+.studio.studio .cxTrail a[data-done="true"] {
+  background: #71efd3;
+  color: #174658;
+  border-color: #a3ffea;
+}
+.studio.studio .cxEarn {
+  display: block;
+  width: fit-content;
+  color: #412f9b;
+  font-weight: 900;
+  margin-top: 6px;
+}
+.cxStamps button:nth-child(3n + 2) span {
+  background: #e0f4fa;
+  color: #396b90;
+}
+.cxStamps button:nth-child(3n) span {
+  background: #f1e7ff;
+  color: #6c51a8;
+}
+.studio.studio .cxStamps [data-earned="true"] span {
+  background: #ffdc76;
+  color: #87480f;
+}

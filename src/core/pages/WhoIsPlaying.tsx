@@ -41,6 +41,7 @@ export default function WhoIsPlaying() {
           )}
         </div>
         <footer>
+          {activeChild && <button onClick={()=>go("/family")}>Parent access</button>}
           {activeChild && <button onClick={() => go(-1)}>Go back</button>}
           <button
             onClick={async () => {

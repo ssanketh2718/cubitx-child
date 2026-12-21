@@ -1,3 +1,5 @@
+import { Club } from "./Club";
+import { ClassPlay } from "./ClassPlay";
 import { Sync, useRetry } from "./Sync";
 import { Navigate } from "react-router-dom";
 import { SheetPack } from "./SheetPack";
@@ -17,7 +19,7 @@ import {
 import { useAuth } from "../core/auth/AuthContext";
 import { useChild } from "../core/auth/ChildContext";
 import { Game, Reset, activities, syllabus, type Slug } from "./Games";
-import { Family, School } from "./Account";
+import { Family, School, usePaid } from "./Account";
 import { Tile, Valley } from "./Art";
 import "@fontsource-variable/nunito/index.css";
 import "./studio.css";
@@ -74,16 +76,11 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
     </>
   ) : (
     <>
-      {!signed && !new URLSearchParams(search).has("step") && (
-        <Link className="gradeChoice" to={senior ? "/home" : "/challenge"}>
-          {senior ? "Explore Classes 5–7" : "Explore Classes 8–10"} →
-        </Link>
-      )}
       {senior ? (
         <>
           <h1>Plan a few moves ahead.</h1>
           <p>
-            Classes 8–10. Try a longer challenge. You can undo a move
+            Level 2 · Classes 8–10. Try a longer challenge. You can undo a move
             or start again.
           </p>
           <div className="columns">
@@ -95,7 +92,7 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
       ) : (
         <Programme key={new URLSearchParams(search).get("day")} />
       )}
-      {signed && !new URLSearchParams(search).has("step") && (
+      {signed && !senior && !new URLSearchParams(search).has("step") && (
         <div className="panel mint">
           <Link to="/baseline">Open guided cases →</Link>
         </div>
@@ -225,37 +222,65 @@ export default function Studio() {
   useRetry();
   const { session, signOut, hasConsent } = useAuth(),
     { activeChild } = useChild();
-  const { pathname, search } = useLocation();
+  const { pathname: rawPath, search } = useLocation();
+  const pathname = rawPath.toLowerCase().replace(/\/+$/, "") || "/";
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname, search]);
   const { task } = useParams();
+  const paid = usePaid();
   const signed = !!session && !!activeChild && hasConsent;
   const id =
     task && Object.hasOwn(activities, task) ? (task as Slug) : undefined;
-  if (
-    signed &&
-    activeChild &&
-    activeChild.class_level < 8 &&
-    (pathname === "/challenge" ||
-      ["crossing", "lights", "balance"].includes(id || ""))
-  )
-    return <Navigate replace to="/home" />;
   const kid =
     !!id || ["/home", "/challenge", "/paper", "/sheets"].includes(pathname);
-  const school = ["/teacher", "/schools"].includes(pathname);
+  const school = ["/teacher", "/schools", "/class-play"].includes(pathname);
+  const params = new URLSearchParams(search);
+  const senior = signed
+    ? Number(activeChild?.class_level) >= 8
+    : pathname === "/challenge" ||
+      params.get("level") === "2" ||
+      !!(id && !isFirst(id) && !syllabus(id));
+  const home = senior && !signed ? "/home?level=2" : "/home";
+  const dashboard =
+    pathname === "/home" &&
+    !params.has("day") &&
+    !params.has("step") &&
+    !params.has("tier");
+  const missions = senior ? "/challenge" : "/home?day=1";
+  if (task && !id) return <Navigate replace to="/home" />;
+  if (
+    session &&
+    !signed &&
+    (pathname === "/challenge" || (id && !syllabus(id)))
+  )
+    return <Navigate replace to="/home" />;
+  if (
+    signed &&
+    ((senior &&
+      ((pathname === "/home" && !dashboard) || (!!id && isFirst(id)))) ||
+      (!senior &&
+        (pathname === "/challenge" || (!!id && !syllabus(id) && !isFirst(id)))))
+  )
+    return <Navigate replace to="/home" />;
   return (
     <div
-      className={pathname === "/family" || school ? "studio grown" : "studio"}
+      className={
+        pathname === "/family" || school
+          ? "studio grown"
+          : kid
+            ? "studio kidSpace"
+            : "studio"
+      }
     >
       <header>
-        <Link className="brand" to="/">
+        <Link className="brand" to={kid ? home : "/"}>
           <img src="/cubitx-logo.jpg" alt="CubitX" width="1126" height="392" />
         </Link>
         <nav>
           {(
             [
-              [Compass, "Missions", "/home"],
+              [Compass, "Missions", kid ? missions : "/home"],
               [BookOpen, "Thinking Sheets", "/sheets"],
               [Heart, "Parents", "/family"],
               [GraduationCap, "Schools", "/schools"],
@@ -267,9 +292,7 @@ export default function Studio() {
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  isActive || (to === "/home" && pathname === "/challenge")
-                    ? "current"
-                    : ""
+                  isActive && !dashboard ? "current" : ""
                 }
               >
                 <Icon size={18} />
@@ -286,8 +309,9 @@ export default function Studio() {
             <div>
               {!school && (
                 <>
-                  <Link to="/profile">Profile</Link>
-                  <Link to="/family">Parent access</Link>
+                  {!kid && <Link to="/profile">Profile</Link>}
+                  {!kid && <Link to="/family">Parent access</Link>}
+                  {kid && <Link to={home}>My badges</Link>}
                   <Link to="/switch">Switch child</Link>
                 </>
               )}
@@ -316,6 +340,16 @@ export default function Studio() {
               <Link to="/family">For parents →</Link>
             </p>
           </section>
+        ) : dashboard ? (
+          <Club
+            key={String(senior)}
+            paid={paid}
+            child={signed ? activeChild?.id : undefined}
+            name={activeChild?.name}
+            senior={senior}
+          />
+        ) : pathname === "/class-play" ? (
+          <ClassPlay />
         ) : school ? (
           <School />
         ) : pathname === "/family" ? (
@@ -341,7 +375,10 @@ export default function Studio() {
         ) : pathname === "/paper" ? (
           <Paper />
         ) : id ? (
-          <Player id={id} classroom={search === "?class=1"} />
+          <Player
+            id={id}
+            classroom={search === "?class=1" && syllabus(id) && !signed}
+          />
         ) : (
           <Library sheets={pathname === "/sheets"} signed={signed} />
         )}

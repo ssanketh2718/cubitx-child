@@ -78,6 +78,7 @@ export default function App() {
           "/",
           "/teacher",
           "/schools",
+          "/class-play",
           "/challenge",
           "/dinner",
           "/terms",
@@ -142,6 +143,8 @@ export default function App() {
 function MainLayout() {
   const location = useLocation();
   const path = location.pathname;
+  const {activeChild}=useChild();
+  if(activeChild && activeChild.class_level>=8 && (path==="/baseline"||path.startsWith("/play/")))return <Navigate replace to="/home"/>;
   const isImmersive =
     path.startsWith("/mission/") ||
     path.startsWith("/play/") ||

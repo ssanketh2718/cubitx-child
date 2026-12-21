@@ -5,11 +5,12 @@ export const pages: Record<string, [string, string]> = {
     "Help children think independently in the age of AI. Explore everyday missions for Classes 5–10, family conversations and syllabus-based Thinking Sheets.",
   ],
   "/home": [
-    "30 days of missions for Classes 5–7 | CubitX",
+    "My missions and badges for Classes 5–10 | CubitX",
     "Try five free missions in English, Marathi or Hindi. Follow clues, test ideas and check claims over 30 days.",
   ],
+  "/class-play": ["15-minute team games for schools | CubitX","Play mental maths, missing number and pattern games with two teams on one screen. Review team answers together."],
   "/challenge": [
-    "Classes 8–10 | CubitX Tier 2 missions",
+    "Classes 8–10 | CubitX Level 2 missions",
     "Try River Rescue, Lantern Valley and Hidden Weight to practise planning, reasoning and checking predictions.",
   ],
   "/dinner": [

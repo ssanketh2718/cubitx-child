@@ -35,3 +35,12 @@ test("A retry, a decision to wait and a change of answer are distinct", () => {
     "Wise Planner",
   ]);
 });
+
+import { nextDay } from "../src/playground/badges.ts";
+test("The home page follows unfinished slots for the selected plan", () => {
+  const seen = new Set(["d1m1","d1m2","d1m3","d1m4","d1m5","d2m1","d2m2"]);
+  assert.equal(nextDay(seen, true), 2);
+  assert.equal(nextDay(seen, false), 3);
+  seen.delete("d1m5");
+  assert.equal(nextDay(seen, false), 1);
+});

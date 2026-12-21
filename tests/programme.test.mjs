@@ -31,11 +31,13 @@ test("Reject unsigned access and avoid browser caching", async () => {
   await handler({ method: "GET", query: { day: "2" }, headers: {} }, res);
   assert.equal(res.code, 401);
 });
-test("child studio separates adult navigation and shows five days", () => {
+test("child home separates adult navigation and links to the mission calendar", () => {
   const html = readFileSync("dist/pages/home.html", "utf8");
   assert.doesNotMatch(html, /href="\/(family|schools|dinner)"/);
-  for (let i = 1; i <= 5; i++) assert.ok(html.includes("day=" + i));
-  assert.match(html, /Paper bridge/);
+  assert.match(html, /href="\/home\?day=1"/);
+  assert.match(html,/My badges/);
+  assert.match(html,/First Flight/);
+  assert.doesNotMatch(html,/href="\/challenge"/);
 });
 test("30-day progression and answer balance", () => {
   for (let d = 6; d <= 30; d++) {

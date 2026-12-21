@@ -2,7 +2,7 @@ import { badgesFor } from "./badges";
 import { Mixed, art } from "./Mixed";
 import { Scene, Field } from "./Field";
 import { Spin } from "./Spin";
-import { League } from "./League";
+import {Rocket} from "./Club";
 import { useNavigate } from "react-router-dom";
 import { Hands } from "./Hands";
 import { useState, useEffect } from "react";
@@ -352,6 +352,7 @@ function Mission({
               {t[9]}
             </button>
           </div>
+          {day===1 && l===0 && <p className="proofWin">First Flight · You finished a Day 1 mission!</p>}
           {day !== 1 && (
             <>
               {proof && (
@@ -621,7 +622,7 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
       {!rows[i] && (
         <>
           <label className="monthPick">
-            Foundation · Classes 5–7
+            Level 1 · Classes 5–7
             <select
               aria-label="Choose day"
               value={day}
@@ -683,7 +684,7 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
         )
       ) : (
         <>
-          <div className="journey">
+          <div className="journey cxSky"><Rocket/>
             <small>
               {t[1]} {day}　 /　 30
             </small>
@@ -703,7 +704,7 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
               <p role="status">{msg}</p>
             ) : null}
           </div>
-          <div className="missionGrid">
+          <div className="missionGrid cxDeck">
             {rows.map((r, j) => {
               const Icon = r[9]
                 ? art(r[9])
@@ -714,18 +715,18 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
                   : icons[(day - 1) * 5 + j];
               return (
                 <Link key={j} to={go(j + 1)} className="caseLink">
-                  <div>
+                  <div className="cxScene">
                     <Icon size={43} />
                     <small>0{j + 1}</small>
                   </div>
                   <h3>{r[0]}</h3>
-                  {r[1]}
-                  <ArrowRight />
+                  <span>{r[1]}</span>
+                  <b>{["Play","खेळा","खेलें"][l]} <ArrowRight size={18}/></b>
                 </Link>
               );
             })}
           </div>
-          {!preview && child && session && hasConsent && <League />}
+
           {!preview && day === 1 && l === 0 && (
             <details>
               <summary>Extra practice · The picnic</summary>

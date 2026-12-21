@@ -1,3 +1,5 @@
+import {useChild} from "../auth/ChildContext";
+import {sdkTierForClass} from "../../missions/tiers";
 import { useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { registry, emitEvent, type MissionContext } from '../sdk';
@@ -7,13 +9,13 @@ export default function Mission() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const completeMission = useApp((s) => s.completeMission);
-  const user = useApp((s) => s.user);
+  const {activeChild}=useChild();
 
   const mission = id ? registry.get(id) : undefined;
   const sessionId = useMemo(() => crypto.randomUUID(), [id]);
 
   /* Block Foundation users from Advanced missions */
-  if (mission && user && !mission.tiers.includes(user.tier)) {
+  if (mission && (!activeChild || !mission.tiers.includes(sdkTierForClass(activeChild.class_level)))) {
     return (
       <div className="max-w-md mx-auto text-center py-20 px-5">
         <div className="text-[64px] mb-4">🔒</div>
@@ -62,7 +64,7 @@ export default function Mission() {
   const ctx: MissionContext = {
     missionId: mission.id,
     sessionId,
-    tier: user?.tier ?? 'foundation',
+    tier: sdkTierForClass(activeChild!.class_level),
     emit,
     onComplete: handleComplete,
   };

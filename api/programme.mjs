@@ -35,7 +35,7 @@ export default async function handler(req, res) {
         .maybeSingle(),
       db
         .from("children")
-        .select("id")
+        .select("id,class_level")
         .eq("parent_id", user.id)
         .eq("id", req.query.child)
         .maybeSingle(),
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
         .gt("valid_until", new Date().toISOString())
         .limit(1),
     ]);
-    if (!adult.data?.consent_given || !child.data) return fail(403);
+    if (!adult.data?.consent_given || ![5,6,7].includes(Number(child.data?.class_level))) return fail(403);
     return res.json({
       rows: (req.query.mix === "1" ? daily : pack)(day, !!paid.data?.length),
       limited: !!paid.error,

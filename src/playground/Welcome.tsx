@@ -75,7 +75,7 @@ export function Welcome() {
             </Link>
           </div>
           <div className="free">
-            <Link to="/challenge">Classes 8–10 · Longer missions →</Link>
+            <Link to="/home?level=2">Classes 8–10 · Longer missions →</Link>
           </div>
         </div>
         <FirstPuzzle />
@@ -188,16 +188,18 @@ export function Welcome() {
           <small>FOR SCHOOLS</small>
           <h2>One screen. A whole class of ideas.</h2>
           <p>
-            Project a lesson, collect predictions on paper and let pupils
-            compare their explanations in pairs.
+            Play a 15-minute team challenge. Try quick sums, missing numbers and patterns. See which questions to revisit.
           </p>
         </div>
+        <Link to="/class-play" className="primary">Try a class game</Link>
         <Link to="/schools" className="primary">
           Open teacher resources <ArrowRight size={18} />
         </Link>
       </section>
       <section className="answers">
         <h2>Questions from families</h2>
+        <details><summary>Can my child earn badges or join weekly challenges?</summary>
+        <p>Children collect badges for actions like checking a claim or fixing a mistake. The weekly challenge is a four-round pilot for Classes 5–7 with Complete. Parents opt in. Each open round has three questions and one entry per child.</p></details>
         <details>
           <summary>What is CubitX?</summary>
           <p>

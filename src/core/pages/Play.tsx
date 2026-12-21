@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
 import { order } from "../../playground/DayOne";
-import BaselineDiscoveryMission from "../../features/missions/components/BaselineDiscoveryMission";
+
 
 export default function Play() {
   const { tier, day, idx } = useParams();
@@ -17,5 +17,5 @@ export default function Play() {
         to={"/home?tier=1&day=" + Number(day) + "&step=" + (Number(idx) + 1)}
       />
     );
-  return <BaselineDiscoveryMission />;
+  return <Navigate replace to="/home" />;
 }

@@ -167,6 +167,7 @@ export function School() {
         <small>FOR SCHOOLS</small>
         <h1>What happened after the lesson?</h1>
         <p>Review participation, then try a fresh question together.</p>
+        <Link className="primary" to="/class-play">Play a 15-minute team game →</Link>
       </div>
       {!session && (
         <SchoolDesk

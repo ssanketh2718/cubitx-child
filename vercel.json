@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    {"source": "/class-play", "destination": "/pages/class-play.html"},
     {
       "source": "/privacy",
       "destination": "/privacy.html"

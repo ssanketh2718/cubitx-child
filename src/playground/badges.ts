@@ -21,3 +21,13 @@ export function badgesFor(
   } else wins.push("Try Again Star");
   return wins;
 }
+
+export function nextDay(seen: Set<string>, paid: boolean) {
+  for (let day = 1; day <= 30; day++) {
+    const limit = paid || day === 1 ? 5 : 2;
+    for (let slot = 1; slot <= limit; slot++) {
+      if (!seen.has("d" + day + "m" + slot)) return day;
+    }
+  }
+  return 30;
+}
