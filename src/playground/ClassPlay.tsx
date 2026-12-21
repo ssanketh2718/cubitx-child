@@ -622,6 +622,19 @@ export function ClassPlay() {
             </button>
             <button onClick={() => go("setup")}>Change settings</button>
             <button onClick={() => window.print()}>Print / Save PDF</button>
+            <a
+              className="cxWaBtn"
+              href={
+                "https://wa.me/?text=" +
+                encodeURIComponent(
+                  `Our class just played a live CubitX maths race (Classes ${band})! Try a free challenge at home: https://www.cubitx.in/${band === "8-10" ? "challenge" : "home?tier=1&day=1&step=1"}`,
+                )
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Share with parents on WhatsApp
+            </a>
           </div>
         </>
       )}

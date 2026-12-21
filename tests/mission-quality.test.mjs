@@ -215,3 +215,19 @@ test("Quality Gate 9: Every Day 2-30 investigation includes a visual SVG lab wit
   }
 });
 
+test("Quality Gate 10: Launch readiness — ErrorBoundary, PWA, legal links, interactive labs, and WhatsApp share loops", () => {
+  assert(readFileSync("src/main.tsx", "utf8").includes("<ErrorBoundary>"));
+  assert(readFileSync("src/main.tsx", "utf8").includes("serviceWorker.register('/sw.js')"));
+  assert(readFileSync("public/manifest.webmanifest", "utf8").includes('"display": "standalone"'));
+  assert(readFileSync("public/sw.js", "utf8").includes('url.pathname.startsWith("/api/")'));
+  assert(readFileSync("src/core/pages/SignIn.tsx", "utf8").includes('to="/terms"'));
+  assert(readFileSync("src/core/pages/SignIn.tsx", "utf8").includes('href="/privacy"'));
+  assert(readFileSync("src/playground/Maths.tsx", "utf8").includes("<SheetVisual"));
+  assert(readFileSync("src/playground/CaseVisual.tsx", "utf8").includes("cxLabTabs"));
+  assert(readFileSync("src/playground/ClassPlay.tsx", "utf8").includes("wa.me/?text="));
+  assert(readFileSync("src/playground/Dinner.tsx", "utf8").includes("whatsappUrl"));
+  assert(readFileSync("src/playground/Programme.tsx", "utf8").includes("cxLangNote"));
+  assert(readFileSync("src/playground/Account.tsx", "utf8").includes("SCHOOL PILOT"));
+});
+
+

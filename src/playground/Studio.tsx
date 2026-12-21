@@ -74,6 +74,7 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
             : "Preview syllabus-aligned sheets by class and board. Sign in to save progress."}
         </p>
         {!signed && (
+          <>
           <div className="tools" aria-label="Preview class and board">
             <select
               aria-label="Preview class"
@@ -101,6 +102,14 @@ function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
               <option value="CBSE">CBSE</option>
             </select>
           </div>
+          <p className="cxLangNote">
+            ICSE &amp; other state boards coming soon — email{" "}
+            <a href="mailto:hello@cubitx.in?subject=Request%20ICSE%20or%20State%20Board%20sheets">
+              hello@cubitx.in
+            </a>{" "}
+            to request your board.
+          </p>
+        </>
         )}
       </div>
       <Maths grade={viewGrade} board={viewBoard} />

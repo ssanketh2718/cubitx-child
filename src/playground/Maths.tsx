@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Reason } from "./Reason";
 import { sheetsFor, type Sheet } from "./schoolwork";
+import { SheetVisual } from "./SheetVisual";
 import { Sync } from "./Sync";
+import { track } from "./telemetry";
 
-function Work({ row, task }: { row: Sheet; task: string }) {
+function Work({ row, task, grade, index }: { row: Sheet; task: string; grade: number; index: number }) {
   const [steps, set] = useState<string[]>([]),
     [note, write] = useState("");
   const ask = steps.length === 0 ? row[2] : row[3];
@@ -11,6 +13,7 @@ function Work({ row, task }: { row: Sheet; task: string }) {
     <article className="cxWork">
       <h2>{row[0]}</h2>
       <p>{row[1]}</p>
+      <SheetVisual grade={grade} index={index} />
       <div className="onPaper">
         {[row[2][0], row[3][0]].map((x) => (
           <p key={x}>{x}</p>
@@ -85,13 +88,15 @@ export function Maths({
         {list.length} syllabus-aligned practice sheets. Draw a model, check your
         numbers, then explain one idea.
       </p>
-      <button onClick={() => window.print()}>
+      <button onClick={() => { track("sheet_print", { grade, board: board ?? "" }); window.print(); }}>
         Print all {list.length} sheets
       </button>
       {list.map((row, i) => (
         <Work
           key={board + "-" + grade + "-" + row[0]}
           row={row}
+          grade={grade}
+          index={i}
           task={
             "math-" +
             (board === "CBSE" ? "c" : "m") +

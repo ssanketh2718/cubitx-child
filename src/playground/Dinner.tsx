@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { MessageCircle, ArrowRight, ChevronLeft } from "lucide-react";
+import { MessageCircle, ArrowRight, ChevronLeft, Share2 } from "lucide-react";
+import { track, whatsappUrl } from "./telemetry";
 export const prompts = [
   [
     "If our home could tell one funny story, what would it say?",
@@ -44,6 +45,7 @@ export function Dinner() {
     [],
   );
   const [question, follow, nudge] = prompts[i];
+  const shareText = `Tonight’s CubitX dinner question: “${question}”\n\nFollow-up: “${follow}”\n\nMore free daily questions: https://www.cubitx.in/dinner`;
   return (
     <section className="panel dinner">
       <small>
@@ -66,6 +68,15 @@ export function Dinner() {
         <button onClick={() => show((i + 1) % prompts.length)}>
           Another question <ArrowRight />
         </button>
+        <a
+          className="cxWaBtn"
+          href={whatsappUrl(shareText)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track("whatsapp_share", { surface: "dinner" })}
+        >
+          <Share2 size={15} /> Share on WhatsApp
+        </a>
       </div>
     </section>
   );

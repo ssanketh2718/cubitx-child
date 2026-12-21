@@ -176,8 +176,11 @@ export default function SignIn() {
         )}
       </div>
       
-      <p style={{ marginTop: '25px', fontSize: '11px', color: '#9CA3AF', textAlign: 'center', maxWidth: '300px', lineHeight: '1.6' }}>
-        By continuing, you agree to our Terms of Service and Privacy Policy.
+      <p style={{ marginTop: '25px', fontSize: '11px', color: '#6B7280', textAlign: 'center', maxWidth: '320px', lineHeight: '1.6' }}>
+        By continuing, you agree to our{' '}
+        <Link to="/terms" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Terms of Service</Link>
+        {' '}and{' '}
+        <a href="/privacy" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Privacy Policy</a>.
       </p>
     </div>
   );

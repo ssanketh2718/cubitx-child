@@ -364,4 +364,37 @@
   border-radius: 18px;
   box-shadow: 0 4px 16px #17234712;
 }
-
+.cxLabTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  justify-content: center;
+}
+.studio.studio .caseboard .cxLabTabs button {
+  background: #ffffff;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  min-height: 30px;
+}
+.studio.studio .caseboard .cxLabTabs button[aria-pressed="true"] {
+  background: #142033;
+  color: #ffffff;
+  border-color: #142033;
+}
+.cxSheetViz {
+  margin: 12px 0;
+  width: 100%;
+  max-width: 560px;
+}
+.cxSheetViz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 3px 10px #1723470f;
+}

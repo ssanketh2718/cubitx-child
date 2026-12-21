@@ -18,26 +18,30 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#05091a] text-white flex flex-col items-center justify-center p-6 text-center">
-          <div className="bg-[#0f1a38] border border-red-500/30 p-8 rounded-3xl max-w-md w-full space-y-4">
-            <h2 className="text-xl font-bold text-red-400">Something went wrong</h2>
-            <p className="text-sm text-gray-400">
-              {this.state.error?.message || "An unexpected error occurred during rendering."}
+        <div className="min-h-screen bg-[#FAF9F5] text-[#142033] flex flex-col items-center justify-center p-6 text-center">
+          <div className="bg-white border border-[#142033]/10 shadow-sm p-8 rounded-3xl max-w-md w-full space-y-4">
+            <img src="/cubitx-icon.png" alt="CubitX" width="48" height="48" className="mx-auto rounded-xl" />
+            <h2 className="text-xl font-extrabold text-[#142033]">Oops — this page hit a snag</h2>
+            <p className="text-sm text-[#586579]">
+              Your saved work is safe. Reload to continue, or return to the home page.
             </p>
-            <div className="flex gap-3 justify-center pt-2">
-              <button
-                onClick={() => { localStorage.clear(); window.location.href = '/'; }}
-                className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-500/30 rounded-xl text-sm font-semibold hover:bg-red-500/30 transition-all"
-              >
-                Clear Cache & Restart
-              </button>
+            <div className="flex flex-wrap gap-3 justify-center pt-2">
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-[#5b7fff] text-white rounded-xl text-sm font-semibold hover:bg-[#4a6ee0] transition-all"
+                className="px-5 py-2.5 bg-[#142033] text-white rounded-full text-sm font-bold hover:opacity-90 transition"
               >
-                Reload
+                Reload page
+              </button>
+              <button
+                onClick={() => { window.location.href = '/'; }}
+                className="px-5 py-2.5 bg-[#EEF2FF] text-[#142033] rounded-full text-sm font-bold hover:opacity-90 transition"
+              >
+                Go home
               </button>
             </div>
+            <p className="text-xs text-[#6B7280] pt-2">
+              Still stuck? Email <a className="underline" href="mailto:hello@cubitx.in">hello@cubitx.in</a>
+            </p>
           </div>
         </div>
       );

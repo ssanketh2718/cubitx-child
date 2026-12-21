@@ -269,6 +269,28 @@ export function School() {
             <Link to="/challenge">Preview Level 2 missions →</Link>
           </p>
         </div>
+        <div className="panel amber teacher-card">
+          <small>SCHOOL PILOT &amp; PRICING</small>
+          <h2>Bring CubitX to your school</h2>
+          <p>
+            <strong>Class Play:</strong> Free forever on any smartboard or
+            projector — zero login needed.
+          </p>
+          <p>
+            <strong>30-day pilot:</strong> Free for up to 100 students with
+            teacher dashboard &amp; aggregate participation reports.
+          </p>
+          <p>
+            <strong>Whole-school plan:</strong> From ₹50 / student / year with
+            GST invoice provided.
+          </p>
+          <a
+            className="primary"
+            href="mailto:hello@cubitx.in?subject=CubitX%2015-min%20School%20Demo"
+          >
+            Book a 15-min demo <ArrowRight />
+          </a>
+        </div>
       </div>
     </>
   );
@@ -676,7 +698,9 @@ export function Family() {
               {paid ? "Your family pass is active" : "Think together at home."}
             </h2>
             <p>
-              {senior?"Level 2 has three challenges. The 30-day programme is for Classes 5–7. A family pass includes detailed reports.":"For Classes 5–7, Day 1 is free. Sign in for two free missions per day on Days 2–30. A pass opens all five each day and detailed family reports."}
+              {senior
+                ? "Classes 8–10 currently include 3 free Level 2 challenges plus board-mapped Maths Thinking Sheets. A full 30-day track for Classes 8–10 is coming soon. A family pass adds detailed reports."
+                : "For Classes 5–7, Day 1 is free. Sign in for two free missions per day on Days 2–30. A pass opens all five each day and detailed family reports."}
             </p>
             {!paid && (
               <>
@@ -699,6 +723,7 @@ export function Family() {
                   Up to 3 children. Each additional child gets 20% off. All
                   linked profiles count at payment. Profiles added later share
                   the remaining time and count at renewal. No automatic renewal.
+                  Pay via UPI or card on Razorpay · GST invoice on request.
                 </p>
               </>
             )}
@@ -733,7 +758,10 @@ export function Family() {
             {paid && !senior && <FamilyCards />}
             <p>
               <a href="/privacy">Privacy</a> ·{" "}
-              <Link to="/terms">Terms and refunds</Link>
+              <Link to="/terms">Terms and refunds</Link> ·{" "}
+              <a href="mailto:hello@cubitx.in?subject=Delete%20my%20CubitX%20data">
+                Delete account/data
+              </a>
             </p>
           </div>
         )}

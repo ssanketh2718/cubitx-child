@@ -17,8 +17,9 @@ export function Welcome() {
             <span>But who will teach them to think?</span>
           </h1>
           <p>
-            Build critical thinking through everyday decisions. Your child makes
-            a plan, tests it and explains what changed their mind.
+            Build CBSE Competency-Based &amp; Olympiad-style thinking through
+            10-minute everyday decisions. Your child plans, tests and explains
+            what changed their mind — not rote tuition.
           </p>
           <div className="actions">
             <Link to="/home?tier=1&day=1&step=1" className="primary">
@@ -28,11 +29,28 @@ export function Welcome() {
               <BookOpen size={19} /> Parent dashboard
             </Link>
           </div>
+          <p className="cxTrustStrip">
+            No ads · No AI chatbot · No auto-renewal · DPDP-aligned · Under ₹3/day
+          </p>
           <div className="free">
             <Link to="/home?level=2">Classes 8–10 · Longer missions →</Link>
           </div>
         </div>
         <BagDemo />
+      </section>
+      <section className="cxProofRow" aria-label="Built for Indian classrooms and homes">
+        <div>
+          <strong>30</strong>
+          <span>Daily hands-on missions (Classes 5–7)</span>
+        </div>
+        <div>
+          <strong>25</strong>
+          <span>CBSE &amp; MH Board Maths sheets with visual models</span>
+        </div>
+        <div>
+          <strong>2–4</strong>
+          <span>Teams racing live on one smartboard — zero Submit button</span>
+        </div>
       </section>
       <section className="paths">
         <h2>What are you curious about?</h2>
@@ -43,8 +61,9 @@ export function Welcome() {
             </small>
             <h3>Can paper hold four coins?</h3>
             <p>
-              Start in English, Marathi or Hindi. Over 30 days, move from
-              spotting clues to checking a bold claim.
+              Start Day 1 in English, Marathi or Hindi. Over 30 days, move from
+              spotting clues to checking a bold claim (Days 2–30 currently in
+              English).
             </p>
             <Link to="/home?tier=1">
               See all 30 days <ArrowRight />
@@ -58,12 +77,13 @@ export function Welcome() {
           <div className="panel blue-sheet">
             <Tile kind="earth" />
             <small>
-              <BookOpen size={18} /> THINKING SHEETS
+              <BookOpen size={18} /> THINKING SHEETS　 /　 CLASSES 5–10
             </small>
             <h3>Where does daylight go?</h3>
             <p>
-              Explore Maharashtra Class 5 EVS with interactive models. Turn
-              Earth to check a prediction or put the planets in order.
+              Board-mapped Maths Thinking Sheets for Classes 5–10 (CBSE &amp;
+              Maharashtra State Board) with visual models, plus Class 5 EVS
+              interactive labs.
             </p>
             <Link to="/discover/earth">
               Try Catch the Daylight <ArrowRight />
@@ -176,9 +196,10 @@ export function Welcome() {
         <details>
           <summary>Which chapters can we try?</summary>
           <p>
-            The visual Thinking Sheets cover chapters 1 and 2 of Maharashtra
-            State Board Class 5 Environmental Studies Part One, Our Earth and
-            Our Solar System and Motions of the Earth.
+            Thinking Sheets cover 25 board-mapped Mathematics chapters across
+            Classes 5–10 (CBSE and Maharashtra State Board) with visual models,
+            plus interactive Class 5 Maharashtra EVS labs for Our Earth and Our
+            Solar System and Motions of the Earth.
           </p>
         </details>
         <details>

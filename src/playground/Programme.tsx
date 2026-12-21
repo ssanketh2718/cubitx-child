@@ -670,17 +670,22 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
         </>
       )}
       {day === 1 && !rows[i] && (
-        <div className="tools languages">
-          {["English", "मराठी", "हिन्दी"].map((x, k) => (
-            <Link
-              key={x}
-              aria-current={l === k ? "true" : undefined}
-              to={go(rows[i] ? i + 1 : 0, k)}
-            >
-              {x}
-            </Link>
-          ))}
-        </div>
+        <>
+          <div className="tools languages">
+            {["English", "मराठी", "हिन्दी"].map((x, k) => (
+              <Link
+                key={x}
+                aria-current={l === k ? "true" : undefined}
+                to={go(rows[i] ? i + 1 : 0, k)}
+              >
+                {x}
+              </Link>
+            ))}
+          </div>
+          <p className="cxLangNote">
+            Day 1 is available in English, मराठी &amp; हिन्दी · Days 2–30 are currently in English (more languages coming soon).
+          </p>
+        </>
       )}
       {rows[i] ? (
         rows[i][9] && !["spin", "case"].includes(rows[i][9]) ? (

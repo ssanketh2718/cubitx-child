@@ -272,3 +272,63 @@
     width: 112px;
   }
 }
+.cxTrustStrip {
+  font-size: 13px !important;
+  font-weight: 700;
+  color: #475569;
+  margin: 8px 0 10px !important;
+}
+.cxProofRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0 0 28px;
+}
+.cxProofRow > div {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cxProofRow strong {
+  font-size: 28px;
+  font-weight: 900;
+  color: #142033;
+  line-height: 1;
+}
+.cxProofRow span {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cxLangNote {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+  margin: 6px 0 12px;
+}
+.cxLangNote a {
+  color: #4f46e5;
+  text-decoration: underline;
+}
+.studio.studio .cxWaBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #15803d;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 0;
+}
+.studio.studio .cxWaBtn:hover {
+  filter: brightness(0.94);
+}
+
