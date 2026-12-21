@@ -12,7 +12,7 @@ export default function WhoIsPlaying() {
       <div>
         <img src="/cubitx-logo.jpg" alt="CubitX" />
         <h1>Who’s exploring today?</h1>
-        <p>Pick your name to open your missions.</p>
+        <p>Pick your name to open your missions.</p><button onClick={()=>go("/family")}>Parent dashboard →</button>
         <div className="profiles">
           {children.map((c) => (
             <button
@@ -41,7 +41,7 @@ export default function WhoIsPlaying() {
           )}
         </div>
         <footer>
-          {activeChild && <button onClick={()=>go("/family")}>Parent access</button>}
+
           {activeChild && <button onClick={() => go(-1)}>Go back</button>}
           <button
             onClick={async () => {

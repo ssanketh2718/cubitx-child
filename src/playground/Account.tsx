@@ -1,3 +1,4 @@
+import {Connections} from "./Connections";
 import { Moments } from "./Moments";
 import { SchoolDesk } from "./SchoolDesk";
 import { ChildSelect, Insights } from "./Insights";
@@ -60,7 +61,7 @@ function StaffLogin() {
     [busy, wait] = useState(false);
   return (
     <form
-      className="panel"
+      className="panel" id="staff"
       onSubmit={async (e) => {
         e.preventDefault();
         wait(true);
@@ -69,7 +70,7 @@ function StaffLogin() {
           : await supabase.auth.signInWithOtp({
               email,
               options: {
-                shouldCreateUser: false,
+                shouldCreateUser: true,
                 emailRedirectTo: location.origin + "/schools",
               },
             });
@@ -83,7 +84,7 @@ function StaffLogin() {
       }}
     >
       <h2>School sign in</h2>
-      <p>Use the staff email approved by your coordinator.</p>
+      <p>Use your work email to register a school or open your classes.</p>
       {!import.meta.env.VITE_SUPABASE_URL && (
         <p role="status">Staff sign-in needs a connected school server.</p>
       )}
@@ -169,6 +170,7 @@ export function School() {
         <p>Review participation, then try a fresh question together.</p>
         <Link className="primary" to="/class-play">Play a 15-minute team game →</Link>
       </div>
+      {!session ? <StaffLogin/> : <Connections key={session.user.id}/>}
       {!session && (
         <SchoolDesk
           sample
@@ -191,7 +193,7 @@ export function School() {
       <div className="columns">
         <div>
           {!session ? (
-            <StaffLogin />
+            <p>Once verified, you can create a private code for each family. Existing learners keep their profile.</p>
           ) : (
             <div className="panel">
               <h3>Staff access</h3>
@@ -435,6 +437,7 @@ export function Family() {
               replay: "Mission replays",
               journal: "Journal",
               home: "At home",
+              school: "School connection",
               plans: "Family plan",
             }).map(([k, v]) => (
               <Link
@@ -448,6 +451,8 @@ export function Family() {
           </div>
         </>
       )}
+      {ready && tab==="school" && <Connections key={activeChild.id} kid={activeChild.id} name={activeChild.name}/>}
+      {!ready && <Link className="primary" to={session?"/home":"/signin?role=parent"}>{session?"Finish family setup":"Parent sign in"}</Link>}
       {ready && msg && <p role="status">{msg}</p>}
       {ready && ["skills", "replay"].includes(tab) && (
         <Insights

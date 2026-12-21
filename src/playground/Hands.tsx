@@ -160,7 +160,7 @@ export function Hands({
             )}
             <div className="cxCups">
               <div>
-                <div style={tile(n ? 7 : 6, "kit")} />A · {n ? 7 : 10}/10
+                <div style={tile(6,"kit")} />A · {n ? 7 : 10}/10<progress max={10} value={n?7:10}/>
               </div>
               <button
                 aria-label={mode ? t[33] : t[6]}
@@ -170,8 +170,8 @@ export function Hands({
                   set(0);
                 }}
               >
-                <div style={tile(mode ? 8 : n ? 7 : 6, "kit")} />B ·{" "}
-                {mode || !n ? 10 : 7}/10
+                <div style={tile(mode ? 7 : 6,"kit")} />B ·{" "}
+                {mode || !n ? 10 : 7}/10<progress max={10} value={mode||!n?10:7}/>
               </button>
             </div>
             <small>

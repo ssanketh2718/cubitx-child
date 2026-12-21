@@ -104,6 +104,28 @@ export function Mixed({
       scale = kind === "scale",
       balls = +r[11],
       left = target - total;
+    const missing = (
+      {
+        8: 6,
+        9: 10,
+        10: 5,
+        13: 13,
+        14: 4,
+        16: 13,
+        17: 6,
+        18: 10,
+        20: 6,
+        22: 8,
+        23: 4,
+        24: 5,
+        25: 8,
+        26: 6,
+        27: 10,
+        28: 13,
+        29: 6,
+        30: 5,
+      } as Record<number, number>
+    )[day];
     const nums = cricket
       ? [0, 1, 2, 3, 4, 6]
       : scale
@@ -123,7 +145,7 @@ export function Mixed({
             ? "Use the last balls without scoring."
             : show(left) + " left";
     reflect = cricket
-      ? "Can you do it without a six?"
+      ? "Which two shots could you swap and keep the same score?"
       : scale
         ? "Can you swap one weight for two?"
         : "Could you pay with fewer coins?";
@@ -167,11 +189,23 @@ export function Mixed({
             : scale
               ? "Use each weight once."
               : "Tap coins to pay."}
+          {missing && (
+            <strong style={{ display: "block", color: "#5537a4" }}>
+              {cricket
+                ? "New rule · No " + missing + "s this over."
+                : scale
+                  ? show(missing) + " is missing. Find another way."
+                  : "Sold out · No " + show(missing) + " coins today."}
+            </strong>
+          )}
         </p>
-        {buttons(nums, show, (n) =>
-          cricket
-            ? moves.length >= balls
-            : total >= target || (scale && moves.includes(n)),
+        {buttons(
+          nums.filter((n) => n !== missing),
+          show,
+          (n) =>
+            cricket
+              ? moves.length >= balls
+              : total >= target || (scale && moves.includes(n)),
         )}
       </>
     );

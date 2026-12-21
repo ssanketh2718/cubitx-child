@@ -1,3 +1,4 @@
+import {Surprise} from "./Surprise";
 import { Trial, hasTrial } from "./Trials";
 import { badgesFor } from "./badges";
 import { Mixed, art } from "./Mixed";
@@ -741,6 +742,7 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
             })}
           </div>
 
+          {!!rows.length && !l && <Surprise key={day} day={day}/>}
           {!preview && day === 1 && l === 0 && (
             <details>
               <summary>Extra practice · The picnic</summary>

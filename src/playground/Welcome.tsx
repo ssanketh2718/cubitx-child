@@ -24,8 +24,8 @@ export function Welcome() {
             <Link to="/home?tier=1&day=1&step=1" className="primary">
               <Play size={17} fill="currentColor" /> Start Day 1 · Classes 5–7
             </Link>
-            <Link to="/sheets">
-              <BookOpen size={19} /> Thinking Sheets
+            <Link to="/family">
+              <BookOpen size={19} /> Parent dashboard
             </Link>
           </div>
           <div className="free">

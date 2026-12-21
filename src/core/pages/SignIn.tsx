@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 export default function SignIn() {
@@ -43,7 +43,7 @@ export default function SignIn() {
       const { error } = await verifyOtp({ email, token: otp, type: 'email' });
       if (error) throw error;
       // AuthContext routing logic will automatically push them to /onboard or /home
-      navigate('/home'); 
+      navigate('/family'); 
     } catch (err: any) {
       setError(err.message || 'Invalid OTP. Please try again.');
     } finally {
@@ -61,6 +61,16 @@ export default function SignIn() {
     }
   };
 
+  if(new URLSearchParams(location.search).get("role")!=="parent")return <main className="studio grown" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:"20px"}}>
+    <section style={{maxWidth:750,width:"100%"}}>
+      <Link to="/"><img width="108" src="/cubitx-logo.jpg" alt="CubitX"/></Link>
+      <h1 style={{fontSize:"clamp(25px,4vw,36px)",margin:"26px 0"}}>How are you joining?</h1>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(250px,100%),1fr))",gap:16}}>
+        <Link className="panel" style={{background:"#f1edff"}} to="/signin?role=parent"><h2>Parent →</h2><p>Open your family dashboard, add a child or use a class code.</p></Link>
+        <Link className="panel" style={{background:"#def8f2"}} to="/schools#staff"><h2>School →</h2><p>Register your school, invite families or view class reports.</p></Link>
+      </div><p style={{marginTop:20}}>Already playing at home? Use the same parent email to keep your progress.</p>
+    </section>
+  </main>;
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F8F4', padding: '20px', fontFamily: '"DM Sans", sans-serif' }}>
       
@@ -76,6 +86,7 @@ export default function SignIn() {
           </p>
         </div>
 
+        <Link to="/signin">← Change role</Link>
         {!configured && <p role="status">Account services are offline in this preview. <a href="/">Play free missions</a></p>}
         {error && (
           <div style={{ backgroundColor: '#FEE2E2', color: '#991B1B', padding: '12px', borderRadius: '8px', fontSize: '13px', marginBottom: '20px', textAlign: 'center' }}>
@@ -109,7 +120,7 @@ export default function SignIn() {
         ) : (
           <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label htmlFor="otp" style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '8px', color: '#11172B' }}>Enter 6-digit Code</label>
+              <label htmlFor="otp" style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '8px', color: '#11172B' }}>Enter the code in your email</label>
               <input
                 id="otp"
                 type="text"
@@ -117,7 +128,7 @@ export default function SignIn() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 placeholder="123456"
-                maxLength={6}
+                maxLength={10} inputMode="numeric" autoComplete="one-time-code"
                 style={{ width: '100%', padding: '14px', borderRadius: '12px', border: '1px solid #D1D5DB', fontSize: '18px', letterSpacing: '4px', textAlign: 'center', boxSizing: 'border-box', outline: 'none' }}
               />
             </div>

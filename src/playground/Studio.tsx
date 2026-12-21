@@ -222,11 +222,13 @@ export default function Studio() {
   useRetry();
   const { session, signOut, hasConsent } = useAuth(),
     { activeChild } = useChild();
-  const { pathname: rawPath, search } = useLocation();
+  const { pathname: rawPath, search, hash } = useLocation();
   const pathname = rawPath.toLowerCase().replace(/\/+$/, "") || "/";
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname, search]);
+    const staff=hash==="#staff" && document.getElementById("staff");
+    if(staff) staff.scrollIntoView({block:"center"});
+    else window.scrollTo(0, 0);
+  }, [pathname, search, hash]);
   const { task } = useParams();
   const paid = usePaid();
   const signed = !!session && !!activeChild && hasConsent;
@@ -310,7 +312,7 @@ export default function Studio() {
               {!school && (
                 <>
                   {!kid && <Link to="/profile">Profile</Link>}
-                  {!kid && <Link to="/family">Parent access</Link>}
+                  <Link to="/family">Parent dashboard</Link>
                   {kid && <Link to={home}>My badges</Link>}
                   <Link to="/switch">Switch child</Link>
                 </>
@@ -319,7 +321,7 @@ export default function Studio() {
             </div>
           </details>
         ) : (
-          <Link className="primary" to={school ? "/schools" : "/signin"}>
+          <Link className="primary" to={school ? "/schools#staff" : "/signin"}>
             <UserRound size={18} />
             {school ? "School access" : "Sign in"}
           </Link>

@@ -4,7 +4,7 @@ import "./photo.css";
 export function tile(index: number, sheet = "scenes") {
   const count = sheet === "kit" ? 3 : sheet === "cases" ? 5 : 4;
   return {
-    backgroundImage: "url(/field/" + sheet + ".webp)",
+    backgroundImage: "url(/field/" + sheet + ".webp?v=clay)",
     backgroundSize: count * 100 + "% " + count * 100 + "%",
     backgroundPosition:
       ((index % count) * 100) / (count - 1) +
@@ -38,12 +38,37 @@ export function ScenePhoto({
 }) {
   if (kind === "case" && day === 29) {
     return (
-      <div className="cxPhoto" aria-hidden="true" style={{background: "#19364a"}}>
+      <div
+        className="cxPhoto"
+        aria-hidden="true"
+        style={{ background: "#19364a" }}
+      >
         <svg width="100%" height="100%" viewBox="0 0 200 100">
-          <circle cx="100" cy="50" r="44" fill="#fffaf0" stroke="#ffc95c" strokeWidth="5" />
-          {Array.from({length:12}, (_,i) => <path key={i} d="M100 12v6" transform={`rotate(${i*30} 100 50)`} stroke="#23374a" strokeWidth="3"/>)}
-          <path d="M100 24V50H80" stroke="#23374a" strokeWidth="6" strokeLinecap="round" fill="none"/>
-          <circle cx="100" cy="50" r="4" fill="#d44220"/>
+          <circle
+            cx="100"
+            cy="50"
+            r="44"
+            fill="#fffaf0"
+            stroke="#ffc95c"
+            strokeWidth="5"
+          />
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              key={i}
+              d="M100 12v6"
+              transform={`rotate(${i * 30} 100 50)`}
+              stroke="#23374a"
+              strokeWidth="3"
+            />
+          ))}
+          <path
+            d="M100 24V50H80"
+            stroke="#23374a"
+            strokeWidth="6"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="100" cy="50" r="4" fill="#d44220" />
         </svg>
       </div>
     );
@@ -53,7 +78,9 @@ export function ScenePhoto({
     day === 1
       ? index
       : investigate
-        ? day === 28 ? 11 : day - 3
+        ? day === 28
+          ? 11
+          : day - 3
         : kind === "case"
           ? day === 2
             ? 5
