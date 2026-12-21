@@ -69,7 +69,7 @@ with sync_playwright() as w:
  p.get_by_text('Waiting to sync · Retry').first.click()
  p.get_by_text('Draft saved',exact=True).wait_for()
  for k in range(3):
-  if k:p.locator('.trPair button').nth([1,1,0][k]).click()
+  if k:p.locator('.trPair button').nth([1,2,1][k]).click()
   p.locator('.trBoard footer .fly').click()
   p.locator('.trResult b').wait_for()
   assert not p.locator('.trResult [role=alert]').count(),(k,p.locator('.trResult').inner_text())

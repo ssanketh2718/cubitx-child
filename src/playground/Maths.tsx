@@ -13,7 +13,13 @@ function Work({ row, task, grade, index }: { row: Sheet; task: string; grade: nu
     <article className="cxWork">
       <h2>{row[0]}</h2>
       <p>{row[1]}</p>
-      <SheetVisual grade={grade} index={index} />
+      <SheetVisual grade={grade} index={index} step={steps.length} />
+      {grade===5 && index===1 && <div className="digital" aria-live="polite">
+        {steps.length===0?<p>8 + 8 + ? + ? = 24 m. Both missing sides are equal.</p>:
+        <><p>A · 8 + 8 + 4 + 4 = 24 m. B · 24 ÷ 4 = 6 m on each side.</p>
+        <p>Compare the space inside. A has 8 × 4 squares. B has 6 × 6.</p>
+        {steps.length===2&&<p>36 − 32 = 4 m² more. The first 4 was a length. This 4 is an area.</p>}</>}
+      </div>}
       <div className="onPaper">
         {[row[2][0], row[3][0]].map((x) => (
           <p key={x}>{x}</p>

@@ -168,3 +168,13 @@ test("Guessing, repeating, taking hints and pressing everything never create a m
     [],
   );
 });
+
+test("Day 1 introduces a single change, a repair and a new comparison",()=>{
+  const garden=trail(1,true)[0]
+  for(const [p,action] of [1,2,1].entries()){
+    const start=initial(1,p)
+    assert.ok(evaluate(garden,1,p,start,[]).error)
+    for(const shift of [0,3])assert.equal(evaluate(garden,1,p,start^(1<<(action+shift)),[]).error,"")
+  }
+  for(const n of trail(1,true)[1].slice(3))assert(factors(n).some(w=>n%w===0))
+})

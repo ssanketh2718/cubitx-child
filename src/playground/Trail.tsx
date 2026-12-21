@@ -54,7 +54,7 @@ const clues: Record<string, string> = {
   path: "From the star, count the squares left to the flag.",
 };
 const intro: Record<string, string> = {
-  test: "Can you set up a fair test?",
+  test: "What should stay the same?",
   rows: "Can every piece fit?",
   pack: "What will fit in your bag?",
   find: "Which detail will settle it?",
@@ -127,12 +127,20 @@ function Board({
     weight = ids.reduce((sum, i) => sum + gear.items[i], 0);
   const total = +card[p + 3],
     widths = kind === "rows" ? factors(total) : [];
+  const guided = kind === "test" && day <= 7
+  const help = guided
+    ? (day === 1
+      ? ["Tap sunlight under A or B. Give both plants the same hours of sun.",
+         "One pot has clay. The other has sand. Use the same soil.",
+         "Give one plant more sunlight. Keep water and soil the same."][p]
+      : "Only " + card[t+3] + " should be different. Match the other two.")
+    : day===1 && kind==="rows" ? "Try a row size. Look for fruit left over." : clues[kind]
   const goal =
     kind === "test" && day === 1
       ? [
-          "Does water affect growth? Set up a fair test.",
-          "Something changed. Is the water test still fair?",
-          "Now test sunlight.",
+          "Meera wants to test water.",
+          "Test water again. What else is different?",
+          "Now give one plant more sunlight.",
         ][p]
       : kind === "test"
         ? [
@@ -149,9 +157,9 @@ function Board({
           : kind === "rows"
             ? day === 1
               ? [
-                  "Put all 24 mangoes in equal rows.",
-                  "One mango fell. Can you use all 23?",
-                  "Two more arrived. Try all 25.",
+                  "Put 12 mangoes in equal rows.",
+                  "Three more arrived. Make equal rows with 15.",
+                  "One more arrived. Make equal rows with 16.",
                 ][p]
               : "Use all " + total + ". Make equal rows."
             : kind === "find"
@@ -316,6 +324,11 @@ function Board({
             <fieldset disabled={!!passed}>
               {kind === "test" && (
                 <>
+                  {guided && <p>{day === 1 ? [
+                    "Give both plants the same sunlight. Keep the water different.",
+                    "Make everything except water the same.",
+                    "Keep the water and soil the same."
+                  ][p] : "Only " + card[t+3] + " should be different."}</p>}
                   <div className="trPair">
                     {[0, 1].map((i) => (
                       <div key={i}>
@@ -328,6 +341,8 @@ function Board({
                         {[0, 1, 2].map((j) => (
                           <button
                             key={j}
+                            data-setting={j}
+                            disabled={guided && p===0 && (j===t || (day===1 && j===2))}
                             aria-label={
                               (i ? "B " : "A ") +
                               card[j + 3] +
@@ -337,16 +352,14 @@ function Board({
                             onClick={() => change(mask ^ (1 << (3 * i + j)))}
                           >
                             <small>{card[j + 3]}</small>
-                            {card[6 + j * 2 + ((mask >> (3 * i + j)) & 1)]} ⇄
+                            {card[6 + j * 2 + ((mask >> (3 * i + j)) & 1)]} {guided && p===0 && (j===t || (day===1 && j===2)) ? "· fixed" : "⇄"}
                           </button>
                         ))}
                       </div>
                     ))}
                   </div>
                   <p>
-                    {p === 1
-                      ? "If it is fair, tap Check. Otherwise, fix it."
-                      : "Tap a setting to change it."}
+                    {guided && p===0 ? "Tap ⇄ to change a value." : p===1 ? "Already fair? Tap Check. If not, fix it." : "Tap ⇄ to change a value."}
                   </p>
                 </>
               )}
@@ -417,7 +430,7 @@ function Board({
               )}
               {kind === "rows" && (
                 <>
-                  <p>At least 2 each way. Choose the shorter side.</p>
+                  <p>{day===1?"Tap the number of rows. Leave no mangoes out.":"At least 2 each way. Choose the shorter side."}</p>
                   <div
                     className="trTray"
                     style={
@@ -471,9 +484,9 @@ function Board({
                       </button>
                     ))}
                   </div>
-                  <button aria-pressed={mask === -1} onClick={() => change(-1)}>
+                  {day!==1 && <button aria-pressed={mask === -1} onClick={() => change(-1)}>
                     No rectangle fits
-                  </button>
+                  </button>}
                 </>
               )}
               {kind === "find" && (
@@ -624,7 +637,7 @@ function Board({
                   {
                     (
                       {
-                        test: "You changed just the thing you wanted to test.",
+                        test: day===1 ? ["Both get the same sun. Only the water is different.","Same soil, same sun. Now we can compare water.","Same water, same soil. Now we can compare sunlight."][p] : "Only " + card[3+t] + " is different.",
                         pack: "Everything you need fits.",
                         rows:
                           mask === -1
@@ -641,7 +654,7 @@ function Board({
             ) : (
               <>
                 {error && <b role="alert">{error}</b>}
-                {hint && <p>{clues[kind]}</p>}
+                {(hint || attempts.length>=2) && <p>{help}</p>}
                 {idle && !hint && <p>Try a tap. You can change your mind.</p>}
               </>
             )}

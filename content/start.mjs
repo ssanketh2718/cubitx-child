@@ -14,7 +14,7 @@ export const start = [
     "sandy",
     "clay",
   ],
-  ["rows", "Ratnagiri mangoes", "🥭", 24, 23, 25],
+  ["rows", "Ratnagiri mangoes", "🥭", 12, 15, 16],
   [
     "pack",
     "The school trip",

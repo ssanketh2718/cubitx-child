@@ -26,6 +26,8 @@ export function target(day: number, phase: number) {
   return [first, first, (first + 1) % 3][phase];
 }
 export function initial(day: number, phase: number) {
+  // First show two differences, then a different distraction, then an equal pair.
+  if (day === 1) return [3, 5, 0][phase] ?? 0;
   const t = target(day, phase),
     offset = day === 1 && phase === 0 ? 1 : ((day + phase) % 2) + 1;
   const base = (day * 3 + phase) % 8;
@@ -120,7 +122,7 @@ export function evaluate(
       !diff.includes(t)
         ? "Both have the same " + card[t + 3] + "."
         : diff.length > 1
-          ? summary + ". Which one made the difference?"
+          ? "More than one thing is different. Make the other settings match."
           : "",
     );
   }

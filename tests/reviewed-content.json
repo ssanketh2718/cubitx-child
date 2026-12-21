@@ -13,13 +13,14 @@
   "src/playground/DayOne.tsx": "d5436f043979c1a277ba269ae0788f211f8b55abdc861d0958dcb0561e136a8f",
   "src/playground/Games.tsx": "03828e541401f12da675e4ffdc615d7cfa2091115e513dee1f7fcd368c629c5d",
   "src/playground/Surprise.tsx": "176af18742e1eacd5f06d93cad22046942e1f6db6486a2f2cc51233e2648e800",
-  "src/playground/Maths.tsx": "ee0b06a09f8f08bd9fd23fc62d07e1413189deaf97b71d9d3c88138971b58934",
+  "src/playground/Maths.tsx": "55065f32555c3429999f33f726a9393e6f9ffc26d20fcaf7666762c87c8986a8",
   "src/playground/SheetPack.tsx": "6aa744f50bc51acfb8b015097cc59da7844465a7d4323fc48f5eb9f9fa2c65f0",
   "src/playground/ClassPlay.tsx": "b26a72949bdac5263f10f3bbc2294ebc49c4043a3ba9ffcf30fe49c9b966b702",
   "src/playground/rules.ts": "80f890e90e874d45d41803b5a06bcad1120d5bce8966e56095af9be9b255969e",
   "src/playground/first.ts": "183747150b033f33a059f289a4b84237fd2071dad69feeb6f6d9408d28c0acb9",
-  "src/playground/schoolwork.ts": "bf614821915e2ee343e779b5ea902540247fa230cc464dac53a8819e8000cea5",
+  "src/playground/schoolwork.ts": "e0e8e605e7bd96fda9f4f0629615c035f3cbd0b5fd58117b230af01b978f55d5",
   "src/playground/rounds.ts": "9d35a8d6b05672fb0550399ccd189966f0d2efe7e69812a59f4952284c07d1ee",
   "src/playground/secondMove.ts": "ca28ab73b59cd4e16591a25d67215d96cf89bdfe6efc7322a2fd72e6f6d5fab1",
-  "src/playground/CaseVisual.tsx": "a1702e10b79072a5b48b9c213207195d2706bda70b48b4244fbfa4f80fb85119"
+  "src/playground/CaseVisual.tsx": "a1702e10b79072a5b48b9c213207195d2706bda70b48b4244fbfa4f80fb85119",
+  "src/playground/SheetVisual.tsx": "d42f00938c67d06665e493646b3376126d6e525f746761153b3dc54cc9a96e61"
 }
