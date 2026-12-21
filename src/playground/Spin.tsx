@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Sync } from "./Sync";
-export function Spin() {
+export function Spin({ next }: { next: React.ReactNode }) {
   const [surfaces, choose] = useState([0, 1]),
     [trial, run] = useState<number[]>([]),
     [answer, pick] = useState(""),
@@ -142,6 +142,7 @@ export function Spin() {
           </>
         )}
       </div>
+      {answer && next}
       <small>Model times · Both tops get the same starting push.</small>
       <Sync key={round} task="d3m2" detail={log} complete={!!answer} />
     </div>

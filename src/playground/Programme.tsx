@@ -1,3 +1,4 @@
+import { Field } from "./Field";
 import { Spin } from "./Spin";
 import { League } from "./League";
 import { useNavigate } from "react-router-dom";
@@ -6,7 +7,10 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
-  ScanSearch,
+  Check,
+  ScanSearch as SearchIcon,
+  Compass,
+  RotateCcw,
   Footprints,
   Bell,
   Timer,
@@ -79,7 +83,7 @@ const copy = [
     "Day",
     "My first guess",
     "I need more clues",
-    "Tap both cards to look closer",
+    "Check both clues",
     "What do you think now?",
     "What the clues show",
     "Next",
@@ -123,6 +127,37 @@ const copy = [
     "एक मिशन चुनो",
   ],
 ];
+function Advance({
+  day,
+  i,
+  rows,
+  l,
+  go,
+}: {
+  day: number;
+  i: number;
+  rows: string[][];
+  l: number;
+  go: (m: number) => string;
+}) {
+  const next = rows[i + 1],
+    last = day === 30 && !next;
+  const url = next
+    ? go(i + 2)
+    : last
+      ? go(0)
+      : "/home?tier=1&day=" + (day + 1) + "&step=1";
+  const label = last
+    ? "Back to missions"
+    : next
+      ? ["Next mission", "पुढची मोहीम", "अगला मिशन"][l]
+      : ["Next day", "पुढचा दिवस", "अगला दिन"][l];
+  return (
+    <Link className="primary onward" to={url}>
+      {label} <ArrowRight size={20} />
+    </Link>
+  );
+}
 function Mission({
   day,
   i,
@@ -141,6 +176,7 @@ function Mission({
   const [result, report] = useState("");
   const [guess, predict] = useState(-1),
     [seen, open] = useState(0),
+    [firstClue, setFirst] = useState(0),
     [answer, decide] = useState(-1),
     [why, reason] = useState(""),
     [ask, question] = useState(""),
@@ -148,9 +184,17 @@ function Mission({
   const t = copy[l],
     r = rows[i],
     options = [r[2], r[3], t[3]],
-    Icon = icons[((day - 1) * 5 + i) % icons.length];
+    Icon =
+      day > 5
+        ? [SearchIcon, Timer, Cog, Route, Medal][Math.floor((day - 6) / 5)]
+        : icons[(day - 1) * 5 + i];
+  const finished = day === 1 ? !!result : done;
+  useEffect(() => {
+    if (finished)
+      document.querySelector(".caseboard")?.scrollIntoView({ block: "start" });
+  }, [finished]);
   const choice = (final: boolean) => (
-    <div className="tools">
+    <div className="fieldAnswers">
       {options.map((x, k) => (
         <button
           key={k}
@@ -158,14 +202,25 @@ function Mission({
           disabled={final ? done : guess >= 0}
           onClick={() => (final ? decide(k) : predict(k))}
         >
-          {x}
+          <span>
+            {(final ? answer : guess) === k ? (
+              <Check size={18} />
+            ) : k === 2 ? (
+              "?"
+            ) : (
+              ["1", "2"][k]
+            )}
+          </span>
+          {x === "A" || x === "B" ? "Option " + x : x}
         </button>
       ))}
     </div>
   );
   const detail = [
     "Case → " + r[0],
+    firstClue && "First clue → " + r[firstClue === 1 ? 4 : 5],
     guess >= 0 && "First → " + options[guess],
+    seen === 3 && "Other clue → " + r[firstClue === 1 ? 5 : 4],
     "Clues → " + ((seen & 1) + (seen >> 1)) + "/2",
     answer >= 0 && "After → " + options[answer],
     done && "Evidence supports → " + options[Number(r[6])],
@@ -177,160 +232,166 @@ function Mission({
     .filter(Boolean)
     .join("\n");
   return (
-    <section className="caseboard panel" lang={["en", "mr", "hi"][l]}>
-      <Link to={go(0)}>← {t[8]}</Link>
-      <Sync
-        key={round}
-        task={"d" + day + "m" + (i + 1)}
-        detail={day === 1 ? result || draft : guess >= 0 ? detail : ""}
-        complete={day === 1 ? !!result : done}
-      />
-      <div className="caseTitle">
-        <Icon size={40} />
-        <div>
-          <small>
-            {t[1]} {day}　·　{i + 1} / {rows.length}
-          </small>
-          <h1>{r[0]}</h1>
-        </div>
+    <section
+      className={"caseboard panel expedition tone" + i}
+      lang={["en", "mr", "hi"][l]}
+    >
+      <div className="fieldBar">
+        <Link to={go(0)}>← {t[8]}</Link>
+        <Sync
+          key={round}
+          task={"d" + day + "m" + (i + 1)}
+          detail={day === 1 ? result || draft : seen ? detail : ""}
+          complete={day === 1 ? !!result : done}
+        />
       </div>
-      {day === 1 ? (
-        result ? (
-          <div className="resultCard">
-            <p style={{ whiteSpace: "pre-line" }}>
-              {l
-                ? result
-                    .split("\n")
-                    .map((line) => line.split(" → ").slice(1).join(" → "))
-                    .join("\n")
-                : result}
-            </p>
-            <div className="tools">
-              <Link
-                className="primary"
-                to={i < 4 ? go(i + 2) : "/home?tier=1&day=2"}
-              >
-                {t[7]} →
-              </Link>
-              <button
-                onClick={() => {
-                  record("");
-                  report("");
-                  restart(round + 1);
-                }}
-              >
-                {t[9]}
-              </button>
-            </div>
+      <div className="sceneHeading">
+        <span>
+          <Icon size={26} />
+        </span>
+        <h1>{r[0]}</h1>
+        {!finished && day !== 1 && (
+          <div className="trail" aria-label="Progress">
+            {[seen > 0, guess >= 0, seen === 3, answer >= 0].map((v, k) => (
+              <i key={k} className={v ? "lit" : ""} />
+            ))}
           </div>
-        ) : (
-          <Hands {...{ i, l }} finish={report} record={record} />
-        )
+        )}
+      </div>
+      {finished ? (
+        <div className="discovery">
+          <div className="reward">
+            <Compass size={32} />
+            <h3>
+              {day === 1
+                ? ["What you found", "तुला काय कळले", "तुम्हें क्या पता चला"][l]
+                : Number(r[6]) === 2
+                  ? "We need one more clue"
+                  : options[Number(r[6])]}
+            </h3>
+          </div>
+          <p>
+            {day === 1
+              ? result
+                  .split("\n")
+                  .map((line) =>
+                    line.includes(" → ")
+                      ? line.split(" → ").slice(1).join(" → ")
+                      : line,
+                  )
+                  .join("\n")
+              : r[7]}
+          </p>
+          <div className="moves">
+            <Advance {...{ day, i, rows, l, go }} />
+            <button
+              onClick={() => {
+                record("");
+                report("");
+                restart(round + 1);
+                predict(-1);
+                open(0);
+                setFirst(0);
+                decide(-1);
+                end(false);
+                reason("");
+                question("");
+              }}
+            >
+              <RotateCcw size={16} />
+              {t[9]}
+            </button>
+          </div>
+          {day !== 1 && (
+            <>
+              <div className="finding">
+                {answer === guess ? (
+                  <>You kept your first idea.</>
+                ) : (
+                  <>
+                    You changed your mind from <b>{options[guess]}</b> to{" "}
+                    <b>{options[answer]}</b>.
+                  </>
+                )}{" "}
+                {answer !== Number(r[6]) && guess === answer && (
+                  <>
+                    You chose <b>{options[answer]}</b>.
+                  </>
+                )}
+              </div>
+              <details>
+                <summary>{r[8]}</summary>
+                <label>
+                  {t[11]}
+                  <textarea
+                    maxLength={100}
+                    value={ask}
+                    onChange={(e) => question(e.target.value)}
+                    placeholder={t[10]}
+                  />
+                </label>
+              </details>
+            </>
+          )}
+        </div>
+      ) : day === 1 ? (
+        <Hands {...{ i, l }} finish={report} record={record} />
       ) : (
         <>
-          <h3>{r[1]}</h3>
-          {guess === -1 ? (
+          <h3 className="prompt">{r[1]}</h3>
+          <Field
+            day={day}
+            i={i}
+            r={r}
+            seen={seen}
+            enabled={guess >= 0}
+            inspect={(bit) => {
+              if (!seen) setFirst(bit);
+              open((old) => old | bit);
+            }}
+          />
+          {!seen ? null : guess < 0 ? (
             <>
-              <p>{t[2]}</p>
+              <div className="cue">What’s your first idea?</div>
               {choice(false)}
             </>
+          ) : seen !== 3 ? (
+            <div className="cue" role="status">
+              You picked <b>{options[guess]}</b>. Check the other clue.
+            </div>
           ) : (
-            <p>
-              {t[2]} · <b>{options[guess]}</b>
-            </p>
-          )}
-          {!done && guess >= 0 && seen !== 3 && <b>{t[4]}</b>}
-          <div className="cluePair">
-            {[0, 1].map((b) => {
-              const found = !!(seen & (1 << b));
-              return (
-                <button
-                  key={b}
-                  disabled={guess < 0 || found}
-                  onClick={() => open(seen | (1 << b))}
-                >
-                  {<ScanSearch size={24} />}
-                  <span>
-                    {found
-                      ? r[4 + b]
-                      : day === 1 && i !== 3
-                        ? r[2 + b]
-                        : ["Open clue 1", "Open clue 2"][b]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {seen === 3 && !done && (
             <>
-              <h3>{t[5]}</h3>
+              <div className="cue">{t[5]}</div>
               {choice(true)}
               {answer >= 0 && (
-                <>
-                  <label>
-                    {t[12]}
-                    <textarea
-                      value={why}
-                      onChange={(e) => reason(e.target.value)}
-                      placeholder={t[10]}
-                      maxLength={125}
-                    />
-                  </label>
-                  <button className="primary" onClick={() => end(true)}>
-                    {t[6]} →
-                  </button>
-                </>
-              )}
-            </>
-          )}
-          {done && (
-            <div className="resultCard" role="status">
-              <p>
-                {t[5]} · {options[answer]}
-              </p>
-              <h3>
-                {t[6]} · {options[+r[6]]}
-              </h3>
-              <p>{r[7]}</p>
-              <b>{r[8]}</b>
-              <label>
-                {t[11]}
-                <textarea
-                  maxLength={100}
-                  value={ask}
-                  onChange={(e) => question(e.target.value)}
-                  placeholder={t[10]}
-                />
-              </label>
-              <div className="tools">
-                <Link
-                  className="primary"
-                  to={
-                    i + 1 < rows.length
-                      ? go(i + 2)
-                      : day < 30
-                        ? "/home?tier=1&day=" + (day + 1)
-                        : go(0)
-                  }
-                >
-                  {i + 1 === rows.length && day === 30 ? t[8] : t[7]}{" "}
-                  <ArrowRight />
-                </Link>
-                <button
-                  onClick={() => {
-                    restart(round + 1);
-                    predict(-1);
-                    open(0);
-                    decide(-1);
-                    end(false);
-                    reason("");
-                    question("");
+                <div
+                  className="finishLine"
+                  ref={(node) => {
+                    if (
+                      node &&
+                      document.activeElement?.closest(".fieldAnswers")
+                    )
+                      node.scrollIntoView({ block: "nearest" });
                   }}
                 >
-                  {t[9]}
-                </button>
-              </div>
-            </div>
+                  <button className="primary" onClick={() => end(true)}>
+                    Check my idea <ArrowRight size={18} />
+                  </button>
+                  <details>
+                    <summary>Add a reason (optional)</summary>
+                    <label>
+                      {t[12]}
+                      <textarea
+                        value={why}
+                        onChange={(e) => reason(e.target.value)}
+                        placeholder={t[10]}
+                        maxLength={125}
+                      />
+                    </label>
+                  </details>
+                </div>
+              )}
+            </>
           )}
         </>
       )}
@@ -432,7 +493,7 @@ export function Programme() {
           </div>
         </>
       )}
-      {day === 1 && (
+      {day === 1 && !rows[i] && (
         <div className="tools languages">
           {["English", "मराठी", "हिन्दी"].map((x, k) => (
             <Link
@@ -448,10 +509,9 @@ export function Programme() {
       {rows[i] ? (
         day === 3 && i === 1 ? (
           <section className="caseboard panel">
-            <Link to={go(0)}>← Day 3</Link>
+            <Link to={go(0)}>← Back</Link>
             <h1>The long spin</h1>
-            <Spin />
-            <Link to={rows[2] ? go(3) : "/home?day=4"}>Continue →</Link>
+            <Spin next={<Advance {...{ day, i, rows, l, go }} />} />
           </section>
         ) : (
           <Mission key={i + "-" + l} {...{ day, i, rows, l, go }} />
@@ -480,7 +540,12 @@ export function Programme() {
           </div>
           <div className="missionGrid">
             {rows.map((r, j) => {
-              const Icon = icons[((day - 1) * 5 + j) % icons.length];
+              const Icon =
+                day > 5
+                  ? [SearchIcon, Timer, Cog, Route, Medal][
+                      Math.floor((day - 6) / 5)
+                    ]
+                  : icons[(day - 1) * 5 + j];
               return (
                 <Link key={j} to={go(j + 1)} className="caseLink">
                   <div>

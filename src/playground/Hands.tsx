@@ -118,10 +118,10 @@ export function Hands({
             </b>
             <div className="tools">
               <button
-                disabled={bent || !guess}
+                disabled={bent || n >= 4 || !guess}
                 onClick={() => {
                   set(n + 1);
-                  if (n + 1 > cap) mark(tries | k);
+                  if (n + 1 > cap || n + 1 === 4) mark(tries | k);
                 }}
               >
                 {t[0]}
@@ -136,7 +136,13 @@ export function Hands({
                 {mode ? t[2] : t[1]}
               </button>
             </div>
-            {guess && !ready && <p>{t[41]}</p>}
+            {guess && !ready && (
+              <p>
+                {tries & k
+                  ? (mode ? t[2] : t[1]) + " → " + (mode ? t[30] : t[31])
+                  : t[41]}
+              </p>
+            )}
           </>
         )}
         {i === 1 && (
@@ -245,31 +251,42 @@ export function Hands({
       </div>
       {ready && (
         <>
-          {i < 4 && (
-            <>
-              <p>{i === 0 ? t[4] : t[22]}</p>
-              <textarea
-                maxLength={110}
-                placeholder={t[21]}
-                aria-label={t[22]}
-                value={note}
-                onChange={(e) => write(e.target.value)}
-              />
-            </>
-          )}
-          <label>
-            {i === 4 ? t[25] : t[34]}
-            <textarea
-              maxLength={100}
-              placeholder={t[21]}
-              value={ask}
-              onChange={(e) => question(e.target.value)}
-            />
-          </label>
-          {i === 4 && <p>{t[35]}</p>}
           <button className="primary" onClick={() => finish(detail)}>
-            {t[23]} →
+            {["See what I found", "मला काय कळले?", "मुझे क्या पता चला?"][l]} →
           </button>
+          <details>
+            <summary>
+              {
+                [
+                  "Add a note or question (optional)",
+                  "नोंद किंवा प्रश्न लिहा (ऐच्छिक)",
+                  "नोट या सवाल लिखें (वैकल्पिक)",
+                ][l]
+              }
+            </summary>
+            {i < 4 && (
+              <>
+                <p>{i === 0 ? t[4] : t[22]}</p>
+                <textarea
+                  maxLength={110}
+                  placeholder={t[21]}
+                  aria-label={t[22]}
+                  value={note}
+                  onChange={(e) => write(e.target.value)}
+                />
+              </>
+            )}
+            <label>
+              {i === 4 ? t[25] : t[34]}
+              <textarea
+                maxLength={100}
+                placeholder={t[21]}
+                value={ask}
+                onChange={(e) => question(e.target.value)}
+              />
+            </label>
+            {i === 4 && <p>{t[35]}</p>}
+          </details>
         </>
       )}
     </section>

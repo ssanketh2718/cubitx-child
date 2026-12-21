@@ -1,0 +1,357 @@
+.studio.studio .expedition.caseboard {
+  --ink: #17345a;
+  --dark: #17635a;
+  --light: #d7f6e8;
+  --pop: #ffcf53;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--ink);
+  box-shadow: 0 15px 40px #23396310;
+  scroll-margin-top: 72px;
+}
+.studio .expedition.tone1 {
+  --dark: #5944ad;
+  --light: #ede9ff;
+}
+.studio .expedition.tone2 {
+  --dark: #215694;
+  --light: #dceeff;
+}
+.studio .expedition.tone3 {
+  --dark: #974035;
+  --light: #ffebe0;
+}
+.studio .expedition.tone4 {
+  --dark: #146078;
+  --light: #daf5f6;
+}
+.studio .expedition > :not(.sceneHeading, .fieldBar) {
+  margin-inline: clamp(14px, 4vw, 28px);
+}
+.studio .expedition > :last-child {
+  margin-bottom: 23px;
+}
+.studio .fieldBar,
+.studio .sceneHeading,
+.studio .reward,
+.studio .moves,
+.studio .measure,
+.studio .finishLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio .fieldBar,
+.studio .sceneHeading {
+  padding: 12px clamp(14px, 4vw, 28px);
+  background: var(--light);
+}
+.studio .fieldBar {
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 750;
+}
+.studio .fieldBar a:not(.primary) {
+  color: var(--dark) !important;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.studio .sceneHeading {
+  padding-top: 0;
+  padding-bottom: 18px;
+  flex-wrap: nowrap;
+}
+.studio .sceneHeading > span,
+.studio .fieldAnswers button > span {
+  background: white;
+  border-radius: 14px;
+  color: var(--dark);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.studio.studio .caseboard .sceneHeading h1 {
+  font-size: clamp(20px, 3vw, 26px);
+  margin: 0;
+  color: var(--dark);
+  line-height: 1.18;
+}
+.studio .trail {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.studio .trail i {
+  height: 7px;
+  width: clamp(7px, 2vw, 18px);
+  background: #fff;
+  border-radius: 8px;
+}
+.studio .trail .lit {
+  background: var(--dark);
+}
+.studio.studio .caseboard.expedition .prompt {
+  margin: 18px clamp(14px, 4vw, 28px) 14px;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 780;
+}
+.studio .diarama {
+  display: block;
+  width: 100%;
+  border-radius: 17px;
+}
+.studio .finders,
+.studio .fieldAnswers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.studio .fieldAnswers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 6px;
+}
+.studio .caseboard :is(.finders, .fieldAnswers) button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  line-height: 1.32;
+  min-height: 66px;
+  background: var(--dark);
+  color: white;
+  border: 0;
+  box-shadow: inset 0 -4px #0002;
+  overflow-wrap: anywhere;
+}
+.studio .finders svg {
+  flex: none;
+  color: var(--pop);
+}
+.studio .caseboard .finders button.located {
+  opacity: 1;
+  background: var(--light);
+  color: var(--dark);
+  box-shadow: none;
+  cursor: default;
+}
+.studio .finders .located svg {
+  color: var(--dark);
+}
+.studio .caseboard .fieldAnswers button {
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid #dce3ee;
+  box-shadow: 0 3px #e4e9f1;
+}
+.studio .fieldAnswers button > span {
+  background: var(--light);
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+}
+.studio .caseboard .fieldAnswers button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--dark);
+  background: var(--light);
+  box-shadow: 0 3px var(--dark);
+}
+.studio .fieldAnswers button:is(:hover, [aria-pressed="true"]) > span {
+  background: var(--dark);
+  color: white;
+}
+.studio .cue {
+  font-size: 15px;
+  font-weight: 780;
+  color: var(--dark);
+  margin: 18px 0 10px;
+}
+.studio .finishLine,
+.studio .moves {
+  margin-block: 20px;
+  justify-content: space-between;
+}
+.studio .moves button,
+.studio .caseboard .onward,
+.studio .finishLine button {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+}
+.studio.studio .caseboard .onward,
+.studio .expedition .finishLine button {
+  background: var(--dark, #4935b0);
+  color: white;
+  min-height: 52px;
+  font-weight: 850;
+  box-shadow: 0 4px #132c44;
+}
+.studio .caseboard .onward {
+  flex: 1;
+  min-width: 160px;
+}
+.studio .reward {
+  color: var(--dark);
+  margin-top: 22px;
+}
+.studio .discovery > p {
+  white-space: pre-line;
+  margin: 10px 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.studio .discovery .finding {
+  font-size: 14px;
+  background: var(--light);
+  padding: 12px;
+  border-radius: 12px;
+}
+.studio .discovery details,
+.studio .finishLine details {
+  font-size: 15px;
+  padding-block: 12px;
+}
+.studio .finishLine details[open] {
+  width: 100%;
+}
+.studio .playModel {
+  margin: 14px 0;
+  padding: 15px;
+  background: #f4f7fc;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.studio .playModel label {
+  display: block;
+  font-weight: 800;
+}
+.studio .playModel input {
+  display: block;
+  width: 100%;
+  height: 35px;
+  accent-color: var(--dark);
+}
+.studio .measure {
+  line-height: 1.4;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.studio .measure span {
+  height: 10px;
+  background: var(--dark);
+  border-radius: 6px;
+  transition: width 0.2s;
+}
+.studio .measure:last-child:not(:first-child) span {
+  background: #e47747;
+}
+@media (max-width: 620px) {
+  .studio .fieldAnswers {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .studio .caseboard .fieldAnswers button {
+    min-height: 48px;
+    padding: 8px 12px;
+  }
+  .studio .caseboard .finders button {
+    flex-direction: column;
+    align-items: start;
+    padding: 11px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .studio .finishLine button {
+    width: 100%;
+  }
+  .studio .moves {
+    gap: 10px;
+  }
+  .studio .moves button {
+    padding-inline: 10px;
+  }
+  .studio .caseboard .onward {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio .popIn,
+  .studio .discovery,
+  .studio .finders .located {
+    animation: cxFind 0.3s ease-out;
+  }
+  @keyframes cxFind {
+    from {
+      opacity: 0.4;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .diarama * {
+    transition: none !important;
+  }
+}
+.studio .caseboard .finders.desk {
+  background:
+    radial-gradient(circle, #ffffff35 1px, transparent 2px) 0 0 / 14px 14px,
+    var(--dark);
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: 18px;
+  gap: 6%;
+}
+.studio .caseboard .finders.desk button.hiddenClue {
+  position: relative;
+  background: #fffbed;
+  color: var(--dark);
+  box-shadow:
+    0 5px 0 #edcf95,
+    0 12px 20px #09133936;
+  transform: rotate(-2deg);
+  min-height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+.studio .caseboard .finders.desk button.hiddenClue:nth-child(2) {
+  transform: rotate(2deg);
+}
+.studio .caseboard .finders.desk button.hiddenClue:hover {
+  transform: translateY(-3px);
+}
+.studio .finders.desk .hiddenClue svg {
+  color: var(--dark);
+  stroke-width: 1.7;
+}
+.studio .finders.desk .hiddenClue:before {
+  content: "";
+  position: absolute;
+  width: 42px;
+  height: 14px;
+  background: #ffcd56e8;
+  top: -6px;
+  transform: rotate(6deg);
+}
+.studio .caseboard .finders button.hiddenClue:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.studio .expedition .playModel input[type="range"] {
+  padding: 0;
+  accent-color: var(--dark);
+}
+.studio .expedition .fieldAnswers {
+  margin-top: 8px;
+}
+.studio .expedition .fieldAnswers button {
+  min-width: 0;
+}

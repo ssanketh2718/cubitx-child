@@ -144,7 +144,9 @@ export function Insights({
   const selected = completed.filter((r) => tags(r)[focus]);
   const current = completed[index] || completed[0];
   const steps = [
+    "First clue",
     "First",
+    "Other clue",
     "Test",
     "Time",
     "Observed",
