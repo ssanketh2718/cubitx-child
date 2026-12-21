@@ -77,15 +77,19 @@ with sync_playwright() as w:
     if k in ('listen','invent'):
      for branch in range(2 if k=='listen' else 1):
       if branch:p.locator('.tokens button').last.dispatch_event('click')
+      first_text=p.locator('.proofCards button').first.inner_text()
       p.locator('.proofCards button').first.dispatch_event('click')
       p.locator('button.onward').dispatch_event('click')
       if p.locator('.proofCards [role=alert]').count():
-       p.locator('.proofCards button').last.dispatch_event('click')
+       other=[b for b in p.locator('.proofCards button').all() if b.inner_text()!=first_text][0]
+       other.dispatch_event('click')
        p.locator('button.onward').dispatch_event('click')
     else:
      if k=='coins':check(10-int(r[10])%10)
      if k=='scale':check(2*int(r[10])-3)
      if k=='runs':check(int(r[10])-2)
+     if k=='mirror':check(4 if day>=13 else 3)
+     if k=='lights':check(3)
      if k=='ramp':check((h+(h-2 if h>3 else h+2))//2)
      if k in ['water','mix']:check((2 if k=='water' else 3)*(1+((day*7+4+day//3)%(3+min(2,(day-1)//6)))))
      p.locator('button.onward').dispatch_event('click')

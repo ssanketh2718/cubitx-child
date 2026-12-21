@@ -120,16 +120,16 @@ export function daily(day, paid) {
     mystery[7] = "Chalk stayed under cover. Rain is the better guess.";
   }
   const comparisons = {
-    3: ["A puts both pots in the sun.", "B puts one pot in the dark."],
-    16: ["A uses two kinds of soil.", "B uses one kind of soil."],
+    3: ["Test A and Test B test water on two pots.", "Check what changes in each test."],
+    16: ["Test A and Test B test sunlight on plants.", "Check what stays the same in each test."],
     17: [
-      "All four start equally wet.",
-      "Only one sock in each pair gets wind.",
+      "Two pairs of wet socks are ready for the wind test.",
+      "Check how the two socks in each pair compare.",
     ],
-    18: ["A uses two cars.", "B uses one car."],
-    19: ["A uses the same amount of milk.", "B uses more milk in one cup."],
-    20: ["A gives one pot more water.", "B gives both the same amount."],
-    21: ["A has three bananas.", "B has two apples."],
+    18: ["Test A and Test B roll a toy car down ramps.", "Check what changes besides ramp height."],
+    19: ["Test A and Test B compare a steel and a clay cup.", "Check the milk amount and starting heat."],
+    20: ["Test A and Test B compare two kinds of seeds.", "Check water, soil and light in each test."],
+    21: ["Basket A holds bananas. Basket B holds apples.", "Check both the fruit count and the ₹30 budget."],
     22: ["The wide cart is 80 cm across.", "The slim cart is 60 cm across."],
     25: ["Six can sit in front.", "Seven can stand behind them."],
   };

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Reason } from "./Reason";
 import { sheetsFor, type Sheet } from "./schoolwork";
 import { Sync } from "./Sync";
+
 function Work({ row, task }: { row: Sheet; task: string }) {
   const [steps, set] = useState<string[]>([]),
     [note, write] = useState("");
@@ -58,6 +59,7 @@ function Work({ row, task }: { row: Sheet; task: string }) {
     </article>
   );
 }
+
 export function Maths({
   grade,
   board,
@@ -76,17 +78,19 @@ export function Maths({
   return (
     <section className="panel cxMath">
       <small>
-        {board} · CLASS {grade} · MATHEMATICS
+        {board} · CLASS {grade} · MATHEMATICS · {list.length} CHAPTER SHEETS
       </small>
       <h2>Try it on paper or here</h2>
       <p>
-        Two practice sheets. Draw a model, check your numbers, then explain one
-        idea.
+        {list.length} syllabus-aligned practice sheets. Draw a model, check your
+        numbers, then explain one idea.
       </p>
-      <button onClick={() => window.print()}>Print both sheets</button>
+      <button onClick={() => window.print()}>
+        Print all {list.length} sheets
+      </button>
       {list.map((row, i) => (
         <Work
-          key={row[0]}
+          key={board + "-" + grade + "-" + row[0]}
           row={row}
           task={
             "math-" +

@@ -193,15 +193,13 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [isPaused]);
 
-  if (!user) return null;
-
   const childName =
     activeChild?.name?.trim().split(/\s+/)[0] ||
-    user.name?.trim().split(/\s+/)[0] ||
+    user?.name?.trim().split(/\s+/)[0] ||
     'Explorer';
-  const classLevel = activeChild?.class_level ?? user.grade ?? 6;
+  const classLevel = activeChild?.class_level ?? user?.grade ?? 6;
   const board = activeChild?.board || 'CBSE';
-  const curriculumTier = curriculumTierFrom(user.tier);
+  const curriculumTier = curriculumTierFrom(user?.tier ?? 'foundation');
   const trialActive = isTrialActive();
   const trialDaysLeft = getTrialDaysLeft();
 
@@ -224,7 +222,10 @@ export default function Home() {
     [curriculumTier, selectedSlot.mappedDay]
   );
 
-  const dayItems = selectedDayConfig?.items ?? [];
+  const dayItems = useMemo(
+    () => selectedDayConfig?.items ?? [],
+    [selectedDayConfig]
+  );
   const missionCount = dayItems.length || 5;
 
   const firstUnfinishedIdx = useMemo(() => {
@@ -300,6 +301,8 @@ export default function Home() {
       },
     ];
   }, [dayItems, curriculumTier, selectedSlot.mappedDay, responses]);
+
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-[#F7F6F1] text-[#142033]">

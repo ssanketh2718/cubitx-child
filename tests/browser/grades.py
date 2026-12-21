@@ -67,7 +67,8 @@ with sync_playwright() as w:
   assert not p.locator('[href="/discover/earth"]').count()
   assert not p.locator('.missionGrid').count()
   print('class 10',u)
- for j,answers in enumerate([[24,3],[39,11]]):
+ assert p.locator('.cxWork').count()==5
+ for j,answers in enumerate([[24,3],[39,11],[5,26],[24,6],[75,90]]):
   box=p.locator('.cxWork').nth(j)
   for value in [999]+answers:
    box.locator('input').fill(str(value));box.locator('button').click()

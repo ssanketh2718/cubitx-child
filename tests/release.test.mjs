@@ -64,7 +64,10 @@ test("No EVS fallback across grades or boards, and two checks per maths sheet", 
         showEVS(grade, board),
         grade === 5 && board === "Maharashtra State Board",
       );
-      assert.equal(list.length, board && board !== "other" ? 2 : 0);
+      assert.equal(
+        list.length >= 4,
+        !!(board && board !== "other"),
+      );
       for (const s of list)
         for (const [q, n, hint] of s.slice(2, 4))
           assert(q && Number.isSafeInteger(n) && hint);

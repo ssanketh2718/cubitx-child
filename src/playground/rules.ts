@@ -1,4 +1,5 @@
 // Pure rules are shared by the interactive boards and the release solver.
+export const MAX_RAMP_TRIES = 4;
 export const weights = [600, 700, 500, 400, 350];
 export const massOf = (bits: number) =>
   weights.reduce((sum, w, i) => sum + (bits & (1 << i) ? w : 0), 0);
@@ -8,6 +9,9 @@ export const fits = (bits: number, second: boolean) =>
   second
     ? bits === 29 && massOf(bits) <= 1900
     : bits === 7 && massOf(bits) <= 2000;
+export const hasEnoughWater = (bits: number, second: boolean) =>
+  second ? !!(bits & 2) || !!(bits & 16) : !!(bits & 2);
+export const hasRequiredCore = (bits: number) => (bits & 5) === 5;
 const missingByDay: Record<number, number> = {
   8: 6,
   9: 10,

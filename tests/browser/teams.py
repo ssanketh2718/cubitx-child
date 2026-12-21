@@ -41,6 +41,8 @@ with sync_playwright() as w:
    p.wait_for_timeout(100)
   chosen=['Tigers','Falcons','Cobras','Dolphins'][:n]
   touch([t+' '+str(j+1) for j,t in enumerate(chosen)])
+  assert p.locator('.cxSides output').all_inner_texts()==['•']*n,p.locator('.cxSides output').all_inner_texts()
+  btn('Digits hidden')
   assert p.locator('.cxSides output').all_inner_texts()==[str(j+1) for j in range(n)],p.locator('.cxSides output').all_inner_texts()
   touch([t+' erase' for t in chosen])
   assert p.locator('.cxSides output').all_inner_texts()==['—']*n
@@ -61,6 +63,10 @@ with sync_playwright() as w:
    if turn==0:btn('Next question →')
   btn('Review scores');assert 'Tigers · 2' in p.locator('.cxSides').inner_text()
   print(n,'team scores passed')
+ go('class-play');btn('Classes 8-10');btn('2 teams');btn('Number rally');btn('Start round 1 →')
+ p.wait_for_selector('.cxSum')
+ assert '×' in p.locator('.cxSum').inner_text(),p.locator('.cxSum').inner_text()
+ print('classes 8-10 team game passed')
  for u in ['','home','family','schools','challenge','dinner','sheets','paper','discover/earth','discover/orbit','discover/crossing','discover/balance','discover/lights','discover/mango','discover/puddle','discover/shade','discover/buddy','discover/bill','signin','terms']:
   go(u);p.wait_for_timeout(100)
   print('public',u,p.evaluate('document.body.scrollWidth'))

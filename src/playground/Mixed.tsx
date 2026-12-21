@@ -1,4 +1,4 @@
-import { budget, briefs } from "./rules";
+import { budget, briefs, MAX_RAMP_TRIES } from "./rules";
 import { Reason, type Check as Proof } from "./Reason";
 import { secondMove } from "./secondMove";
 import { Link } from "react-router-dom";
@@ -242,6 +242,17 @@ export function Mixed({
     const current = (n: number) => count(moves, n) % colours;
     const matched = cells.filter((j) => colour(j) === current(j)).length;
     ready = matched === cells.length;
+    extra = [
+      "In this " +
+        size +
+        "×" +
+        size +
+        " mirror grid, row 1 column 1 on the left matches which column number on the right? (1 to " +
+        size +
+        ")",
+      size,
+      "A mirror flips left to right, so the leftmost edge matches the rightmost edge.",
+    ];
     feedback = ready
       ? "The two halves match!"
       : cells.length - matched + " tiles to change";
@@ -305,6 +316,11 @@ export function Mixed({
       0;
     const dark = cells.filter((n) => !on(n)).length;
     ready = dark === 0;
+    extra = [
+      "If you tap the top-left corner lamp once, how many lamps change altogether (including itself)?",
+      3,
+      "Count the corner lamp, the one to its right, and the one below it.",
+    ];
     feedback = ready ? "All the lamps glow!" : dark + " still dark";
     log = moves.map((n) => n + 1).join(", ") + " · " + dark + " dark";
     reflect = "What happens when you tap the same lamp twice?";
@@ -327,8 +343,7 @@ export function Mixed({
         </div>
         <p>Tap a lamp. It also changes the lamps above, below and beside it.</p>
         <details>
-          <summary>Show a hint</summary>Reset. Try lamp {initial[0] + 1} first.
-          Count from the top left, across each row.
+          <summary>Show a hint</summary>Corner lamps flip 3 lights; edge lamps flip 4; centre lamps flip 5. Start by lighting the top row.
         </details>
       </>
     );
@@ -347,7 +362,7 @@ export function Mixed({
         Math.abs(Math.floor(last / size) - Math.floor(n / size)) ===
       1;
     const got = moves.includes(stop),
-      limit = 2 * (size - 1) + Math.max(0, 4 - 2 * level);
+      limit = 2 * (size - 1) + Math.max(0, 2 - level);
     ready = last === end && got && moves.length <= limit;
     log =
       "Path " +
@@ -514,6 +529,8 @@ export function Mixed({
     const second = goal > 3 ? goal - 2 : goal + 2;
     const found = moves.includes(goal);
     const flag = found ? second : goal;
+    const stageMoves = found ? moves.slice(moves.indexOf(goal) + 1) : moves;
+    const outOfTries = !ready && stageMoves.length >= MAX_RAMP_TRIES;
     extra = [
       "The two flags are at " +
         goal +
@@ -526,15 +543,21 @@ export function Mixed({
     ready = found && last === second;
     log = "Ramp heights " + moves.join(", ");
     feedback = !last
-      ? "Pick a height to roll the car."
+      ? "Pick a height to roll the car. You have " + MAX_RAMP_TRIES + " tries per flag."
       : ready
         ? "Right on the flag!"
-        : last === goal
+        : last === goal && stageMoves.length === 0
           ? "First flag reached! Move two spaces " +
             (second > goal ? "farther." : "back.")
-          : last < flag
-            ? "It stopped short. Try a higher ramp."
-            : "It went too far. Try a lower ramp.";
+          : outOfTries
+            ? "Out of tries for this flag. Use Reset and adjust your guess based on whether it stopped short or went too far."
+            : last < flag
+              ? "It stopped short. Try a higher ramp. (" +
+                (MAX_RAMP_TRIES - stageMoves.length) +
+                " tries left)"
+              : "It went too far. Try a lower ramp. (" +
+                (MAX_RAMP_TRIES - stageMoves.length) +
+                " tries left)";
     reflect = "What should stay the same for your next test?";
     board = (
       <>
@@ -542,8 +565,11 @@ export function Mixed({
           <Flag style={{ left: flag * 13 + "%" }} />
           <Car style={{ left: (last ? high * 13 : 0) + "%" }} />
         </div>
-        <p>{found ? "Flag 2 of 2" : "Flag 1 of 2"} · Ramp height</p>
-        {buttons([1, 2, 3, 4, 5, 6], String)}
+        <p>
+          {found ? "Flag 2 of 2" : "Flag 1 of 2"} · Ramp height (
+          {stageMoves.length}/{MAX_RAMP_TRIES} tries)
+        </p>
+        {buttons([1, 2, 3, 4, 5, 6], String, () => outOfTries || ready)}
       </>
     );
   } else if (kind === "listen") {
@@ -736,6 +762,7 @@ export function Mixed({
                   if (open && plan !== 0) {
                     missed(true);
                     planFor(-1);
+                    reverse((prev) => !prev);
                     return;
                   }
                   if (kind === "listen" && !heard && follow) {

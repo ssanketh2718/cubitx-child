@@ -50,28 +50,61 @@ function Card({ id }: { id: Slug }) {
 function Library({ sheets, signed }: { sheets: boolean; signed: boolean }) {
   const { activeChild } = useChild();
   const { search, pathname } = useLocation();
+  const [guestGrade, setGuestGrade] = useState(5);
+  const [guestBoard, setGuestBoard] = useState<
+    "CBSE" | "Maharashtra State Board"
+  >("Maharashtra State Board");
   const senior = signed
     ? Number(activeChild?.class_level) >= 8
     : pathname === "/challenge";
+  const viewGrade = signed ? Number(activeChild?.class_level) : guestGrade;
+  const viewBoard = signed ? activeChild?.board : guestBoard;
   return sheets ? (
     <>
       <div className="intro">
         <small>
-          {signed ? "CLASS " + activeChild?.class_level : "SAMPLE · CLASS 5"}
+          {signed
+            ? "CLASS " + activeChild?.class_level
+            : "PREVIEW · CLASS " + guestGrade + " · " + guestBoard}
         </small>
         <h1>Thinking Sheets</h1>
         <p>
           {signed
             ? "Practise one idea, then try it in a different situation."
-            : "Sign in to open your class and board."}
+            : "Preview syllabus-aligned sheets by class and board. Sign in to save progress."}
         </p>
+        {!signed && (
+          <div className="tools" aria-label="Preview class and board">
+            <select
+              aria-label="Preview class"
+              value={guestGrade}
+              onChange={(e) => setGuestGrade(Number(e.target.value))}
+            >
+              {[5, 6, 7, 8, 9, 10].map((g) => (
+                <option key={g} value={g}>
+                  Class {g}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Preview board"
+              value={guestBoard}
+              onChange={(e) =>
+                setGuestBoard(
+                  e.target.value as "CBSE" | "Maharashtra State Board",
+                )
+              }
+            >
+              <option value="Maharashtra State Board">
+                Maharashtra State Board
+              </option>
+              <option value="CBSE">CBSE</option>
+            </select>
+          </div>
+        )}
       </div>
-      <Maths
-        grade={signed ? Number(activeChild?.class_level) : 5}
-        board={signed ? activeChild?.board : "Maharashtra State Board"}
-      />
-      {(!signed ||
-        showEVS(Number(activeChild?.class_level), activeChild?.board)) && (
+      <Maths grade={viewGrade} board={viewBoard} />
+      {showEVS(viewGrade, viewBoard) && (
         <>
           <h2>Class 5 · Maharashtra EVS</h2>
           <div className="columns">

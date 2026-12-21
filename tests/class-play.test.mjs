@@ -46,6 +46,10 @@ test("School game is discoverable and claims only pilot rounds", () => {
     readFileSync("dist/pages/class-play.html", "utf8"),
     /Each team gets a keypad/,
   );
+  assert.match(
+    readFileSync("dist/pages/class-play.html", "utf8"),
+    /Classes 8–10|Classes 8-10/,
+  );
 });
 test("The signed Level 1 API checks class even for old catalogue requests", async (t) => {
   process.env.VITE_SUPABASE_URL = "https://example.invalid";

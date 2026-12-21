@@ -11,6 +11,7 @@ import {
   ReceiptText,
   Utensils,
 } from "lucide-react";
+import { Reason } from "./Reason";
 import "./day.css";
 
 export const dayOne = {
@@ -99,7 +100,8 @@ function Rain({ finish }: Done) {
   const [closed, close] = useState(false);
   const [looked, see] = useState<number[]>([]);
   const [selected, pick] = useState(-1),
-    [seal, ask] = useState(false);
+    [seal, ask] = useState(false),
+    [proved, prove] = useState(false);
   const clues = [
     "The cap is loose. A fresh drop is falling onto the mat.",
     "The cup is empty and dry underneath.",
@@ -114,6 +116,7 @@ function Rain({ finish }: Done) {
             key={name}
             aria-pressed={looked.includes(i)}
             onClick={() => {
+              if (closed) return;
               if (seal) {
                 if (i !== 0) {
                   pick(4);
@@ -121,11 +124,6 @@ function Rain({ finish }: Done) {
                 }
                 pick(0);
                 close(true);
-                finish(
-                  "Checked the " +
-                    ["bottle", "cup", "umbrella"][looked[0]] +
-                    " first. Used the falling drop to find the leaking bottle and closed its cap.",
-                );
                 return;
               }
               pick(i);
@@ -193,7 +191,7 @@ function Rain({ finish }: Done) {
       </div>
       <p role="status">
         {closed
-          ? "The drip stopped!"
+          ? "The drip stopped! Now check the rate below."
           : selected === 4
             ? "Look for the drop. Which object could be leaking?"
             : seal
@@ -218,12 +216,31 @@ function Rain({ finish }: Done) {
         </button>
       )}
       {selected === 3 && <p>Two dry objects! Check the bottle too.</p>}
+      {closed && !proved && (
+        <Reason
+          test={[
+            "If the bottle dripped 3 drops every 10 minutes, how many drops fell onto the mat in 30 minutes?",
+            9,
+            "Count how many 10-minute blocks fit inside 30 minutes, then multiply by 3.",
+          ]}
+          pass={(x) => {
+            prove(true);
+            finish(
+              "Checked the " +
+                ["bottle", "cup", "umbrella"][looked[0]] +
+                " first. Found the leaking bottle and closed its cap. " +
+                x,
+            );
+          }}
+        />
+      )}
     </>
   );
 }
 function Fruit({ finish }: Done) {
   const [cuts, cut] = useState(false),
-    [given, give] = useState<number[]>([]);
+    [given, give] = useState<number[]>([]),
+    [proved, prove] = useState(false);
   const left = 6 - given.length * (cuts ? 1 : 2);
   const done = left === 0 && given.filter((x) => x === 1).length === 3;
   return (
@@ -252,17 +269,7 @@ function Fruit({ finish }: Done) {
             <button
               key={name}
               disabled={!left}
-              onClick={() => {
-                give([...given, i]);
-                if (
-                  cuts &&
-                  left === 1 &&
-                  [...given, i].filter((x) => x === 1).length === 3
-                )
-                  finish(
-                    "Cut the mango into halves and shared three halves with each friend.",
-                  );
-              }}
+              onClick={() => give([...given, i])}
             >
               Give to {name}
               <span className="fruit">
@@ -279,6 +286,22 @@ function Fruit({ finish }: Done) {
         <p role="status">
           One plate has more. Undo a move and try sharing smaller pieces.
         </p>
+      )}
+      {done && !proved && (
+        <Reason
+          test={[
+            "Now a third friend joins. If you share those 6 halves equally among 3 friends, how many halves does each get?",
+            2,
+            "Split 6 halves into 3 equal plates.",
+          ]}
+          pass={(x) => {
+            prove(true);
+            finish(
+              "Cut the mango into halves and shared three halves with each friend. " +
+                x,
+            );
+          }}
+        />
       )}
       {!done && (
         <>
@@ -299,8 +322,11 @@ function Fruit({ finish }: Done) {
 }
 function Shadow({ finish }: Done) {
   const [pos, move] = useState(190),
-    [guess, choose] = useState("");
+    [guess, choose] = useState(""),
+    [tested, setTested] = useState(false),
+    [proved, prove] = useState(false);
   const near = pos < 125;
+  const guessRight = guess === "Towards the torch";
   return (
     <>
       <p>
@@ -366,30 +392,43 @@ function Shadow({ finish }: Done) {
               min="95"
               max="280"
               step="5"
+              disabled={tested}
               value={pos}
               onChange={(e) => move(+e.target.value)}
             />
           </label>
           <p role="status">
             {near
-              ? "A giant shadow!"
+              ? guessRight
+                ? "A giant shadow — your prediction matched!"
+                : "A giant shadow! Moving towards the wall shrank it, so your first guess changed after testing."
               : pos > 190
                 ? "The shadow shrank. Try sliding left."
                 : "Move left to make it much taller."}
           </p>
-          <button
-            disabled={!near}
-            className="primary"
-            onClick={() =>
-              finish(
-                "First prediction: " +
-                  guess.toLowerCase() +
-                  ". Moved the toy towards the torch and saw a taller shadow.",
-              )
-            }
-          >
-            Keep this discovery
-          </button>
+          {near && !tested && (
+            <button className="primary" onClick={() => setTested(true)}>
+              Lock this result
+            </button>
+          )}
+          {tested && !proved && (
+            <Reason
+              test={[
+                "At the start, the shadow was 10 cm tall. Moving the toy closer doubled its height. How many cm tall is it now?",
+                20,
+                "Double 10 cm.",
+              ]}
+              pass={(x) => {
+                prove(true);
+                finish(
+                  "First prediction: " +
+                    guess.toLowerCase() +
+                    ". Moved the toy towards the torch and saw a taller shadow. " +
+                    x,
+                );
+              }}
+            />
+          )}
         </>
       )}
     </>
@@ -397,7 +436,9 @@ function Shadow({ finish }: Done) {
 }
 function Buddy({ finish }: Done) {
   const [heard, listen] = useState(false),
-    [text, say] = useState("");
+    [role, setRole] = useState(""),
+    [text, say] = useState(""),
+    [miss, setMiss] = useState(false);
   return (
     <>
       <p>
@@ -438,31 +479,27 @@ function Buddy({ finish }: Done) {
         <button className="primary" onClick={() => listen(true)}>
           Ask Noor how it’s going
         </button>
-      ) : (
+      ) : !role ? (
         <>
           <p>How could Noor join without running?</p>
           <div className="tools">
             {[
               "Keep score",
               "Call the toss",
-              "Suggest a team name",
               "Run the first over",
+              "Field at the boundary",
             ].map((t) => (
               <button
                 key={t}
                 onClick={() => {
-                  if (t.startsWith("Run")) {
+                  if (t.startsWith("Run") || t.startsWith("Field")) {
                     say(
-                      "Remember the sore ankle. What can Noor do sitting down?",
+                      "Remember the sore ankle. Which role lets Noor stay seated safely?",
                     );
                     return;
                   }
                   say("");
-                  finish(
-                    "Listened to Noor and suggested a role without running: " +
-                      t.toLowerCase() +
-                      ". Ask Noor if that sounds fun.",
-                  );
+                  setRole(t);
                 }}
               >
                 {t}
@@ -471,22 +508,63 @@ function Buddy({ finish }: Done) {
           </div>
           <p role="status">{text}</p>
         </>
+      ) : (
+        <section className="proofCards">
+          <p>
+            You suggested: <b>{role}</b>. Before starting the match, what is the
+            best next step?
+          </p>
+          <div className="tools">
+            {[
+              "Start the match without checking",
+              "Ask Noor if that role sounds fun",
+              "Assign Noor silently on the board",
+            ].map((opt, idx) => (
+              <button
+                key={opt}
+                onClick={() => {
+                  if (idx !== 1) {
+                    setMiss(true);
+                    return;
+                  }
+                  finish(
+                    "Listened to Noor, suggested " +
+                      role.toLowerCase() +
+                      ", and checked that Noor agreed before starting.",
+                  );
+                }}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+          {miss && (
+            <p role="alert">
+              Deciding for a friend misses their voice. Who should confirm the
+              role?
+            </p>
+          )}
+        </section>
       )}
     </>
   );
 }
 function Bill({ finish }: Done) {
   const [chosen, pick] = useState<number[]>([]),
-    [answer, set] = useState(0);
-  const total = chosen.reduce((v, i) => v + [5, 10, 5][i], 0);
+    [answer, set] = useState(0),
+    [proved, prove] = useState(false);
+  const prices = [5, 10, 5];
+  const labels = ["2 × Banana", "1 × Bun", "1 × Juice"];
+  const costs = [10, 10, 5];
+  const total = chosen.reduce((v, i) => v + costs[i], 0);
   return (
     <>
       <p>
-        We packed a banana and a bun. Which total matches the two snacks? Build
-        the bill before you see the AI helper’s answer.
+        Our picnic list has <b>2 bananas</b> and <b>1 bun</b> (no juice). Build
+        your own bill first before checking the AI helper.
       </p>
       <div className="board prices">
-        {["Banana", "Bun", "Juice"].map((v, i) => (
+        {labels.map((v, i) => (
           <button
             key={i}
             aria-pressed={chosen.includes(i)}
@@ -538,18 +616,18 @@ function Bill({ finish }: Done) {
               )}
             </svg>
             {v}
-            <br />₹{[5, 10, 5][i]}
+            <br />₹{prices[i]} each
           </button>
         ))}
       </div>
       <p role="status">
-        Tap just what we packed. Your bill so far is ₹{total}.
+        Tap only what is on the list. Your bill so far is ₹{total}.
       </p>
       {answer < 2 && (
         <button
           className="primary"
           onClick={() => {
-            if (chosen.length === 2 && !chosen.includes(2)) {
+            if (chosen.includes(0) && chosen.includes(1) && !chosen.includes(2)) {
               set(2);
             } else set(1);
           }}
@@ -557,32 +635,30 @@ function Bill({ finish }: Done) {
           Check my bill
         </button>
       )}
-      {answer >= 2 && (
+      {answer >= 2 && !proved && (
         <>
           <p>
-            A pretend AI helper says, “You owe ₹20.” Which total matches the two
-            snacks?
+            A pretend AI helper says: “2 bananas + 1 bun = ₹25.” Your calculation
+            is ₹20.
           </p>
-          <div className="tools">
-            <button
-              onClick={() => {
-                set(4);
-                finish(
-                  "Checked the banana and bun prices. ₹5 + ₹10 = ₹15. The AI answer was ₹5 too high.",
-                );
-              }}
-            >
-              ₹15 · My bill
-            </button>
-            <button onClick={() => set(3)}>₹20 · AI’s bill</button>
-          </div>
-          {answer === 3 && (
-            <p>Look at your bill again. Did we pack the juice too?</p>
-          )}
+          <Reason
+            test={[
+              "By how many rupees did the AI helper overcharge you?",
+              5,
+              "Compare ₹25 with 2 × ₹5 + ₹10.",
+            ]}
+            pass={(x) => {
+              prove(true);
+              finish(
+                "Checked the receipt quantities (2 × ₹5 + ₹10 = ₹20). Caught the AI overcharge of ₹5. " +
+                  x,
+              );
+            }}
+          />
         </>
       )}
       {answer === 1 && (
-        <p>Tap again to remove an item. We only need the banana and bun.</p>
+        <p>Tap again to remove extra items. We packed 2 bananas and 1 bun only.</p>
       )}
     </>
   );

@@ -41,6 +41,16 @@ A mission must demand a decision that changes the outcome. Reading a card, touch
 
 Use a local checkout with Node 24, Python Playwright and Chromium. Set CHROMIUM_BIN if Chromium is installed outside Playwright. Build without production credentials for the mock accounts. Run npm run dev -- --host 127.0.0.1 --port 5190 --strictPort for the two local catalogue tests. Run each file in tests/browser with Python from the repository root. Grade and classroom tests load the built files and mock account data. These are separate from the build tests.
 
+### Automated quality gate (`tests/mission-quality.test.mjs`)
+
+Every production build (`npm run build`) automatically executes `tests/mission-quality.test.mjs` alongside `tests/release.test.mjs` and blocks deployment if any rule fails:
+
+1. **Pack-a-Bag conditional resistance:** Rejects packing everything, enforces water requirement when no refill is available, enforces bottle swap on the refill brief, and blocks spoiled item lists in Brief 1.
+2. **No click-to-win missions:** Enforces `<Reason>` numeric/transfer checks across Day 1, all five Picnic extras (`DayOne.tsx`), Level 2 & EVS games (`Games.tsx`), and `mirror`/`lights` in Days 2–30 (`Mixed.tsx`); enforces try budgets on `balance` and `ramp`; blocks answer-leaking hints in `orbit` and `lights`; reshuffles `listen`/`invent` follow-ups after misses; hides printed digits on Signal Tower target bars.
+3. **No leaked conclusions before Facts:** Checks every Day 2–30 investigation so pre-fact comparison cards never spoil which test is fair before the pupil opens Facts.
+4. **Strict class & board isolation:** Verifies every class (5–10) has at least 4 distinct CBSE vs Maharashtra State Board syllabus sheets (5 for Class 10), zero cross-board fallbacks, and Class 5 Maharashtra EVS strictly gated.
+5. **Multi-team classroom safety:** Verifies Classes 5–7 and Classes 8–10 `ClassPlay` puzzle generation, 4-team isolated simultaneous pad state, masked anti-peeking digit entry, and unique mascots.
+
 ### Current scope
 
-Day 1 requires an applicable check after exploration. The bag has two briefs. Coin sets must fit a limited purse and use different values. Cricket and scales require different choices. Experiments require a second calculation. Conversation tasks require both branches. Design tasks reject pairs that break the brief. The current grade-specific maths set is two concept sheets per grade, shared across the two boards. Class 5 Maharashtra also has its EVS material. Full textbook coverage, independent teacher review and measured learning outcomes remain open.
+Day 1 requires an applicable check after exploration, all 4 quarter turns on the box, and rejects untestable decoy questions on the question tree. All five Picnic extras (`puddle`, `mango`, `shade`, `buddy`, `bill`) enforce reasoning or 2-step checks. Days 2–30 enforce budgets/limits on `runs`, `coins`, `scale`, `ramp`, and `route`, plus `<Reason>` checks on `mirror` and `lights`. Level 2 games (`lights`, `crossing`, `balance`) and Class 5 EVS (`earth`, `orbit`) all enforce `<Reason>` checks without spoiling exact answers. The maths Thinking Sheets library covers **4 sheets per grade (5–9)** and **5 sheets for Class 10**, with distinct CBSE (NCERT) and Maharashtra State Board (Balbharati) chapter mappings. Apply `supabase/migrations/202612210001_syllabus_sheets.sql` in Supabase to enable cloud sync on sheets 3–6. Full textbook coverage, independent teacher review and measured learning outcomes remain open.

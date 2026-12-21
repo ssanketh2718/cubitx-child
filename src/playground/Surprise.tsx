@@ -244,8 +244,8 @@ export function Surprise({ day }: { day: number }) {
                   {x}
                 </button>
               ) : (
-                <span key={i} style={{ height: 24 + x * 12 }}>
-                  {x}
+                <span key={i} style={{ height: 24 + x * 12 }} aria-label={"Target tower " + (i + 1)}>
+                  ·
                 </span>
               ),
             )}

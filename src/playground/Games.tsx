@@ -67,7 +67,8 @@ export function Game({ task, finish }: { task: Slug; finish: Finish }) {
 }
 function Lights({ finish }: { finish: Finish }) {
   const [moves, set] = useState<number[]>([]),
-    [round, choose] = useState(0);
+    [round, choose] = useState(0),
+    [proved, prove] = useState(false);
   const n = moves.reduce(
     (a, i) => a ^ (((7 << i) >> 1) & 31),
     [10, 17, 4][round],
@@ -88,14 +89,6 @@ function Lights({ finish }: { finish: Finish }) {
               aria-pressed={!!(n & (1 << i))}
               onClick={() => {
                 set([...moves, i]);
-                if ((n ^ (((7 << i) >> 1) & 31)) === 31)
-                  finish(
-                    "Lit all five in pattern " +
-                      (round + 1) +
-                      ". Switches used in order: " +
-                      [...moves, i].map((x) => x + 1).join(", ") +
-                      ".",
-                  );
               }}
             >
               <Lantern lit={!!(n & (1 << i))} />
@@ -108,9 +101,29 @@ function Lights({ finish }: { finish: Finish }) {
             : n.toString(2).replaceAll("0", "").length + " / 5 glowing"}
         </strong>
       </div>
+      {n === 31 && !proved && (
+        <Reason
+          test={[
+            "If you tap lantern 1 twice in a row, how many lanterns end up changed from the start?",
+            0,
+            "Each tap flips a lantern once. Two flips bring it back to where it started.",
+          ]}
+          pass={(x) => {
+            prove(true);
+            finish(
+              "Lit all five in pattern " +
+                (round + 1) +
+                ". Switches used in order: " +
+                moves.map((m) => m + 1).join(", ") +
+                ". " +
+                x,
+            );
+          }}
+        />
+      )}
       <div className="tools">
         <button
-          disabled={!moves.length}
+          disabled={!moves.length || proved}
           onClick={() => {
             set(moves.slice(0, -1));
             finish("");
@@ -123,6 +136,7 @@ function Lights({ finish }: { finish: Finish }) {
           onClick={() => {
             choose((round + 1) % 3);
             set([]);
+            prove(false);
             finish("");
           }}
         >
@@ -139,7 +153,8 @@ function Lights({ finish }: { finish: Finish }) {
 const riders = ["Dog", "Hen", "Grain"];
 function River({ finish }: { finish: Finish }) {
   const [history, set] = useState([0]),
-    [msg, say] = useState("Choose a passenger or row alone.");
+    [msg, say] = useState("Choose a passenger or row alone."),
+    [proved, prove] = useState(false);
   const now = history.at(-1)!,
     side = now >> 3;
   function row(i: number) {
@@ -154,13 +169,7 @@ function River({ finish }: { finish: Finish }) {
       return;
     }
     set([...history, next]);
-    say(next === 15 ? "Everyone is safe!" : "Who should travel next?");
-    if (next === 15)
-      finish(
-        "Moved all three safely in " +
-          history.length +
-          " crossings. Started with the hen and brought it back when needed.",
-      );
+    say(next === 15 ? "Everyone is safe! Answer the quick check below." : "Who should travel next?");
   }
   return (
     <>
@@ -194,13 +203,32 @@ function River({ finish }: { finish: Finish }) {
         ))}
       </div>
       <p role="status">{msg}</p>
+      {now === 15 && !proved && (
+        <Reason
+          test={[
+            "What is the fewest total river crossings needed to bring all three safely?",
+            7,
+            "Count: hen across, return alone, dog or grain across, bring hen back, carry the last item, return alone, hen across.",
+          ]}
+          pass={(x) => {
+            prove(true);
+            finish(
+              "Moved all three safely in " +
+                (history.length - 1) +
+                " crossings. " +
+                x,
+            );
+          }}
+        />
+      )}
       <button
         onClick={() => {
           set(history.slice(0, -1));
+          prove(false);
           finish("");
           say("Try another crossing.");
         }}
-        disabled={history.length === 1}
+        disabled={history.length === 1 || proved}
       >
         <Undo2 />
         Undo crossing
@@ -208,16 +236,18 @@ function River({ finish }: { finish: Finish }) {
     </>
   );
 }
+const MAX_BALANCE_TESTS = 3;
 function Balance({ finish }: { finish: Finish }) {
   const [guess, set] = useState(1),
     [tests, record] = useState<number[]>([]);
   const last = tests.at(-1);
   const [proved, prove] = useState(false);
+  const outOfTries = last !== 4 && tests.length >= MAX_BALANCE_TESTS;
   return (
     <>
       <p>
-        Two identical mystery boxes and 2 kg balance 10 kg. Find the weight of
-        one box.
+        Two identical mystery boxes and 2 kg balance 10 kg. You have{" "}
+        {MAX_BALANCE_TESTS} test tries — use each result to adjust your guess.
       </p>
       <div className="beam stage">
         <div style={{ transform: "rotate(" + (4 - (last ?? 4)) * 3 + "deg)" }}>
@@ -230,22 +260,34 @@ function Balance({ finish }: { finish: Finish }) {
         Each box weighs <b>{guess} kg</b>
         <input
           type="range"
-          disabled={last === 4}
+          disabled={last === 4 || outOfTries}
           min="1"
           max="8"
           value={guess}
           onChange={(e) => set(+e.target.value)}
         />
       </label>
-      <button
-        className="primary"
-        disabled={last === 4}
-        onClick={() => {
-          record([...tests, guess]);
-        }}
-      >
-        Test weight
-      </button>
+      <div className="tools">
+        <button
+          className="primary"
+          disabled={last === 4 || outOfTries}
+          onClick={() => {
+            record([...tests, guess]);
+          }}
+        >
+          Test weight ({tests.length}/{MAX_BALANCE_TESTS})
+        </button>
+        {outOfTries && (
+          <button
+            onClick={() => {
+              record([]);
+              set(1);
+            }}
+          >
+            <RotateCcw /> Try again
+          </button>
+        )}
+      </div>
       {last === 4 && !proved && (
         <Reason
           test={[
@@ -265,13 +307,16 @@ function Balance({ finish }: { finish: Finish }) {
         />
       )}
       <p role="status">
-        {last &&
-          "At " +
-            last +
-            " kg each, the left side weighs " +
-            (last * 2 + 2) +
-            " kg. " +
-            (last === 4 ? "Balanced!" : last < 4 ? "Too light." : "Too heavy.")}
+        {outOfTries
+          ? "Out of test tries! Remove the 2 kg from both sides first, then halve what remains."
+          : last !== undefined
+            ? "At " +
+              last +
+              " kg each, the left side weighs " +
+              (last * 2 + 2) +
+              " kg. " +
+              (last === 4 ? "Balanced!" : last < 4 ? "Too light." : "Too heavy.")
+            : ""}
       </p>
     </>
   );
@@ -413,7 +458,9 @@ const planets = [
 ];
 function Orbit({ finish }: { finish: Finish }) {
   const [list, set] = useState<number[]>([]),
-    [feedback, say] = useState("");
+    [feedback, say] = useState(""),
+    [ordered, setOrdered] = useState(false),
+    [proved, prove] = useState(false);
   return (
     <>
       <p>
@@ -425,6 +472,7 @@ function Orbit({ finish }: { finish: Finish }) {
         {list.map((n, i) => (
           <button
             key={n}
+            disabled={ordered}
             onClick={() => {
               set(list.filter((x) => x !== n));
               finish("");
@@ -458,30 +506,46 @@ function Orbit({ finish }: { finish: Finish }) {
             </button>
           ))}
       </div>
-      <button
-        className="primary"
-        disabled={list.length !== 8}
-        onClick={() => {
-          const bad = list.findIndex((v, i) => v !== i);
-          if (bad < 0) {
+      {!ordered && (
+        <button
+          className="primary"
+          disabled={list.length !== 8}
+          onClick={() => {
+            const bad = list.findIndex((v, i) => v !== i);
+            if (bad < 0) {
+              setOrdered(true);
+              say("All eight are in orbit! Answer one quick check below.");
+            } else {
+              set(list.slice(0, bad));
+              say(
+                "Position " +
+                  (bad + 1) +
+                  " is not right. " +
+                  (bad < 4
+                    ? "Hint: the first four are the smaller rocky inner planets, closest to the Sun."
+                    : "Hint: the outer four are the gas and ice giants, farthest from the Sun."),
+              );
+            }
+          }}
+        >
+          Check order
+        </button>
+      )}
+      {ordered && !proved && (
+        <Reason
+          test={[
+            "Counting outwards from the Sun, which position number is Mars?",
+            4,
+            "Count from Mercury (1) past Venus and Earth.",
+          ]}
+          pass={(x) => {
+            prove(true);
             finish(
-              "Placed all eight planets in order from Mercury to Neptune.",
+              "Placed all eight planets in order from Mercury to Neptune. " + x,
             );
-            say("All eight are in orbit!");
-          } else {
-            set(list.slice(0, bad));
-            say(
-              "Look again at position " +
-                (bad + 1) +
-                ". It belongs to " +
-                planets[bad] +
-                ".",
-            );
-          }
-        }}
-      >
-        Check order
-      </button>
+          }}
+        />
+      )}
       <p role="status">{feedback}</p>
     </>
   );

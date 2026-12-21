@@ -143,7 +143,7 @@ export function BagDemo() {
           <p>
             {second
               ? "Water is available at school. Keep a bottle, book and lunch. Add the toy. Limit 1,900 g."
-              : "No refill today. Take the big bottle, a book and lunch. Limit 2,000 g."}
+              : "No refill today. Pack the book, lunch, enough water (≥ 600 g) and the toy if it fits. Limit 2,000 g."}
           </p>
         </div>
       </div>

@@ -101,8 +101,8 @@ export function Hands({
     tries === 3,
     tries === 3 && n > 0,
     mode && fits(n, true),
-    tries > 0,
-    n === 7 && guess !== "",
+    tries >= 4,
+    n === 7 && guess !== "" && tries > 0,
   ][i];
   const names = [t[10], t[15], t[12], t[13], t[14]];
   const log = [
@@ -123,7 +123,7 @@ export function Hands({
       : i === 2
         ? "Bag → " + mass + " g · " + limit + " g"
         : "Exploring",
-    i === 2 && mode && "First bag → 1800 g",
+    i === 2 && mode && "First bag → " + massOf(7) + " g",
     evidence && "Checked → " + evidence,
     note.trim() && "Reason → " + note.trim().replace(/[\r\n]+/g, " "),
     ask.trim() && "Question → " + ask.trim().replace(/[\r\n]+/g, " "),
@@ -292,9 +292,9 @@ export function Hands({
                       "स्कूल में पानी मिलेगा। खिलौना, किताब, खाना और एक बोतल रखो। सीमा 1900 ग्राम।",
                     ][l]
                   : [
-                      "No refill today. Pack the big bottle, book and lunch. Limit 2,000 g.",
-                      "आज पाणी मिळणार नाही. मोठी बाटली, पुस्तक व डबा घे. मर्यादा 2000 ग्रॅम.",
-                      "आज पानी नहीं मिलेगा। बड़ी बोतल, किताब और खाना रखो। सीमा 2000 ग्राम।",
+                      "No refill today. Pack the book, lunch, enough water (≥ 600 g) and the toy if it fits. Limit 2,000 g.",
+                      "आज पाणी मिळणार नाही. पुस्तक, डबा, पुरेसे पाणी (≥ 600 ग्रॅम) आणि बसल्यास खेळणे घे. मर्यादा 2000 ग्रॅम.",
+                      "आज पानी नहीं मिलेगा। किताब, खाना, पूरा पानी (≥ 600 ग्राम) और जगह हो तो खिलौना रखो। सीमा 2000 ग्राम।",
                     ][l]}
               </h3>
               {!mode && fits(n, false) && (
@@ -327,22 +327,32 @@ export function Hands({
                 className="turnbox"
                 style={{
                   transform:
-                    "rotateX(-13deg) rotateY(" + (mode ? -90 : 0) + "deg)",
+                    "rotateX(-13deg) rotateY(" + -90 * tries + "deg)",
                 }}
               >
                 <div>★</div>
                 <div>🐟</div>
               </div>
               <button
-                disabled={!guess}
+                disabled={!guess || tries >= 4}
                 onClick={() => {
                   toggle(!mode);
-                  mark(1);
+                  mark(tries + 1);
                 }}
               >
-                {t[17]}
+                {t[17]} ({Math.min(tries, 4)}/4)
               </button>
-              {tries > 0 && <p>{t[18]}</p>}
+              {tries > 0 && (
+                <p>
+                  {tries >= 4
+                    ? t[18]
+                    : [
+                        "Turn again to watch the star return around the box.",
+                        "तारा परत दिसण्यासाठी आणखी फिरव.",
+                        "तारा फिर से देखने के लिए और घुमाओ।",
+                      ][l]}
+                </p>
+              )}
             </>
           )}
           {i === 4 && (
@@ -391,12 +401,19 @@ export function Hands({
                 "How does a nest stay up?",
                 "Where do ants go when it rains?",
                 "What makes a leaf fall?",
+                "Which tree is the prettiest?",
               ],
-              ["घरटे खाली का पडत नाही?", "पावसात मुंग्या कुठे जातात?", "पान का पडते?"],
+              [
+                "घरटे खाली का पडत नाही?",
+                "पावसात मुंग्या कुठे जातात?",
+                "पान का पडते?",
+                "कोणते झाड सर्वात सुंदर आहे?",
+              ],
               [
                 "घोंसला क्यों नहीं गिरता?",
                 "बारिश में चींटियाँ कहाँ जाती हैं?",
                 "पत्ता क्यों गिरता है?",
+                "सबसे सुंदर पेड़ कौन सा है?",
               ],
             ][l].map((x, j) => (
               <button
@@ -404,13 +421,24 @@ export function Hands({
                 aria-pressed={guess === x}
                 onClick={() => {
                   pick(x);
-                  mark([2, 3, 1][j]);
+                  mark(j === 3 ? 0 : [2, 3, 1][j]);
                 }}
               >
                 {x}
               </button>
             ))}
-            {guess && (
+            {guess && tries === 0 && (
+              <p role="alert">
+                {
+                  [
+                    "“Prettiest” is an opinion, not a test. Pick a question you could investigate with observations.",
+                    "“सुंदर” हे मत आहे, चाचणी नाही. निरीक्षणाने तपासता येईल असा प्रश्न निवड.",
+                    "“सुंदर” एक राय है, परीक्षण नहीं। ऐसा सवाल चुनो जिसे देखकर जाँच सको।",
+                  ][l]
+                }
+              </p>
+            )}
+            {guess && tries > 0 && (
               <p>
                 {
                   [

@@ -14,6 +14,20 @@ export default function Mission() {
   const mission = id ? registry.get(id) : undefined;
   const sessionId = useMemo(() => crypto.randomUUID(), [id]);
 
+  const emit = useCallback(
+    (type: string, payload: Record<string, unknown> = {}, round = 0) => {
+      if (!mission) return;
+      emitEvent(type, mission.id, sessionId, round, payload);
+    },
+    [mission, sessionId]
+  );
+
+  const handleComplete = useCallback(() => {
+    if (!mission) return;
+    completeMission(mission.id);
+    setTimeout(() => navigate('/home'), 400);
+  }, [mission, completeMission, navigate]);
+
   /* Block Foundation users from Advanced missions */
   if (mission && (!activeChild || !mission.tiers.includes(sdkTierForClass(activeChild.class_level)))) {
     return (
@@ -32,20 +46,6 @@ export default function Mission() {
       </div>
     );
   }
-
-  const emit = useCallback(
-    (type: string, payload: Record<string, unknown> = {}, round = 0) => {
-      if (!mission) return;
-      emitEvent(type, mission.id, sessionId, round, payload);
-    },
-    [mission, sessionId]
-  );
-
-  const handleComplete = useCallback(() => {
-    if (!mission) return;
-    completeMission(mission.id);
-    setTimeout(() => navigate('/home'), 400);
-  }, [mission, completeMission, navigate]);
 
   if (!mission) {
     return (

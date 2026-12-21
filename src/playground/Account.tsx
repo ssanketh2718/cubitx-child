@@ -247,6 +247,28 @@ export function School() {
             Request a school pilot →
           </a>
         </div>
+        <div className="panel blue-sheet teacher-card">
+          <small>TEACHER CARD　 /　 CLASSES 8–10</small>
+          <h2>Multi-team reasoning & algebra sprint</h2>
+          <p>
+            5 min · Pick Classes 8–10 and 2–4 teams in Class Play. Keep digits
+            hidden while teams type.
+          </p>
+          <p>
+            15 min · Run Number rally, Find the gap and Pattern race using
+            multi-touch or turn-taking keypads.
+          </p>
+          <p>
+            10 min · Project the Team review and ask teams to justify the
+            equations they missed.
+          </p>
+          <Link className="primary" to="/class-play">
+            Open Classes 8–10 Class Play <ArrowRight />
+          </Link>
+          <p>
+            <Link to="/challenge">Preview Level 2 missions →</Link>
+          </p>
+        </div>
       </div>
     </>
   );
