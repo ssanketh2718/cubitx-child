@@ -1,14 +1,6 @@
 import { useLayoutEffect } from "react";
 import { useState } from "react";
-import {
-  TreeDeciduous,
-  Sun,
-  Flower,
-  Apple,
-  Book,
-  GlassWater,
-  Backpack,
-} from "lucide-react";
+import { Kit, massOf, packed, tile, ScenePhoto } from "./Photo";
 const labels = [
   "Add a coin|Fold|Unfold|Start over|In this model, folds help the paper hold more coins. Try both shapes.|Sun|Cover|Wait an hour|Change just one thing. Compare the water left in A and B.|Pack a book, water and lunch. Stay under 2 kg.|Book|Water|Lunch|Toy|Small bottle|Big bottle|Ready to go! Can you pack it another way?|Turn the box|A star and a fish can both be on the same box.|What would you like to find out?|Look in the branches, on the ground and in the sky.|Talk about it or write here|What did you notice?|Try the next one|Save my work|I wonder…|Back|The bridge bent!|Try it|Which shape will hold 4 coins?|Flat|Folded|Shade|Open|What could you change next?|How could you find out?|Different views can both be true.|Can both friends be right?|Yes|No|One sees a star. One sees a fish.|How many coins can you add?",
   "एक नाणे ठेव|घडी घाल|घडी उघड|पुन्हा कर|या प्रयोगात घडीचा कागद जास्त नाणी पेलतो. दोन्ही करून बघ.|ऊन|झाकण ठेव|एक तास थांब|एकच गोष्ट बदल. दोन्ही कपांत किती पाणी उरले ते बघ.|पुस्तक, पाणी आणि डबा भर. वजन 2 किलोपेक्षा कमी हवे.|पुस्तक|पाणी|डबा|खेळणे|लहान बाटली|मोठी बाटली|झाले! अजून एका पद्धतीने भरता येईल का?|खोका फिरव|एकाच खोक्यावर तारा आणि मासा असू शकतात.|तुला काय शोधायचे आहे?|फांद्या, जमीन आणि आकाश बघ.|बोलून सांग किंवा इथे लिही|काय दिसले?|पुढे|जतन कर|माझा प्रश्न…|मागे|कागद वाकला!|करून बघ|4 नाणी कोणता कागद पेलेल?|सपाट|घडीचा|सावली|झाकण काढ|आणखी काय बदलशील?|कसे शोधशील?|दोघांचेही बरोबर असू शकते.|दोघेही बरोबर असू शकतात का?|हो|नाही|एकाला तारा दिसतो. दुसऱ्याला मासा.|किती नाणी ठेवता येतील?",
@@ -35,12 +27,11 @@ export function Hands({
   const cap = mode ? 6 : 1,
     bent = n > cap,
     k = mode ? 2 : 1;
-  const weights = [600, 700, 500, 400, 350],
-    mass = weights.reduce((s, w, j) => s + (n & (1 << j) ? w : 0), 0);
+  const mass = massOf(n);
   const ready = [
     tries === 3,
     tries === 3 && n > 0,
-    !!(n & 1 && n & 4 && n & 18 && mass < 2000),
+    packed(n) && mass < 2000,
     tries > 0,
     n === 7 && guess !== "",
   ][i];
@@ -167,23 +158,31 @@ export function Hands({
                 {tries & 2 ? t[6] + " 10/10" : ""}
               </b>
             )}
-            <div className="cups">
-              {[n ? 7 : 10, n ? (mode ? 10 : 7) : 10].map((x, j) => (
-                <div key={j}>
-                  {<Sun />}
-                  <div
-                    style={{
-                      background:
-                        "linear-gradient(to top,#57bced " +
-                        x * 10 +
-                        "%,white 0)",
-                      borderTop: mode && j ? "7px solid #3c4088" : "none",
-                    }}
-                  />
-                  {j ? "B" : "A"} · {x}/10
-                </div>
-              ))}
+            <div className="cxCups">
+              <div>
+                <div style={tile(n ? 7 : 6, "kit")} />A · {n ? 7 : 10}/10
+              </div>
+              <button
+                aria-label={mode ? t[33] : t[6]}
+                aria-pressed={mode}
+                onClick={() => {
+                  toggle(!mode);
+                  set(0);
+                }}
+              >
+                <div style={tile(mode ? 8 : n ? 7 : 6, "kit")} />B ·{" "}
+                {mode || !n ? 10 : 7}/10
+              </button>
             </div>
+            <small>
+              {
+                [
+                  "Model · Tap glass B to change the lid.",
+                  "नमुना · झाकण बदलण्यासाठी B वर स्पर्श कर.",
+                  "मॉडल · ढक्कन बदलने के लिए B को छुओ।",
+                ][l]
+              }
+            </small>
             <div className="tools">
               <button
                 onClick={() => {
@@ -208,26 +207,20 @@ export function Hands({
         {i === 2 && (
           <>
             <h3>{t[9]}</h3>
-            <Backpack size={54} />
+            <Kit names={names} n={n} set={set} />
             <p aria-live="polite">{mass} g / 2000 g</p>
             <progress max={2000} value={mass} />
-            <div className="tools">
-              {names.map((s, j) => {
-                const Icon = [Book, GlassWater, Apple, Flower, GlassWater][j];
-                return (
-                  <button
-                    key={s}
-                    aria-pressed={!!(n & (1 << j))}
-                    onClick={() =>
-                      set((n ^ (1 << j)) & ~(j === 1 ? 16 : j === 4 ? 2 : 0))
-                    }
-                  >
-                    <Icon />
-                    {s} · {weights[j]} g
-                  </button>
-                );
-              })}
-            </div>
+            {mass >= 2000 && (
+              <p>
+                {
+                  [
+                    "Too heavy. What could you leave behind?",
+                    "खूप जड आहे. काय काढशील?",
+                    "बहुत भारी है। क्या निकालोगे?",
+                  ][l]
+                }
+              </p>
+            )}
             {ready && <b>{t[16]}</b>}
           </>
         )}
@@ -261,25 +254,36 @@ export function Hands({
             <p>
               {
                 [
-                  "Tap all three pictures. Pick a question to explore.",
+                  "Tap each spot. Then choose a question.",
                   "तिन्ही चित्रांना स्पर्श कर. एक प्रश्न निवड.",
                   "तीनों चित्र छुओ। एक सवाल चुनो।",
                 ][l]
               }
             </p>
-            <div className="grove">
-              <TreeDeciduous size={178} fill="#6cc78c" />
-              {["🐦", "🐜", "☁️"].map((s, j) => (
+            <div className="grove fieldTree">
+              <ScenePhoto day={1} index={4} />
+              {["1", "2", "3"].map((s, j) => (
                 <button
                   key={j}
                   disabled={!!(n & (1 << j))}
                   aria-pressed={!!(n & (1 << j))}
                   onClick={() => set(n | (1 << j))}
                 >
-                  {n & (1 << j) ? ["🪺", "🍂", "🌧️"][j] : s}
+                  {n & (1 << j) ? "✓" : s}
                 </button>
               ))}
             </div>
+            {[
+              "A nest between branches|फांद्यांमध्ये घरटे|टहनियों में घोंसला",
+              "Ants near the roots|मुळांजवळ मुंग्या|जड़ों के पास चींटियाँ",
+              "A falling leaf|गळणारे पान|गिरता पत्ता",
+            ].map((x, j) =>
+              n & (1 << j) ? (
+                <p key={j}>
+                  {j + 1} · {x.split("|")[l]}
+                </p>
+              ) : null,
+            )}
           </>
         )}
       </div>

@@ -1,8 +1,9 @@
+import { Trial, hasTrial } from "./Trials";
 import { badgesFor } from "./badges";
 import { Mixed, art } from "./Mixed";
-import { Scene, Field } from "./Field";
+import { Field } from "./Field";
 import { Spin } from "./Spin";
-import {Rocket} from "./Club";
+import { ScenePhoto, MedalPhoto } from "./Photo";
 import { useNavigate } from "react-router-dom";
 import { Hands } from "./Hands";
 import { useState, useEffect } from "react";
@@ -201,6 +202,8 @@ function Mission({
     }
     return cards;
   });
+  const [trial, setTrial] = useState("");
+  const handsOn = investigation && hasTrial(day);
   const proof = investigation && !!r[16];
   function check() {
     if (!proof) {
@@ -254,6 +257,7 @@ function Mission({
   const detail = [
     "Case → " + r[0],
     investigation && "Activity → case",
+    trial && "Test → " + trial,
     investigation && seen & 1 && "First clue → " + r[12],
     investigation && seen & 2 && "Other clue → " + r[4] + " " + r[5],
     firstClue && "First clue → " + r[firstClue === 1 ? 4 : 5],
@@ -261,7 +265,7 @@ function Mission({
     !investigation &&
       seen === 3 &&
       "Other clue → " + r[firstClue === 1 ? 5 : 4],
-    "Clues → " + ((seen & 1) + (seen >> 1)) + "/2",
+    "Clues → " + ((seen & 1) + ((seen & 2) >> 1)) + "/2",
     answer >= 0 && "After → " + options[answer],
     attempts.length && "First check → " + attempts[0],
     attempts.length && "Checks → " + attempts.length,
@@ -336,6 +340,7 @@ function Mission({
                 record("");
                 report("");
                 restart(round + 1);
+                setTrial("");
                 predict(-1);
                 open(0);
                 setFirst(0);
@@ -352,11 +357,17 @@ function Mission({
               {t[9]}
             </button>
           </div>
-          {day===1 && l===0 && <p className="proofWin">First Flight · You finished a Day 1 mission!</p>}
+          {day === 1 && l === 0 && (
+            <div className="proofWin">
+              <MedalPhoto index={0} />
+              First Flight · You finished a Day 1 mission!
+            </div>
+          )}
           {day !== 1 && (
             <>
               {proof && (
-                <p className="proofWin">
+                <div className="proofWin">
+                  <MedalPhoto index={attempts.length === 1 ? 1 : 3} />
                   <strong>
                     {badgesFor(
                       day,
@@ -369,7 +380,7 @@ function Mission({
                   {attempts.length === 1
                     ? "You matched the facts and the reason."
                     : "You checked again and found a match."}
-                </p>
+                </div>
               )}
               <div className="finding">
                 {answer === guess ? (
@@ -407,11 +418,7 @@ function Mission({
         <>
           {investigation && (
             <>
-              {day === 2 && (
-                <div>
-                  <Scene n={0} seen={seen} />
-                </div>
-              )}
+              <ScenePhoto day={day} kind="case" />
               {r[13] && <p>{r[13]}</p>}
               <div className="startFacts">
                 <div>{r[10]}</div>
@@ -434,10 +441,10 @@ function Mission({
                   <Lightbulb /> <span>{seen & 1 ? r[12] : "Clue"}</span>
                 </button>
                 <button
-                  disabled={(seen & 2) !== 0 || guess < 0}
+                  disabled={(seen & 2) !== 0 || guess < 0 || !!(seen & 4)}
                   className={(seen & 2) !== 0 ? "opened" : ""}
                   onClick={() => {
-                    open(seen | 2);
+                    open(seen | (handsOn ? 4 : 2));
                     decide(-1);
                   }}
                 >
@@ -445,18 +452,29 @@ function Mission({
                   <span>{(seen & 2) !== 0 ? r[4] + "\n" + r[5] : "Facts"}</span>
                 </button>
               </div>
+              {handsOn && !!(seen & 4) && (
+                <Trial
+                  day={day}
+                  update={(record, complete) => {
+                    setTrial(record);
+                    if (complete) open(seen | 2);
+                  }}
+                />
+              )}
               <div className="cue" role="status">
-                {(seen & 2) !== 0
-                  ? answer < 0
-                    ? "Read the facts. Pick your final answer above."
-                    : proof
-                      ? "Which reason fits your choice?"
-                      : "Ready to check?"
-                  : guess < 0
-                    ? seen
-                      ? "Pick your first idea to open the facts."
-                      : "Pick your first idea or ask for a clue."
-                    : "Open the facts to check your idea."}
+                {seen & 4 && !(seen & 2)
+                  ? "Try both sides to reveal the facts."
+                  : (seen & 2) !== 0
+                    ? answer < 0
+                      ? "Read the facts. Pick your final answer above."
+                      : proof
+                        ? "Which reason fits your choice?"
+                        : "Ready to check?"
+                    : guess < 0
+                      ? seen
+                        ? "Pick your first idea to open the facts."
+                        : "Pick your first idea or ask for a clue."
+                      : "Open the facts to check your idea."}
               </div>
             </>
           ) : (
@@ -684,7 +702,8 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
         )
       ) : (
         <>
-          <div className="journey cxSky"><Rocket/>
+          <div className="journey cxSky">
+            <ScenePhoto day={1} index={day === 1 ? 0 : 4} />
             <small>
               {t[1]} {day}　 /　 30
             </small>
@@ -706,22 +725,17 @@ export function Programme({ preview }: { preview?: string[][] } = {}) {
           </div>
           <div className="missionGrid cxDeck">
             {rows.map((r, j) => {
-              const Icon = r[9]
-                ? art(r[9])
-                : day > 5
-                  ? [SearchIcon, Timer, Cog, Route, Medal][
-                      Math.floor((day - 6) / 5)
-                    ]
-                  : icons[(day - 1) * 5 + j];
               return (
                 <Link key={j} to={go(j + 1)} className="caseLink">
                   <div className="cxScene">
-                    <Icon size={43} />
+                    <ScenePhoto day={day} index={j} kind={r[9]} />
                     <small>0{j + 1}</small>
                   </div>
                   <h3>{r[0]}</h3>
                   <span>{r[1]}</span>
-                  <b>{["Play","खेळा","खेलें"][l]} <ArrowRight size={18}/></b>
+                  <b>
+                    {["Play", "खेळा", "खेलें"][l]} <ArrowRight size={18} />
+                  </b>
                 </Link>
               );
             })}

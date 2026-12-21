@@ -1,55 +1,9 @@
-import { useState } from "react";
+import { BagDemo } from "./Photo";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Compass,
-  Play,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
-import { Lantern, Tile, Valley } from "./Art";
+import { ArrowRight, BookOpen, Compass, Play, Sparkles } from "lucide-react";
+import { Tile } from "./Art";
 import "./welcome.css";
 
-function FirstPuzzle() {
-  const [lights, set] = useState(27);
-  const won = lights === 31;
-  return (
-    <div className="first-game">
-      <Valley fox bare />
-      <div className="first-wire">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <button
-            key={i}
-            aria-pressed={!!(lights & (1 << i))}
-            aria-label={"Lantern " + (i + 1)}
-            disabled={won}
-            onClick={() => set(lights ^ (1 << i))}
-          >
-            <Lantern lit={!!(lights & (1 << i))} />
-          </button>
-        ))}
-      </div>
-      <div className="fox-says">
-        <div aria-live="polite">
-          <b>{won ? "You lit the valley!" : "Which lantern is dark?"}</b>
-          <span>
-            {won
-              ? "What did you notice first?"
-              : lights === 27
-                ? "Tap the one that needs light."
-                : lights.toString(2).split("1").length -
-                  1 +
-                  " of 5 glowing. Try another switch."}
-          </span>
-        </div>
-        <button aria-label="Reset lanterns" onClick={() => set(27)}>
-          <RotateCcw size={18} />
-        </button>
-      </div>
-    </div>
-  );
-}
 export function Welcome() {
   return (
     <>
@@ -63,8 +17,8 @@ export function Welcome() {
             <span>But who will teach them to think?</span>
           </h1>
           <p>
-            Let your child guess first. Watch them test a paper bridge, check
-            the clues and tell you what changed their mind.
+            Build critical thinking through everyday decisions. Your child makes
+            a plan, tests it and explains what changed their mind.
           </p>
           <div className="actions">
             <Link to="/home?tier=1&day=1&step=1" className="primary">
@@ -78,7 +32,7 @@ export function Welcome() {
             <Link to="/home?level=2">Classes 8–10 · Longer missions →</Link>
           </div>
         </div>
-        <FirstPuzzle />
+        <BagDemo />
       </section>
       <section className="paths">
         <h2>What are you curious about?</h2>
@@ -188,18 +142,28 @@ export function Welcome() {
           <small>FOR SCHOOLS</small>
           <h2>One screen. A whole class of ideas.</h2>
           <p>
-            Play a 15-minute team challenge. Try quick sums, missing numbers and patterns. See which questions to revisit.
+            Play a 15-minute team challenge. Try quick sums, missing numbers and
+            patterns. See which questions to revisit.
           </p>
         </div>
-        <Link to="/class-play" className="primary">Try a class game</Link>
+        <Link to="/class-play" className="primary">
+          Try a class game
+        </Link>
         <Link to="/schools" className="primary">
           Open teacher resources <ArrowRight size={18} />
         </Link>
       </section>
       <section className="answers">
         <h2>Questions from families</h2>
-        <details><summary>Can my child earn badges or join weekly challenges?</summary>
-        <p>Children collect badges for actions like checking a claim or fixing a mistake. The weekly challenge is a four-round pilot for Classes 5–7 with Complete. Parents opt in. Each open round has three questions and one entry per child.</p></details>
+        <details>
+          <summary>Can my child earn badges or join weekly challenges?</summary>
+          <p>
+            Children collect badges for actions like checking a claim or fixing
+            a mistake. The weekly challenge is a four-round pilot for Classes
+            5–7 with Complete. Parents opt in. Each open round has three
+            questions and one entry per child.
+          </p>
+        </details>
         <details>
           <summary>What is CubitX?</summary>
           <p>
@@ -219,10 +183,10 @@ export function Welcome() {
         <details>
           <summary>Can my child try a mission without an account?</summary>
           <p>
-            Yes. All five Day 1 missions, picnic extras, three challenges for Classes 8–10
-            and both visual Thinking Sheets are free. Guest attempts stay on the
-            screen and disappear when you leave. A parent account is required to
-            save work to a family journal.
+            Yes. All five Day 1 missions, picnic extras, three challenges for
+            Classes 8–10 and both visual Thinking Sheets are free. Guest
+            attempts stay on the screen and disappear when you leave. A parent
+            account is required to save work to a family journal.
           </p>
         </details>
         <details>
@@ -238,7 +202,9 @@ export function Welcome() {
           <summary>What do schools see?</summary>
           <p>
             Approved staff can see participation counts for assigned classes of
-            at least ten learners. Only shared activities count toward that summary. With separate family permission, staff also see student IDs, active days, completion counts and weekly competition results.
+            at least ten learners. Only shared activities count toward that
+            summary. With separate family permission, staff also see student
+            IDs, active days, completion counts and weekly competition results.
             The class report excludes individual answers.
           </p>
         </details>

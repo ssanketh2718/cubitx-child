@@ -1,4 +1,5 @@
-import {nextDay} from "./badges";
+import { ScenePhoto, MedalPhoto } from "./Photo";
+import { nextDay } from "./badges";
 import { DayList } from "./DayOne";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -20,72 +21,6 @@ import { badgesFor } from "./badges";
 import { League } from "./League";
 import "./club.css";
 
-export function Rocket() {
-  return (
-    <svg className="cxRocket" aria-hidden="true" viewBox="0 0 420 250">
-      <circle cx="265" cy="135" r="110" fill="#9488ff" opacity=".3" />
-      <g fill="#ffdf81">
-        {[
-          [67, 54],
-          [372, 102],
-          [129, 97],
-          [307, 215],
-          [215, 31],
-          [87, 186],
-        ].map(([x, y]) => (
-          <path
-            key={x}
-            transform={`translate(${x} ${y})`}
-            d="M0 -10 3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z"
-          />
-        ))}
-      </g>
-      <g transform="translate(110 146) rotate(-25)">
-        <circle r="31" fill="#ff9578" />
-        <ellipse rx="51" ry="10" fill="none" stroke="#ffdd94" strokeWidth="6" />
-        <path d="M-30 0Q0 -10 30 0A30 30 0 0 0 -30 0" fill="#ff9578" />
-      </g>
-      <path
-        d="M30 252 Q120 190 194 204 T355 58"
-        fill="none"
-        stroke="white"
-        strokeWidth="3"
-        strokeDasharray="5 10"
-        opacity=".65"
-      />
-      <g className="cxFloat">
-        <g
-          transform="translate(263 114) rotate(37)"
-          stroke="#1a2153"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        >
-          <path fill="#ffa540" d="M-23 65 Q-25 96 0 128 Q29 92 23 65Z" />
-          <path
-            fill="#ffe975"
-            stroke="none"
-            d="M-11 65 Q-9 93 0 104 Q13 81 11 65Z"
-          />
-          <path
-            fill="#44d8d1"
-            d="M-30 2Q-77 20 -68 86L-25 59H25L68 86Q75 22 30 2Z"
-          />
-          <path fill="#fff9e8" d="M-29 71 Q-73 -23 0 -99 Q73 -23 29 71Z" />
-          <path fill="#ff775e" d="M-31 -54Q-22 -77 0 -99Q21 -78 31 -54Z" />
-          <circle r="31" fill="#6bdeeb" />
-          <circle r="24" fill="#273160" />
-          <path
-            stroke="white"
-            d="M-10 -5v6M10 -5v6M-6 8q6 7 12 0"
-            fill="none"
-            strokeLinecap="round"
-          />
-          <rect x="-30" y="61" width="60" height="14" rx="6" fill="#7192ff" />
-        </g>
-      </g>
-    </svg>
-  );
-}
 const collection = [
   ["First Flight", "Finish any Day 1 mission.", Orbit],
   [
@@ -214,7 +149,7 @@ export function Club({
   const total = senior
     ? seniorBadges.filter((b) => seen.has(b[2])).length
     : [...seen].filter((k) => /^d([1-9]|[12]\d|30)m[1-5]$/.test(k)).length;
-  const day=nextDay(seen,paid);
+  const day = nextDay(seen, paid);
   const slots = senior
     ? seniorBadges.map((b) => b[2])
     : Array.from(
@@ -225,10 +160,10 @@ export function Club({
   return (
     <div className="cxClub">
       <section className="cxSky">
-        <Rocket />
+        <ScenePhoto day={1} index={senior ? 14 : 9} />
         <div>
           <small>LEVEL {senior ? "2 · CLASSES 8–10" : "1 · CLASSES 5–7"}</small>
-          <h1>{name ? "Hey, " + name + "!" : "Ready for takeoff?"}</h1>
+          <h1>{name ? "Hey, " + name + "!" : "What will you try?"}</h1>
           <p>
             {senior
               ? "Can you get everyone across the river?"
@@ -287,22 +222,21 @@ export function Club({
           </p>
         )}
         <div className="cxStamps">
-          {badges.map(([label, , Icon], i) => (
+          {badges.map(([label], i) => (
             <button
               key={label}
               aria-pressed={focus === i}
               onClick={() => pick(i)}
               data-earned={wins.has(label)}
             >
-              <span>
-                <Icon />
-                {wins.has(label) && <i>✓</i>}
-              </span>
+              <MedalPhoto index={senior ? 8 + i : i} />
+              {wins.has(label) && <small>✓ Earned</small>}
               {label}
             </button>
           ))}
         </div>
         <aside aria-live="polite">
+          <MedalPhoto index={senior ? 8 + focus : focus} />
           <b>
             {wins.has(badges[focus][0]) ? "Earned · " : ""}
             {badges[focus][0]}
