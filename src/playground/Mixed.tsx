@@ -26,6 +26,7 @@ import {
   Footprints,
   Ban,
   Sparkles,
+  Compass as CompassIcon,
 } from "lucide-react";
 import { Sync } from "./Sync";
 import "./mixed.css";
@@ -608,19 +609,22 @@ export function Mixed({
       <>
         <p>{brief}</p>
         <div className="makers">
-          {range(3).map((n) => (
-            <button
-              key={n}
-              aria-pressed={moves.includes(n)}
-              disabled={full && !moves.includes(n)}
-              onClick={() =>
-                moves.includes(n) ? set(moves.filter((i) => i !== n)) : add(n)
-              }
-            >
-              <Hammer />
-              {r[10 + n]}
-            </button>
-          ))}
+          {range(3).map((n) => {
+            const ToolIcon = [Hammer, Sparkles, CompassIcon][n];
+            return (
+              <button
+                key={n}
+                aria-pressed={moves.includes(n)}
+                disabled={full && !moves.includes(n)}
+                onClick={() =>
+                  moves.includes(n) ? set(moves.filter((i) => i !== n)) : add(n)
+                }
+              >
+                <ToolIcon />
+                {r[10 + n]}
+              </button>
+            );
+          })}
         </div>
         <h3>{log}</h3>
       </>

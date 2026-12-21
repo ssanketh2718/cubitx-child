@@ -13,7 +13,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
   const log = trial.length
     ? [
         "Case → The long spin",
-        "Test → " + surfaces.map((x) => (x ? "Wood" : "Rug")).join(" / "),
+        "Test → " + surfaces.map((x) => (x ? "Wood" : "Mat")).join(" / "),
         "Time → " + trial.join(" s / ") + " s",
         proof && "Checked → " + proof,
         original && "First check → " + original,
@@ -87,7 +87,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
             </svg>
             <div>{trial.length ? trial[i] + " seconds" : "Ready"}</div>
             <div className="tools">
-              {["Rug", "Wood"].map((v, j) => (
+              {["Mat", "Wood"].map((v, j) => (
                 <button
                   key={v}
                   aria-label={name + " on " + v}
@@ -122,7 +122,7 @@ export function Spin({ next }: { next: React.ReactNode }) {
           <p>
             {surfaces[0] !== surfaces[1]
               ? "The tops spun on different surfaces. We need the same surface to compare them."
-              : "Both spun on a rug. Can you test them on wood?"}
+              : "Both spun on a mat. Can you test them on wood?"}
           </p>
         )}
         {fair && (

@@ -352,3 +352,16 @@
     transition: none !important;
   }
 }
+.studio.studio .caseboard > .cxCaseViz {
+  margin-block: 12px;
+  width: auto;
+  max-width: 100%;
+}
+.cxCaseViz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #17234712;
+}
+

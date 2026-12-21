@@ -142,8 +142,9 @@ export function Welcome() {
           <small>FOR SCHOOLS</small>
           <h2>One screen. A whole class of ideas.</h2>
           <p>
-            Give two to four teams their own keypads on one screen. Try quick sums, missing numbers and
-            patterns. See which questions to revisit.
+            Give two to four teams their own live pads on one screen. No Submit
+            button — different numbers at equal difficulty, levelling up fast as
+            teams solve!
           </p>
         </div>
         <Link to="/class-play" className="primary">
@@ -202,7 +203,7 @@ export function Welcome() {
           <summary>What do schools see?</summary>
           <p>
             Approved staff can see participation counts for assigned classes of
-            at least ten learners. Only shared activities count toward that
+            at least ten students. Only shared activities count toward that
             summary. With separate family permission, staff also see student
             IDs, active days, completion counts and weekly competition results.
             The class report excludes individual answers.

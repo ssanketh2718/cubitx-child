@@ -110,7 +110,7 @@ export const maths: Record<number, Sheet[]> = {
         "Split the same 12 into three groups, then into four.",
       ],
       [
-        "If 1/4 of the tray must stay for Aai, how many more can you eat?",
+        "If 1/4 of the tray must stay for Mother, how many more can you eat?",
         2,
         "Reserve one group of three from what is left.",
       ],

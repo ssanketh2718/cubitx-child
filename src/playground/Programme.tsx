@@ -5,6 +5,7 @@ import { Mixed, art } from "./Mixed";
 import { Field } from "./Field";
 import { Spin } from "./Spin";
 import { ScenePhoto, MedalPhoto } from "./Photo";
+import { CaseVisual } from "./CaseVisual";
 import { useNavigate } from "react-router-dom";
 import { Hands } from "./Hands";
 import { useState, useEffect } from "react";
@@ -417,6 +418,7 @@ function Mission({
           {investigation && (
             <>
               <ScenePhoto day={day} kind="case" />
+              <CaseVisual day={day} revealed={(seen & 2) !== 0} />
               {r[13] && <p>{r[13]}</p>}
               <div className="startFacts">
                 <div>{r[10]}</div>

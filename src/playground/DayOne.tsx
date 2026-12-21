@@ -494,7 +494,7 @@ function Buddy({ finish }: Done) {
                 onClick={() => {
                   if (t.startsWith("Run") || t.startsWith("Field")) {
                     say(
-                      "Remember the sore ankle. Which role lets Noor stay seated safely?",
+                      "Remember the hurt ankle. Which role lets Noor stay seated safely?",
                     );
                     return;
                   }

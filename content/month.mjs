@@ -2,7 +2,7 @@
 const cases =
   `Chalk trail|The chalk line ends at the gate.|Someone stopped|Rain washed it off|The next stretch is wet.|A dry line continues under the bench.|1|The line survives where the bench kept it dry.
 Empty feeder|The seeds are gone.|Birds ate them|Wind blew them out|The feeder has a lid with small holes.|A camera shows sparrows eating all the seeds.|0|The camera shows the seeds being eaten.
-Red footprints|Red marks lead into class.|Paint|Red soil|It rained before class.|A paint tin is open too.|2|Both could leave a red mark.
+Red footprints|Red marks lead into class.|Paint|Red soil|It rained before class.|A paint box is open too.|2|Both could leave a red mark.
 Broken web|A spider web has a hole.|A twig fell|A bird flew through|A twig hangs in the hole.|A video shows it dropping through the web.|0|We can see the twig make the hole.
 Cold window|Water dots cover the glass.|Inside|Outside|Wiping indoors leaves every dot.|Wiping outdoors removes the dots.|1|Only the outside cloth touched the water.
 Two drums|Which drum rang longer?|Red|Blue|Red rang for 4 beats.|Blue rang for 6 beats at the same pace.|1|Six equal beats take longer than four.
@@ -24,7 +24,7 @@ Always green|A sign says all leaves here are green. Is it true?|Yes|No|Most leav
 School poll|Does every child want longer lunch?|Yes|No|All five children asked said yes.|There are 60 children. Nobody else was asked.|2|We have no answers from the other 55.
 Winning shoes|Did the shoes alone cause the win?|Yes|No effect|The winner wore new shoes.|She also trained for six weeks.|2|We cannot separate training from the shoes.
 Bus claim|A poster says every bus arrived before nine. True?|Yes|No|Two arrived at 8:55.|One arrived at 9:00.|1|At nine is different from before nine.
-Half price|The shop says the price fell by half. True?|Yes|No|The old price was ₹80.|The new price is ₹40.|0|Two lots of ₹40 make ₹80.`
+Half price|The shop says the price fell by half. True?|Yes|No|The old price was ₹80.|The new price is ₹40.|0|2 × ₹40 = ₹80.`
     .split("\n")
     .map((s) => s.split("|"));
 const scenes = [

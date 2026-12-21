@@ -1,5 +1,5 @@
 .cxArena {
-  max-width: 1000px;
+  max-width: 1120px;
   margin: auto;
   padding-bottom: 40px;
 }
@@ -8,10 +8,10 @@
     radial-gradient(circle at 5% -28%, #505ec0 0 21%, transparent 21.2%),
     radial-gradient(circle at 99% 140%, #0d9593 0 22%, transparent 22.2%),
     linear-gradient(120deg, #192753, #393581);
-  padding: clamp(20px, 3vw, 38px);
+  padding: clamp(20px, 3vw, 34px);
   border-radius: 26px;
   text-align: center;
-  margin: 16px 0;
+  margin: 14px 0;
   color: white;
 }
 .studio.studio .cxPitch :is(h1, h2, p, small) {
@@ -20,15 +20,17 @@
   margin: 8px auto;
 }
 .studio.studio .cxPitch h1 {
-  font-size: clamp(32px, 5vw, 60px);
+  font-size: clamp(28px, 4.5vw, 54px);
 }
 .studio.studio .cxPitch p {
-  font-size: clamp(16px, 2vw, 22px);
+  font-size: clamp(15px, 1.9vw, 20px);
 }
 .studio.studio .cxArena button {
   display: inline-flex;
-  padding: 11px 15px;
-  font: 700 16px/1.35 system-ui;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  font: 700 15px/1.3 system-ui;
   margin: 4px;
   background: white;
   color: #26304f;
@@ -39,58 +41,254 @@
   background: #433ab6;
   color: white;
 }
-.studio.studio .cxArena .cxPitch button {
-  background: #ffdc73;
-  color: #302263;
-}
 .studio.studio .cxArena button:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 .cxSides,
 .cxSetup {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin: 15px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
 }
-.cxSides section,
 .cxSetup > div {
-  padding: clamp(12px, 2vw, 24px);
+  padding: clamp(14px, 2vw, 24px);
   border-radius: 22px;
   background: white;
 }
 .cxSides section {
+  padding: clamp(8px, 1.4vw, 18px);
+  border-radius: 22px;
   text-align: center;
   background: #ffdfb4;
-  color: #733510;
-  font-size: clamp(18px, 3vw, 34px);
+  color: #6b300a;
+  min-width: 0;
+  border: 3px solid transparent;
+  transition: border-color 0.12s, background-color 0.12s;
 }
-.cxSides section + section {
+.cxSides section:nth-child(2) {
   background: #b8efe6;
-  color: #164d46;
+  color: #124841;
 }
+.cxSides section:nth-child(3) {
+  background: #ddd7ff;
+  color: #342181;
+}
+.cxSides section:nth-child(4) {
+  background: #cce6ff;
+  color: #113f6e;
+}
+.cxSides section[data-flash="hit"] {
+  border-color: #0e9f6e;
+  box-shadow: 0 0 0 4px #0e9f6e40;
+}
+.cxSides section[data-flash="miss"] {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 4px #dc262635;
+}
+.cxLaneHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cxLaneHead strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(14px, 1.7vw, 20px);
+}
+.cxScorePill {
+  background: #172347;
+  color: white;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: 800 clamp(12px, 1.3vw, 15px)/1.3 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.cxMeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cxMeta > span {
+  background: #ffffffbf;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.cxMeta .cxStreak {
+  background: #ffedd5;
+  color: #b45309;
+}
+.cxMeta small {
+  opacity: 0.78;
+}
+.cxTeamQ {
+  background: #172347;
+  color: #ffdf88;
+  font: 900 clamp(17px, 2.5vw, 31px)/1.2 system-ui;
+  border-radius: 16px;
+  padding: 10px 8px;
+  margin: 6px 0;
+  letter-spacing: -0.02em;
+  height: clamp(74px, 11vh, 96px);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  word-break: break-word;
+}
+.cxBigScore {
+  font: 900 clamp(28px, 4vw, 48px)/1.2 system-ui;
+  margin: 10px 0;
+}
+.cxSides output {
+  display: block;
+  background: #ffffffd9;
+  color: #152142;
+  border-radius: 12px;
+  font: 800 clamp(19px, 2.3vw, 28px)/1.5 system-ui;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.cxSides output[data-flash="hit"] {
+  background: #0e9f6e;
+  color: white;
+}
+.cxSides output[data-flash="miss"] {
+  background: #dc2626;
+  color: white;
+}
+.cxHintNote {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+  opacity: 0.8;
+}
+.cxRaceBar {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 12px;
+  background: white;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+.cxLaneBar {
+  display: grid;
+  grid-template-columns: minmax(90px, 130px) 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cxLaneBar > div {
+  height: 12px;
+  background: #eef2ff;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cxLaneBar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease-out;
+}
+.cxT0 i { background: #e67e22; }
+.cxT1 i { background: #0f9d88; }
+.cxT2 i { background: #6b53d6; }
+.cxT3 i { background: #2682d9; }
 .cxClock,
-.cxSkill,
 .cxActions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px;
+  gap: 8px;
+  padding: 8px 4px;
 }
 .cxClock strong {
-  font-size: 27px;
+  font-size: 30px;
   font-variant-numeric: tabular-nums;
+  color: #172347;
 }
-.cxSkill {
-  border-bottom: 1px solid #d1dbee;
+.cxClock strong.cxUrgent {
+  color: #dc2626;
 }
-.cxSum {
-  font: 900 clamp(26px, 6vw, 78px)/1.3 system-ui;
-  letter-spacing: -0.04em;
-  color: #ffdf88;
-  margin: 20px 0;
+.cxClockTools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cxTeam {
+  width: 1.45em;
+  display: inline-block;
+  vertical-align: middle;
+}
+.cxPad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  max-width: 320px;
+  margin: auto;
+  touch-action: manipulation;
+}
+.studio.studio .cxArena .cxPad button {
+  border: 0;
+  border-radius: 12px;
+  background: white;
+  color: #182945;
+  padding: 0;
+  margin: 0;
+  font: 800 clamp(16px, 2.2vw, 24px)/1 system-ui;
+  min-width: 0;
+  width: 100%;
+  height: clamp(44px, 6.2vh, 66px);
+  box-shadow: 0 3px 0 #16234924;
+  touch-action: none;
+  user-select: none;
+}
+.studio.studio .cxArena .cxPad button:active:enabled {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #16234924;
+}
+.studio.studio .cxArena .cxPad button:last-child {
+  background: #3b4b73;
+  color: white;
+  font-size: clamp(14px, 1.8vw, 18px);
+}
+.cxTeamInputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.cxTeamInputs label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c3658;
+}
+.cxTeamInputs input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cad3ed;
+  border-radius: 10px;
+  font-size: 15px;
+}
+@media (min-width: 780px) {
+  .cxCount3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cxCount4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @media (max-width: 650px) {
   .cxSetup {
@@ -99,9 +297,38 @@
   .cxSides {
     gap: 6px;
   }
-  .studio.studio .cxSides button {
-    font-size: 14px;
-    padding: 9px;
+  .cxSides.cxCount4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cxTeamQ {
+    font-size: clamp(16px, 4.4vw, 24px);
+    min-height: 48px;
+  }
+}
+@media (max-width: 370px) {
+  .cxPad {
+    gap: 3px;
+  }
+  .cxArena .cxSides {
+    margin-inline: -6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cxSides output[data-flash="miss"] {
+    animation: cxShake 0.25s ease-in-out;
+  }
+  .cxSides output[data-flash="hit"] {
+    animation: cxPop 0.25s ease-out;
+  }
+  @keyframes cxShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  @keyframes cxPop {
+    0% { transform: scale(0.95); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
   }
 }
 @media print {
@@ -112,48 +339,3 @@
     display: block !important;
   }
 }
-.cxTeam {
-  width: 1.5em;
-  display: inline-block;
-  vertical-align: middle;
-}
-.cxTrack {
-  height: 10px;
-  background: #ffffffad;
-  border-radius: 10px;
-  overflow: hidden;
-  margin: 12px 4%;
-}
-.cxTrack div {
-  height: 100%;
-  border-radius: 10px;
-  background: #b55021;
-}
-.cxSides section + section .cxTrack div {
-  background: #107664;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .cxTrack div {
-    transition: width 0.4s ease-out;
-  }
-}
-.cxSides>section{min-width:0}
-.studio .cxSides>section:nth-child(3){background:#ddd7ff;color:#39278b}
-.studio .cxSides>section:nth-child(4){background:#cce6ff;color:#144679}
-.cxSides output{display:block;background:#ffffffba;border-radius:12px;font:700 23px/1.6 system-ui;margin:8px 0;font-variant-numeric:tabular-nums}
-.cxPad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:330px;margin:auto;touch-action:manipulation}
-.studio.studio .cxArena .cxPad button{border:0;border-radius:12px;background:white;color:#182945;padding:0;margin:0;font-size:clamp(15px,2.2vw,24px);min-width:0;width:100%;height:clamp(45px,6.5vh,74px);box-shadow:0 3px 0 #16234921;touch-action:none;user-select:none}
-.studio.studio .cxArena .cxPad button:last-child{font-size:clamp(12px,1.45vw,17px);background:#183451;color:white}
-.cxArena:has(.cxPad) .cxPitch{padding:10px}
-.cxArena:has(.cxPad) .cxSum{margin:4px;font-size:clamp(28px,4vw,53px)}
-.cxArena .cxSides section{padding:clamp(5px,1vw,16px);font-size:clamp(13px,2vw,23px)}
-@media(min-width:710px){.cxCount3{grid-template-columns:repeat(3,minmax(0,1fr))}.cxCount4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:370px){.cxPad{gap:3px}.cxArena .cxSides{margin-inline:-8px}}
-.cxTeamInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
-.cxTeamInputs label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#2c3658}
-.cxTeamInputs input{width:100%;padding:8px 10px;border:1px solid #cad3ed;border-radius:10px;font-size:15px}
-.cxToggle{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:12px 0;color:#223052}
-.cxClockTools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.cxConfirm{padding:14px;border-radius:16px;background:#fff4d8;border:2px solid #f0b429;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.cxConfirm p{width:100%;margin:0;font-weight:700;color:#5c3500;text-align:center}
-

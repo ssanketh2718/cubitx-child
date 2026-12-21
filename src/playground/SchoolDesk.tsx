@@ -170,10 +170,10 @@ export function SchoolDesk({
                 ? pupils.length -
                   active.length +
                   " approved profiles have no recorded mission in this period."
-                : "Use one shared task to invite an explanation from each learner."}
+                : "Use one shared task to invite an explanation from each student."}
             </p>
             <p>
-              Would two spinning tops be easy to compare if one was on a rug and
+              Would two spinning tops be easy to compare if one was on a mat and
               one was on wood?
             </p>
             <button onClick={() => view("Teaching plan")}>
@@ -254,7 +254,7 @@ export function SchoolDesk({
               )}
               <p>
                 {current.days
-                  ? "Invite this learner to explain a choice in a new example."
+                  ? "Invite this student to explain a choice in a new example."
                   : "Check access and offer an oral or paper response."}
               </p>
             </aside>

@@ -44,7 +44,7 @@ test("School game is discoverable and claims only pilot rounds", () => {
   assert.doesNotMatch(home, /monthly prizes/i);
   assert.match(
     readFileSync("dist/pages/class-play.html", "utf8"),
-    /Each team gets a keypad/,
+    /No Submit button/,
   );
   assert.match(
     readFileSync("dist/pages/class-play.html", "utf8"),

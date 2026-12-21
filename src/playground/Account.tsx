@@ -198,7 +198,7 @@ export function School() {
           {!session ? (
             <p>
               Once verified, you can create a private code for each family.
-              Existing learners keep their profile.
+              Existing students keep their profile.
             </p>
           ) : (
             <div className="panel">
@@ -241,7 +241,7 @@ export function School() {
             Print teacher card
           </button>
           <p>
-            <Link to="/paper">Print pupil activity →</Link>
+            <Link to="/paper">Print student activity →</Link>
           </p>
           <a href="mailto:hello@cubitx.in?subject=CubitX%20school%20pilot">
             Request a school pilot →
@@ -249,18 +249,18 @@ export function School() {
         </div>
         <div className="panel blue-sheet teacher-card">
           <small>TEACHER CARD　 /　 CLASSES 8–10</small>
-          <h2>Multi-team reasoning & algebra sprint</h2>
+          <h2>Live multi-team maths race</h2>
           <p>
-            5 min · Pick Classes 8–10 and 2–4 teams in Class Play. Keep digits
-            hidden while teams type.
+            5 min · Pick Classes 8–10 and 2–4 teams in Class Play. Every team
+            gets different numbers at the same level — zero copying.
           </p>
           <p>
-            15 min · Run Number rally, Find the gap and Pattern race using
-            multi-touch or turn-taking keypads.
+            15 min · No Submit button: answers auto-check instantly and level up
+            every 2 right answers on a live timer.
           </p>
           <p>
-            10 min · Project the Team review and ask teams to justify the
-            equations they missed.
+            10 min · Open Team Review to discuss accuracy, top levels and missed
+            equations together.
           </p>
           <Link className="primary" to="/class-play">
             Open Classes 8–10 Class Play <ArrowRight />
@@ -296,7 +296,7 @@ function FamilyCards() {
         <details key={c.task}>
           <summary>{activities[c.task][0]}</summary>
           <p>{c.challenge}</p>
-          <b>For the grown-up</b>
+          <b>For the parent</b>
           <p>{c.guidance}</p>
         </details>
       ))}

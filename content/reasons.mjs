@@ -6,9 +6,9 @@ Only the water changes in A.|Both pots need different soil.|Changing two things 
 The road gets him there at 8:59.|The park takes six minutes, even with the wait.|The road gets him there after nine.|What if the gate opened at 8:51?
 One wet day is enough to break “never”.|We need more wet days than dry days.|One dry day proves it never rains.|How could the robot use the diary more carefully?
 The covered part stayed dry and clear.|Wet ground proves Tanvi stopped.|The bench made the chalk disappear.|What if the line under the bench faded too?
-The film shows the last seed being eaten.|Wind always empties a feeder.|A lid keeps every bird out.|What would you know without the film?
-Both paint and soil could be red.|An open tin means paint spilled.|Rain means the marks must be soil.|What could you look for on the shoes?
-The film shows when the web tore.|A bird nearby must have hit it.|Any tree nearby proves a twig fell.|Would a twig nearby be enough proof?
+The video shows the last seed being eaten.|Wind always empties a feeder.|A lid keeps every bird out.|What would you know without the video?
+Both paint and soil could be red.|An open box means paint spilled.|Rain means the marks must be soil.|What could you look for on the shoes?
+The video shows when the web tore.|A bird nearby must have hit it.|Any tree nearby proves a twig fell.|Would a twig nearby be enough proof?
 Only the outside wipe cleared the drops.|A cold room means wet glass inside.|It must be wet on both sides after rain.|What if both cloths picked up water?
 Six equal beats take longer than four.|The louder sound always lasts longer.|A smaller count means a longer sound.|What if he counted faster for blue?
 The sun moves and shadows change length.|A longer shadow always means a taller pole.|The right pole must be in the shade.|When should Sana take both photos?
@@ -29,6 +29,6 @@ One purple leaf breaks the word “every”.|Most green leaves means all are gre
 The other 55 might give different answers.|Five friends speak for all sixty.|Anyone not asked must disagree.|How many “no” votes would settle it?
 Training could also have helped.|New shoes prove he won because of them.|Training proves the shoes did nothing.|How could he compare the two pairs fairly?
 At nine is too late for “before nine”.|Nine counts as before nine.|Two early buses prove all were early.|What if the sign said “by nine”?
-Two lots of ₹40 make ₹80.|Any lower price means half price.|Half price means taking ₹50 off.|What would half of ₹90 be?`
+Two notes of ₹40 make ₹80.|Any lower price means half price.|Half price means taking ₹50 off.|What would half of ₹90 be?`
     .split("\n")
     .map((line) => line.split("|"));

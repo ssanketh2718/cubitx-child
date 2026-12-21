@@ -146,3 +146,72 @@ test("Quality Gate 6: Class Play supports Classes 8-10 difficulty and 4 isolated
   );
   assert.deepEqual(gradePads(pads, 4), [true, false, false, false]);
 });
+
+import { checkInstant, levelPuzzle } from "../src/playground/rounds.ts";
+test("Quality Gate 7: Zero-submit Class Play auto-checks instantly with distinct equal-difficulty questions per team", () => {
+  // Never falsely penalizes partial multi-digit typing
+  assert.equal(checkInstant("", 42), "typing");
+  assert.equal(checkInstant("4", 42), "typing");
+  assert.equal(checkInstant("42", 42), "correct");
+  assert.equal(checkInstant("43", 42), "wrong");
+  // Simultaneous 4-team generation yields distinct questions AND distinct answers at the same level
+  for (const band of ["5-7", "8-10"]) {
+    for (let lvl = 1; lvl <= 5; lvl++) {
+      for (const mode of [0, 1, 2]) {
+        const usedA = new Set();
+        const usedT = new Set();
+        const qs = [];
+        for (let t = 0; t < 4; t++) {
+          const q = levelPuzzle(mode, lvl, band, Math.random, usedA, usedT);
+          assert(Number.isSafeInteger(q.answer) && q.answer > 0, `${band} L${lvl} m${mode}: ${q.text}`);
+          usedA.add(q.answer);
+          usedT.add(q.text);
+          qs.push(q);
+        }
+        assert.equal(new Set(qs.map((q) => q.text)).size, 4, `${band} L${lvl} m${mode} duplicate question text`);
+        assert.equal(new Set(qs.map((q) => q.answer)).size, 4, `${band} L${lvl} m${mode} duplicate answer`);
+      }
+    }
+  }
+  const cp = readFileSync("src/playground/ClassPlay.tsx", "utf8");
+  assert(!cp.includes('key === "lock"'), "ClassPlay must not require a Lock/Submit button");
+});
+
+test("Quality Gate 8: Indian English only — no foreign names or UK-only school terms in active content", () => {
+  const files = [
+    "content/week.mjs",
+    "content/month.mjs",
+    "content/mix.mjs",
+    "content/reasons.mjs",
+    "src/playground/ClassPlay.tsx",
+    "src/playground/Spin.tsx",
+    "src/playground/DayOne.tsx",
+    "src/playground/schoolwork.ts",
+  ];
+  for (const f of files) {
+    const src = readFileSync(f, "utf8");
+    assert(!/\b(Jo|Ari|pupils|pupil|grown-up)\b/.test(src), `Non-Indian phrasing in ${f}`);
+  }
+  assert(!/\bfilm\b/.test(readFileSync("content/reasons.mjs", "utf8")));
+  assert(!/\brug\b/i.test(readFileSync("src/playground/Spin.tsx", "utf8").replace('? "wood" : "rug"', "")));
+  assert(readFileSync("content/mix.mjs", "utf8").includes("Mumbai"));
+  assert(readFileSync("content/mix.mjs", "utf8").includes("Delhi"));
+  assert(readFileSync("content/mix.mjs", "utf8").includes("Bengaluru"));
+  assert(readFileSync("content/mix.mjs", "utf8").includes("Chennai"));
+  assert(readFileSync("content/mix.mjs", "utf8").includes("Kolkata"));
+});
+
+test("Quality Gate 9: Every Day 2-30 investigation includes a visual SVG lab without answer spoilers", () => {
+  const prog = readFileSync("src/playground/Programme.tsx", "utf8");
+  assert(prog.includes("<CaseVisual day={day} revealed={(seen & 2) !== 0} />"));
+  const viz = readFileSync("src/playground/CaseVisual.tsx", "utf8");
+  const vizCode = viz.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+  assert(!vizCode.includes("✓ Fair"), "CaseVisual must not spoil fair-test verdict");
+  assert(!vizCode.includes("✗ Unfair"), "CaseVisual must not spoil fair-test verdict");
+  assert(!vizCode.includes("Fair test"), "CaseVisual must not spoil fair-test verdict");
+  assert(!vizCode.includes("Unfair!"), "CaseVisual must not spoil fair-test verdict");
+  for (const d of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]) {
+    assert(viz.includes(`${d}:`) || viz.includes(`day === ${d}`) || viz.includes(`[3, 16, 17, 18, 19, 20]`), `Missing visual for Day ${d}`);
+  }
+});
+

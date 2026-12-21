@@ -17,7 +17,7 @@ const labels = [
   ["Check the house", "Look by the gate"],
   ["Check the lights", "Turn power on"],
   ["Roll red", "Roll blue"],
-  ["Find Jo", "Ask Tara"],
+  ["Find Kabir", "Ask Tara"],
   ["Make it rain", "Check the pipe"],
 ];
 const symbols = [
@@ -246,7 +246,7 @@ export function Scene({ n, seen }: { n: number; seen: number }) {
                 fontSize="22"
               >
                 {j === 0 && a
-                  ? "Jo"
+                  ? "Kabir"
                   : j === 3
                     ? "Tara"
                     : j === 7 && b
