@@ -171,8 +171,9 @@ export function Club({
                 ? "Can folded paper hold four coins?"
                 : "Pick your next adventure."}
           </p>
+          {!senior && <Link className="cxFly" to="/labs">10 days of short missions <ArrowRight size={20} /></Link>}
           <Link className="cxFly" to={target}>
-            {senior ? "Explore missions" : "Open Day " + day}
+            {senior ? "Explore missions" : "Longer missions · Day " + day}
             <ArrowRight size={20} />
           </Link>
           {child && (

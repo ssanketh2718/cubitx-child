@@ -1,3 +1,4 @@
+import {trips,shop,evidence} from './stories.ts'
 import type { Difficulty, OneScreenMission, TriText } from "./oneScreenTypes";
 
 const T = (en: string, mr: string, hi: string): TriText => ({ en, mr, hi });
@@ -135,7 +136,7 @@ const spotThemes = [
     labels: [T("Track", "ट्रॅक", "ट्रैक"), T("Practice", "सराव", "अभ्यास"), T("Shoes", "बूट", "जूते")] as [TriText, TriText, TriText],
     vals: [
       [T("Ground", "मैदान", "मैदान"), T("Mud", "चिखल", "मिट्टी")],
-      [T("6 wks", "६ आठवडे", "6 हफ़्ते"), T("12 wks", "१२ आठवडे", "12 हफ़्ते")],
+      [T("6 weeks", "६ आठवडे", "6 हफ़्ते"), T("12 weeks", "१२ आठवडे", "12 हफ़्ते")],
       [T("Old", "जुने", "पुराने"), T("New", "नवीन", "नए")],
     ] as [[TriText, TriText], [TriText, TriText], [TriText, TriText]],
   },
@@ -179,81 +180,24 @@ function buildDay(day: number): OneScreenMission[] {
         solution: ["/", "/"] as ("/" | "\\")[],
       };
 
-  const trapIdx = day % 4;
-  const trapData =
-    trapIdx === 1
-      ? {
-          title: T("Check the May diary", "मे डायरी तपासा", "मई डायरी जाँचो"),
-          prompt: T("A robot says it NEVER rains in May. Tap to check!", "रोबोट म्हणतो मेमध्ये कधीच पाऊस नसतो. तपासा!", "रोबोट कहता है मई में कभी बारिश नहीं। जाँचो!"),
-          claim: T("It NEVER rains in May.", "मेमध्ये कधीच पाऊस पडत नाही.", "मई में कभी बारिश नहीं होती।"),
-          cards: [
-            { top: T("May 3", "३ मे", "3 मई"), reveal: T("Dry", "कोरडा", "सूखा") },
-            { top: T("May 9", "९ मे", "9 मई"), reveal: T("Dry", "कोरडा", "सूखा") },
-            { top: T("May 16", "१६ मे", "16 मई"), reveal: T("Dry", "कोरडा", "सूखा") },
-            { top: T("May 27", "२७ मे", "27 मई"), reveal: T("14 mm rain!", "१४ मिमी पाऊस!", "14 mm बारिश!"), catch: true },
-          ],
-          note: T("1 rainy day breaks ‘NEVER’!", "१ पावसाळी दिवस ‘कधीच नाही’ खोडतो!", "1 बारिश का दिन ‘कभी नहीं’ तोड़ता है!"),
-          why: T("One real example disproves ‘never’.", "एका उदाहरणाने ‘कधीच नाही’ खोटे ठरते.", "एक उदाहरण से ‘कभी नहीं’ ग़लत होता है।"),
-        }
-      : trapIdx === 2
-        ? {
-            title: T("Check the AI bill", "AI बिल तपासा", "AI बिल जाँचो"),
-            prompt: T("Tap each line to catch the wrong total!", "चुकीचे गणित असलेली ओळ टॅप करा!", "ग़लत हिसाब वाली लाइन पर टैप करो!"),
-            claim: T("Bakery total = ₹120", "बेकरी एकूण = ₹१२०", "बेकरी टोटल = ₹120"),
-            cards: [
-              { top: T("2 samosas × ₹20", "२ समोसे × ₹२०", "2 समोसे × ₹20"), reveal: T("₹40 OK", "₹४० ठीक", "₹40 सही") },
-              { top: T("2 juices × ₹10", "२ ज्यूस × ₹१०", "2 जूस × ₹10"), reveal: T("₹20 OK", "₹२० ठीक", "₹20 सही") },
-              { top: T("3 puffs × ₹15", "३ पफ × ₹१५", "3 पफ़ × ₹15"), reveal: T("₹60! (Really ₹45)", "₹६०! (खरे ₹४५)", "₹60! (असली ₹45)"), catch: true },
-            ],
-            note: T("3 × ₹15 = ₹45, not ₹60!", "३ × ₹१५ = ₹४५ होतात!", "3 × ₹15 = ₹45 होते हैं!"),
-            why: T("Always check AI maths line by line.", "AI चे गणित नेहमी ओळीनुसार तपासा.", "AI का हिसाब हमेशा लाइन से जाँचो।"),
-          }
-        : trapIdx === 3
-          ? {
-              title: T("School poll trap", "सर्वेक्षणातील चूक", "सर्वे की चालाकी"),
-              prompt: T("Did every student agree? Tap the cards!", "सगळ्यांनी हो म्हटले का? कार्ड टॅप करा!", "क्या सबने हाँ कहा? कार्ड टैप करो!"),
-              claim: T("Every student wants a longer break!", "प्रत्येकाला मोठी सुट्टी हवी!", "हर बच्चे को लंबी छुट्टी चाहिए!"),
-              cards: [
-                { top: T("Friend 1", "मित्र १", "दोस्त 1"), reveal: T("Yes", "हो", "हाँ") },
-                { top: T("Friend 2", "मित्र २", "दोस्त 2"), reveal: T("Yes", "हो", "हाँ") },
-                { top: T("Friend 3", "मित्र ३", "दोस्त 3"), reveal: T("Yes", "हो", "हाँ") },
-                { top: T("55 others", "इतर ५५ मुले", "बाक़ी 55"), reveal: T("Not asked!", "विचारलेच नाही!", "पूछा ही नहीं!"), catch: true },
-              ],
-              note: T("55 of 60 were never asked!", "६० पैकी ५५ जणांना विचारले नाही!", "60 में से 55 से पूछा नहीं!"),
-              why: T("Small groups can’t speak for everyone.", "थोडे मित्र सगळ्यांचे मत नसतात.", "कुछ दोस्त सबकी राय नहीं होते।"),
-            }
-          : {
-              title: T("Bus time trap", "बस वेळेची चूक", "बस समय की चूक"),
-              prompt: T("Tap each bus to check ‘BEFORE 9:00 AM’!", "‘९:०० च्या आधी’ तपासण्यासाठी बस टॅप करा!", "‘9:00 से पहले’ जाँचने को बस टैप करो!"),
-              claim: T("Every bus came BEFORE 9:00 AM.", "प्रत्येक बस ९:०० च्या आधी आली.", "हर बस 9:00 से पहले आई।"),
-              cards: [
-                { top: T("Bus 1", "बस १", "बस 1"), reveal: T("8:52 AM", "८:५२", "8:52 AM") },
-                { top: T("Bus 2", "बस २", "बस 2"), reveal: T("8:55 AM", "८:५५", "8:55 AM") },
-                { top: T("Bus 3", "बस ३", "बस 3"), reveal: T("8:58 AM", "८:५८", "8:58 AM") },
-                { top: T("Bus 4", "बस ४", "बस 4"), reveal: T("9:00 AM!", "बरोबर ९:००!", "ठीक 9:00!"), catch: true },
-              ],
-              note: T("AT 9:00 is not BEFORE 9:00!", "बरोबर ९ म्हणजे आधी नाही!", "ठीक 9 पहले नहीं होता!"),
-              why: T("Read exact words on any claim.", "कोणत्याही दाव्याचे अचूक शब्द वाचा.", "किसी भी दावे के सही शब्द पढ़ो।"),
-            };
-
   const spotMode = day <= 4 ? "tap" : "fix";
   const spotPrompt =
     spotMode === "tap"
-      ? T("Tap the ONE setting that is different.", "वेगळी असलेली एकच गोष्ट टॅप करा.", "जो एक चीज़ अलग है उस पर टैप करो।")
-      : T(`Change A or B so ONLY ${st.labels[targetIdx].en} differs.`, `फक्त ${st.labels[targetIdx].mr} वेगळे ठेवा, बाकी समान करा.`, `सिर्फ़ ${st.labels[targetIdx].hi} अलग रखो, बाक़ी बराबर करो।`);
+      ? T(["Look at both plants. Tap the row that is different.","Compare the two cups. What is different? Tap that row.","Two toy cars roll down ramps. Tap the row that is different.","Two socks are drying. Tap the row that is different."][day-1], "वेगळी असलेली एकच गोष्ट टॅप करा.", "जो एक चीज़ अलग है उस पर टैप करो।")
+      : T(["Keep practice time different. Make the shoes and track the same.","Try two kinds of soil. Give both plants the same water and sunlight.","Keep different amounts of milk. Match the cups and lids.","Try two floors. Use the same car and ramp height.","Test the fan. Use socks of the same size and cloth.","Try two tracks. Keep shoes and practice time the same."][day-5], `फक्त ${st.labels[targetIdx].mr} वेगळे ठेवा, बाकी समान करा.`, `सिर्फ़ ${st.labels[targetIdx].hi} अलग रखो, बाक़ी बराबर करो।`);
 
   const roadSize: 3 | 4 | 5 = day <= 3 ? 3 : day <= 7 ? 4 : 5;
   const roadCfg =
     roadSize === 3
-      ? { size: 3 as const, start: 0, end: 8, blocked: [4], maxSteps: 4 }
+      ? { size: 3 as const, start: 0, end: 8, blocked: [[4],[1,7],[3,5]][day-1], maxSteps: 4 }
       : roadSize === 4
-        ? { size: 4 as const, start: 0, end: 15, stop: day >= 6 ? 3 : undefined, blocked: [5, 10], maxSteps: 6 }
-        : { size: 5 as const, start: 0, end: 24, stop: 4, blocked: [6, 12, 18], maxSteps: 8 };
+        ? { size: 4 as const, start: 0, end: 15, stop: day===6?3:day===7?12:undefined, blocked: day===5?[1,9]:[5,10], maxSteps: 6 }
+        : { size: 5 as const, start: 0, end: 24, stop: [4,20,8][day-8], blocked: [6,12,18], maxSteps: 8 };
 
-  const gear3 = day >= 6;
+  const gear3 = day === 6;
   const orderHard = day >= 6;
 
-  return [
+  const deck:OneScreenMission[] = [
     // 1. Shadow Match (Visual reasoning)
     {
       id: `d${day}s1`,
@@ -262,10 +206,10 @@ function buildDay(day: number): OneScreenMission[] {
       difficulty: diff,
       city: c(0),
       skill: T("Visual match", "आकार ओळखा", "आकार पहचानो"),
-      title: T("The odd shadow", "वेगळी सावली", "अजीब परछाई"),
-      prompt: T("Tap the TRUE shadow of the blue shape.", "निळ्या आकाराची खरी सावली टॅप करा.", "नीले आकार की सही परछाई पर टैप करो।"),
-      why: T("Real shadows keep every corner and handle in place.", "खऱ्या सावलीत प्रत्येक कोपरा आणि मूठ योग्य जागी असते.", "सही परछाई में हर कोना और हिस्सा सही जगह होता है।"),
-      config: { kind: "shadowMatch", shape: shapes[(day - 1) % shapes.length], correctIdx: ((day - 1) % 3) as 0 | 1 | 2, twist: day % 2 ? "flip" : "tall" },
+      title: T(`${nm(1).en}’s ${shapes[day-1]}`, "वेगळी सावली", "अजीब परछाई"),
+      prompt: T("Which shadow matches the blue picture?", "निळ्या आकाराची खरी सावली टॅप करा.", "नीले आकार की सही परछाई पर टैप करो।"),
+      why: T(["The handle bends to the right.","The cup has a handle on the right.","The kite has a curved tail.","The chimney is on the right.","The small branch sticks out on the right.","The sail is on the right.","The rocket needs both fins.","The handle and height both match.","The bell has a little ball below it.","The chair faces right and has two legs in the picture."][day-1], "खऱ्या सावलीत प्रत्येक कोपरा आणि मूठ योग्य जागी असते.", "सही परछाई में हर कोना और हिस्सा सही जगह होता है।"),
+      config: { kind: "shadowMatch", shape: shapes[(day - 1) % shapes.length], correctIdx: ((day - 1) % 3) as 0 | 1 | 2, twist: day % 2 && day!==7 && day!==9 ? "flip" : "tall" },
     },
     // 2. Mango / Laddoo Equal Sharing
     {
@@ -277,12 +221,12 @@ function buildDay(day: number): OneScreenMission[] {
       skill: T("Equal groups", "समान गट", "बराबर गट"),
       title: T(`${fr[1].en} in rows`, `${fr[1].mr} ओळीत`, `${fr[1].hi} कतार में`),
       prompt: sharePrime
-        ? T(`Can ${shareTotal} ${fr[1].en.toLowerCase()} fit in equal rows with 0 left?`, `${shareTotal} ${fr[1].mr} शिल्लक न उरता ओळीत बसतील का?`, `क्या ${shareTotal} ${fr[1].hi} बिना बचे बराबर कतार में आएँगे?`)
-        : T(`Pick a row size so ALL ${shareTotal} ${fr[1].en.toLowerCase()} fit evenly!`, `सर्व ${shareTotal} ${fr[1].mr} समान बसतील अशी ओळ निवडा!`, `सभी ${shareTotal} ${fr[1].hi} बराबर आएँ, ऐसी कतार चुनो!`),
+        ? T(`How many in each row? Try the numbers. Can you use all ${shareTotal}?`, `${shareTotal} ${fr[1].mr} शिल्लक न उरता ओळीत बसतील का?`, `क्या ${shareTotal} ${fr[1].hi} बिना बचे बराबर कतार में आएँगे?`)
+        : T(`${nm(2).en} has ${shareTotal} ${fr[1].en.toLowerCase()}. Make equal rows. How many in each row?`, `सर्व ${shareTotal} ${fr[1].mr} समान बसतील अशी ओळ निवडा!`, `सभी ${shareTotal} ${fr[1].hi} बराबर आएँ, ऐसी कतार चुनो!`),
       why: sharePrime
-        ? T(`${shareTotal} can’t split into equal rows (prime number!).`, `${shareTotal} ची समान विभागणी होऊ शकत नाही!`, `${shareTotal} बराबर कतारों में नहीं बँटता!`)
-        : T(`Equal rows leave zero leftovers.`, `समान ओळी केल्यास काहीही शिल्लक राहत नाही.`, `बराबर कतार में कुछ नहीं बचता।`),
-      config: { kind: "shareEqual", emoji: fr[0], total: shareTotal, options: shareOpts, allowNone: sharePrime },
+        ? T(`With 2, 3 or 4 in each row, some are always left over.`, `${shareTotal} ची समान विभागणी होऊ शकत नाही!`, `${shareTotal} बराबर कतारों में नहीं बँटता!`)
+        : T(`Each row has the same number. All ${shareTotal} fit.`, `समान ओळी केल्यास काहीही शिल्लक राहत नाही.`, `बराबर कतार में कुछ नहीं बचता।`),
+      config: { kind: "shareEqual", emoji: fr[0], total: shareTotal, options: shareOpts, allowNone: day>=6 },
     },
     // 3. Spot / Fix Difference (Fair testing gently introduced!)
     {
@@ -294,7 +238,7 @@ function buildDay(day: number): OneScreenMission[] {
       skill: spotMode === "tap" ? T("Compare", "तुलना", "तुलना") : T("Fair test", "योग्य चाचणी", "सही टेस्ट"),
       title: T(`${nm(0).en}’s ${st.name.en.toLowerCase()}`, `${nm(0).mr}चे ${st.name.mr}`, `${nm(0).hi} का ${st.name.hi}`),
       prompt: spotPrompt,
-      why: T("To see what ONE thing does, keep everything else equal.", "एका गोष्टीचा परिणाम पाहायला बाकी सर्व समान ठेवा.", "एक चीज़ का असर देखने को बाक़ी सब बराबर रखो।"),
+      why: T(`${st.labels[targetIdx].en} is different. The other two rows match.`, "एका गोष्टीचा परिणाम पाहायला बाकी सर्व समान ठेवा.", "एक चीज़ का असर देखने को बाक़ी सब बराबर रखो।"),
       config: { kind: "spotDiff", mode: spotMode, labels: st.labels, vals: st.vals, left: leftArr, right: rightArr, targetIdx },
     },
     // 4. Broken Road Path
@@ -305,33 +249,14 @@ function buildDay(day: number): OneScreenMission[] {
       difficulty: diff,
       city: c(3),
       skill: T("Path planning", "रस्ता योजना", "रास्ता योजना"),
-      title: T("Fix the broken road", "तुटलेला रस्ता", "टूटा रास्ता"),
+      title: T(`The school bus in ${c(3).en}`, "तुटलेला रस्ता", "टूटा रास्ता"),
       prompt: roadCfg.stop !== undefined
-        ? T("Guide the bus through ★ to the flag!", "★ वरून बस झेंड्याकडे न्या!", "बस को ★ से होते हुए झंडे तक ले जाओ!")
-        : T("Tap tiles to help the bus reach school!", "बस शाळेत पोहोचवायला चौकोन टॅप करा!", "बस स्कूल पहुँचाने को खाने टैप करो!"),
-      why: T("Count steps before moving to dodge dead ends.", "चालण्यापूर्वी पावले मोजल्यास चुकून बंद रस्त्यात जात नाही.", "पहले गिनने से बंद रास्ते से बच जाते हैं।"),
-      config: { kind: "roadTile", vehicle: ["🚌", "🚗", "🚲", "🛺", "🛶"][day % 5], ...roadCfg },
+        ? T("Tap the next square. Pick up a friend at ★ before you reach 🏁.", "★ वरून बस झेंड्याकडे न्या!", "बस को ★ से होते हुए झंडे तक ले जाओ!")
+        : T("Take the bus to 🏁. Tap the next square.", "बस शाळेत पोहोचवायला चौकोन टॅप करा!", "बस स्कूल पहुँचाने को खाने टैप करो!"),
+      why: T(`You reached school in ${roadCfg.maxSteps} steps${roadCfg.stop!==undefined?" and picked up your friend":""}.`, "चालण्यापूर्वी पावले मोजल्यास चुकून बंद रस्त्यात जात नाही.", "पहले गिनने से बंद रास्ते से बच जाते हैं।"),
+      config: { kind: "roadTile", vehicle: "🚌", ...roadCfg },
     },
-    // 5. Perspective / Who is right?
-    {
-      id: `d${day}s5`,
-      day,
-      step: 5,
-      difficulty: diff,
-      city: c(4),
-      skill: T("Two views", "दोन दृष्टिकोन", "दो नज़रिये"),
-      title: T("Who is right?", "कोण बरोबर?", "कौन सही?"),
-      prompt: T(`Turn the box and see what ${nm(1).en} & ${nm(2).en} see!`, `खोका फिरवा आणि कोणाला काय दिसते ते पहा!`, `डिब्बा घुमाओ और देखो किसे क्या दिखता है!`),
-      why: T("Two friends can both be right from different sides!", "वेगळ्या बाजूने पाहिल्यास दोघेही बरोबर असू शकतात!", "अलग तरफ़ से देखने पर दोनों सही हो सकते हैं!"),
-      config: {
-        kind: "viewBox",
-        leftName: nm(1),
-        rightName: nm(2),
-        leftColor: day % 2 ? "#ef4444" : "#3b82f6",
-        rightColor: day % 2 ? "#10b981" : "#f59e0b",
-        targetView: "both",
-      },
-    },
+    {id:`d${day}s5`,day,step:5,difficulty:diff,city:c(4),...shop(day,nm(2))},
     // 6. Balance Beam (equal dist on Days 1-6, lever dist on Days 7-10!)
     {
       id: `d${day}s6`,
@@ -340,70 +265,20 @@ function buildDay(day: number): OneScreenMission[] {
       difficulty: diff,
       city: c(5),
       skill: T("Balance", "समतोल", "तराजू"),
-      title: day <= 6 ? T("Make it level", "तराजू सरळ करा", "तराजू बराबर करो") : T("The distance trick", "अंतराची युक्ती", "दूरी की चाल"),
+      title: day <= 6 ? T(`${nm(day).en}’s seesaw`, "तराजू सरळ करा", "तराजू बराबर करो") : T(`${nm(1).en} balances the seesaw`, "अंतराची युक्ती", "दूरी की चाल"),
       prompt: day <= 6
-        ? T("Pick the weight that balances the left side.", "डाव्या बाजूइतके योग्य वजन निवडा.", "बाईं तरफ़ के बराबर वज़न चुनो।")
-        : T("Pick weight & distance slot so both sides balance!", "योग्य वजन आणि अंतर निवडून समतोल साधा!", "वज़न और दूरी चुनकर तराजू सीधा करो!"),
+        ? T("Which weight will keep the seesaw level?", "डाव्या बाजूइतके योग्य वजन निवडा.", "बाईं तरफ़ के बराबर वज़न चुनो।")
+        : T("Choose a weight and a spot. Keep the seesaw level.", "योग्य वजन आणि अंतर निवडून समतोल साधा!", "वज़न और दूरी चुनकर तराजू सीधा करो!"),
       why: day <= 6
         ? T("Same weight at the same distance keeps the beam flat.", "समान अंतरावर समान वजन ठेवल्यास तराजू सरळ राहतो.", "बराबर दूरी पर बराबर वज़न तराजू सीधा रखता है।")
-        : T("Weight × distance must match on both sides!", "दोन्ही बाजूंचा (वजन × अंतर) समान हवा!", "दोनों तरफ़ (वज़न × दूरी) बराबर हो!"),
+        : T("A lighter weight can balance a heavier one if you move it further out.", "दोन्ही बाजूंचा (वजन × अंतर) समान हवा!", "दोनों तरफ़ (वज़न × दूरी) बराबर हो!"),
       config: day <= 6
-        ? { kind: "miniBalance", leftW: 2 + (day % 3), leftD: 2, optionsW: [1, 2, 3, 4], allowMoveDist: false, emoji: "🍉" }
-        : { kind: "miniBalance", leftW: day >= 9 ? 6 : 4, leftD: 2, optionsW: day >= 9 ? [3, 4, 6] : [2, 4], allowMoveDist: true, emoji: "🎃" },
+        ? { kind: "miniBalance", leftW: day+1, leftD: 2, optionsW: [[1,2,3,4],[1,2,4,3],[2,3,4,5],[3,4,5,6],[4,5,7,6],[5,7,6,8]][day-1], allowMoveDist: false, emoji: "🍉" }
+        : { kind: "miniBalance", leftW: day >= 9 ? 6 : 4, leftD: 2, optionsW: day===10?[3,4]:day===9?[3,4,6]:day===8?[1,2]:[2,4], allowMoveDist: true, emoji: "🎃" },
     },
-    // 7. Tap Trap (Evidence / Claim checking)
-    {
-      id: `d${day}s7`,
-      day,
-      step: 7,
-      difficulty: diff,
-      city: c(6),
-      skill: T("Spot mistakes", "चूक पकडा", "ग़लती पकड़ो"),
-      title: trapData.title,
-      prompt: trapData.prompt,
-      why: trapData.why,
-      config: { kind: "tapTrap", claim: trapData.claim, cards: trapData.cards, note: trapData.note },
-    },
-    // 8. Bag / Bridge / Condense (rotating tactile physics!)
+    {id:`d${day}s7`,day,step:7,difficulty:diff,city:c(6),...evidence(day)},
     day % 3 === 1
-      ? {
-          id: `d${day}s8`,
-          day,
-          step: 8,
-          difficulty: diff,
-          city: c(7),
-          skill: T("Weight limit", "वजनाची मर्यादा", "वज़न की सीमा"),
-          title: T("Pack the trip bag", "सहलीची बॅग भरा", "ट्रिप का बैग भरो"),
-          prompt: day >= 7
-            ? T("Pack ★ items under 1,800 g. Pick only ONE bottle!", "★ वस्तू १८०० ग्रॅमच्या आत घ्या. एकच बाटली!", "★ चीज़ें 1,800 g में रखो। एक ही बोतल!")
-            : T("Pack ★ items under 1,500 g!", "★ वस्तू १५०० ग्रॅमच्या आत घ्या!", "★ चीज़ें 1,500 g में रखो!"),
-          why: T("Swapping a heavy item frees room for what matters.", "जड वस्तू बदलल्यास गरजेच्या वस्तू बसतात.", "भारी चीज़ बदलने से ज़रूरी सामान आ जाता है।"),
-          config: day >= 7
-            ? {
-                kind: "bagLite",
-                limit: 1800,
-                must: [0, 1, 2],
-                swapPair: [3, 4],
-                items: [
-                  { name: T("Lunch", "डबा", "टिफ़िन"), w: 500, emoji: "🍱" },
-                  { name: T("Coat", "रेनकोट", "रेनकोट"), w: 400, emoji: "🧥" },
-                  { name: T("Camera", "कॅमेरा", "कैमरा"), w: 500, emoji: "📷" },
-                  { name: T("Big bottle", "मोठी बाटली", "बड़ी बोतल"), w: 800, emoji: "💧" },
-                  { name: T("Small bottle", "लहान बाटली", "छोटी बोतल"), w: 350, emoji: "🧴" },
-                ],
-              }
-            : {
-                kind: "bagLite",
-                limit: 1500,
-                must: [0, 1],
-                items: [
-                  { name: T("Book", "पुस्तक", "किताब"), w: 500, emoji: "📘" },
-                  { name: T("Water", "पाणी", "पानी"), w: 600, emoji: "💧" },
-                  { name: T("Toy", "खेळणे", "खिलौना"), w: 300, emoji: "🧸" },
-                  { name: T("Bricks", "वीट", "ईंट"), w: 900, emoji: "🧱" },
-                ],
-              },
-        }
+      ? {id:`d${day}s8`,day,step:8,difficulty:diff,city:c(7),...trips[day]}
       : day % 3 === 2
         ? {
             id: `d${day}s8`,
@@ -412,8 +287,8 @@ function buildDay(day: number): OneScreenMission[] {
             difficulty: diff,
             city: c(7),
             skill: T("Strong shapes", "मजबूत आकार", "मज़बूत मोड़"),
-            title: T("Paper bridge test", "कागदाचा पूल", "कागज़ का पुल"),
-            prompt: T(`Fold paper to hold ${day >= 8 ? 6 : 4} ₹5 coins!`, `${day >= 8 ? "६" : "४"} नाणी धरण्यासाठी घडी निवडा!`, `${day >= 8 ? 6 : 4} सिक्के रोकने को कागज़ मोड़ो!`),
+            title: T(`${nm(1).en}’s paper bridge`, "कागदाचा पूल", "कागज़ का पुल"),
+            prompt: T(`Choose a fold. Add ${day >= 8 ? 6 : 4} ₹5 coins without breaking the bridge.`, `${day >= 8 ? "६" : "४"} नाणी धरण्यासाठी घडी निवडा!`, `${day >= 8 ? 6 : 4} सिक्के रोकने को कागज़ मोड़ो!`),
             why: T("Folds make paper stronger without adding weight.", "घड्यांमुळे वजन न वाढता कागद मजबूत होतो.", "मोड़ से बिना वज़न बढ़े कागज़ मज़बूत होता है।"),
             config: { kind: "bridge", targetCoins: day >= 8 ? 6 : 4, maxFlat: 1, maxV: 4, maxAccord: 8 },
           }
@@ -424,10 +299,10 @@ function buildDay(day: number): OneScreenMission[] {
             difficulty: diff,
             city: c(7),
             skill: T("Spot steam", "वाफ ओळखा", "भाप पहचानो"),
-            title: T("Trap the steam", "वाफ अडवा", "भाप बचाओ"),
-            prompt: T("Stop the water escaping — catch 8 drops back!", "पाणी उडण्यापासून थांबवा — ८ थेंब वाचवा!", "पानी उड़ना रोको — 8 बूँदें वापस बचाओ!"),
-            why: T("A lid cools steam back into water drops.", "झाकणामुळे वाफ थंड होऊन परत पाणी बनते.", "ढक्कन से भाप ठंडी होकर वापस पानी बनती है।"),
-            config: { kind: "condense", targetDrops: 8 },
+            title: T(`In ${nm(1).en}’s kitchen`, "वाफ अडवा", "भाप बचाओ"),
+            prompt: day===6?T("Which lid will cool the steam faster?","कोणते झाकण वाफ लवकर थंड करेल?","कौन सा ढक्कन भाप जल्दी ठंडी करेगा?"):day===9?T("Drops form under the lid. Where did the water come from?","झाकणाखाली थेंब जमले. पाणी कुठून आले?","ढक्कन के नीचे बूँदें बनीं। पानी कहाँ से आया?"):T("A cool lid covers the pot. Where will steam turn into drops?", "वाफ वर जाते. थेंब कुठे दिसतील?", "भाप ऊपर जाती है। बूँदें कहाँ दिखेंगी?"),
+            why: T(day===6?"The cold lid takes heat away from the steam faster.":"Water from the pot rises as steam and cools into drops on the lid.", "झाकणामुळे वाफ थंड होऊन परत पाणी बनते.", "ढक्कन से भाप ठंडी होकर वापस पानी बनती है।"),
+            config: { kind: "condense", targetDrops: 8, question:day===6?1:day===9?2:0 },
           },
     // 9. Optics / Circuits / Route clock
     day <= 3
@@ -438,9 +313,9 @@ function buildDay(day: number): OneScreenMission[] {
           difficulty: diff,
           city: c(8),
           skill: T("Light & shadow", "प्रकाश आणि सावली", "रोशनी और परछाई"),
-          title: T("Match the shadow", "सावली जुळवा", "परछाई मिलाओ"),
+          title: T(`${nm(1).en}’s shadow game`, "सावली जुळवा", "परछाई मिलाओ"),
           prompt: T("Slide the light until the shadow hits the yellow bar!", "सावली पिवळ्या खुणेपर्यंत येईल असे सरकवा!", "परछाई पीले निशान तक आने को स्लाइडर हिलाओ!"),
-          why: T("Closer light or lower sun makes shadows bigger.", "जवळचा प्रकाश किंवा खालचा सूर्य सावली मोठी करतो.", "पास की रोशनी से परछाई बड़ी होती है।"),
+          why: T("Watch the top of the shadow. It moves when the light moves.", "जवळचा प्रकाश किंवा खालचा सूर्य सावली मोठी करतो.", "पास की रोशनी से परछाई बड़ी होती है।"),
           config: { kind: "shadowSlide", targetHeight: day === 1 ? 92 : day === 2 ? 70 : 54, tolerance: 10, mode: day === 3 ? "sun" : "torch" },
         }
       : day <= 7
@@ -451,9 +326,9 @@ function buildDay(day: number): OneScreenMission[] {
             difficulty: diff,
             city: c(8),
             skill: T("Bounce light", "प्रकाश वळवा", "रोशनी मोड़ो"),
-            title: T("Light the diya", "दिवा पेटवा", "दीया जलाओ"),
-            prompt: T("Tap blue mirrors to bend the sunbeam to the diya!", "निळे आरसे फिरवून किरण दिव्यापर्यंत न्या!", "नीले शीशे घुमाकर किरण दीये तक पहुँचाओ!"),
-            why: T("Angled mirrors turn light neatly around corners.", "तिरपे आरसे प्रकाश कोपऱ्यावरून वळवतात.", "तिरछे शीशे रोशनी को कोनों से मोड़ते हैं।"),
+            title: T(`${nm(1).en}’s mirrors`, "दिवा पेटवा", "दीया जलाओ"),
+            prompt: T("Turn the blue mirrors. Send the light to the diya.", "निळे आरसे फिरवून किरण दिव्यापर्यंत न्या!", "नीले शीशे घुमाकर किरण दीये तक पहुँचाओ!"),
+            why: T("Each mirror turns the light towards the next square.", "तिरपे आरसे प्रकाश कोपऱ्यावरून वळवतात.", "तिरछे शीशे रोशनी को कोनों से मोड़ते हैं।"),
             config: { kind: "mirror", ...mirrorCfg },
           }
         : day === 8
@@ -464,9 +339,9 @@ function buildDay(day: number): OneScreenMission[] {
               difficulty: diff,
               city: c(8),
               skill: T("Smart route", "हुशार रस्ता", "सही रास्ता"),
-              title: T("Beat the 9:00 AM bell", "९:०० ची घंटा गाठा", "9:00 की घंटी"),
-              prompt: T("Run the clock — which path gets in before 9:00?", "वेळ चालवा — कोणता रस्ता वेळेवर नेईल?", "घड़ी चलाओ — कौन-सा रास्ता समय पर पहुँचाएगा?"),
-              why: T("A shortcut with a locked gate wastes time!", "बंद गेटमुळे छोटा रस्ताही उशीर करतो!", "बंद गेट से छोटा रास्ता भी देर कराता है!"),
+              title: T("On the way to school", "९:०० ची घंटा गाठा", "9:00 की घंटी"),
+              prompt: T("Leave at 8:50. There is a 10 minute wait at the park gate. Which way gets you to school before 9?", "८:५० ला निघा. बागेत १० मिनिटे थांबावे लागेल. ९ आधी कसे पोहोचाल?", "8:50 पर निकलो। पार्क में 10 मिनट रुकना है। 9 से पहले कैसे पहुँचोगे?"),
+              why: T("The park takes 6 + 10 minutes. The main road takes just 9.", "बंद गेटमुळे छोटा रस्ताही उशीर करतो!", "बंद गेट से छोटा रास्ता भी देर कराता है!"),
               config: {
                 kind: "route",
                 startClock: "8:50",
@@ -488,8 +363,8 @@ function buildDay(day: number): OneScreenMission[] {
               difficulty: diff,
               city: c(8),
               skill: T("Circuits", "सर्किट", "सर्किट"),
-              title: T("Keep Bulb 2 glowing", "बल्ब २ चालू ठेवा", "बल्ब 2 जलता रखो"),
-              prompt: T("Remove B1 and pick wiring so B2 stays ON!", "B1 काढा आणि B2 चालू राहील अशी जोडणी निवडा!", "B1 निकालो और B2 जलता रहे ऐसी तार चुनो!"),
+              title: T(`${nm(1).en}’s two bulbs`, "बल्ब २ चालू ठेवा", "बल्ब 2 जलता रखो"),
+              prompt: T(day===9?"Bulb 1 is missing. Which connection lights bulb 2?":"Remove bulb 1. Can you keep bulb 2 on?", "B1 काढा आणि B2 चालू राहील अशी जोडणी निवडा!", "B1 निकालो और B2 जलता रहे ऐसी तार चुनो!"),
               why: T("Parallel wires give every bulb its own loop.", "समांतर जोडणीत प्रत्येक बल्बचा वेगळा मार्ग असतो.", "पैरेलल में हर बल्ब का अलग रास्ता होता है।"),
               config: { kind: "circuit", removedStart: day === 9 },
             },
@@ -502,9 +377,9 @@ function buildDay(day: number): OneScreenMission[] {
           difficulty: diff,
           city: c(9),
           skill: T("Order clues", "क्रम लावा", "क्रम लगाओ"),
-          title: T("Line up the show", "कार्यक्रमाचा क्रम", "प्रोग्राम का क्रम"),
-          prompt: T("Tap all 3 cards in the right order!", "३ कार्ड योग्य क्रमाने टॅप करा!", "तीनों कार्ड सही क्रम में टैप करो!"),
-          why: T("Check each clue together before finalizing.", "सर्व सुचना एकत्र वाचून क्रम लावा.", "सारे इशारे साथ पढ़कर क्रम बनाओ।"),
+          title: T(["The school show","Annual day","The Ganpati programme","A show for grandparents"][day-1], "कार्यक्रमाचा क्रम", "प्रोग्राम का क्रम"),
+          prompt: T("What comes first? Tap all three in order.", "३ कार्ड योग्य क्रमाने टॅप करा!", "तीनों कार्ड सही क्रम में टैप करो!"),
+          why: T(["Song, dance, then drums. The drums follow the dance.","Drums first and dance last leave the song in the middle.","The song goes between the dance and the drums.","The drums go after the song but before the dance."][day-1], "सर्व सुचना एकत्र वाचून क्रम लावा.", "सारे इशारे साथ पढ़कर क्रम बनाओ।"),
           config: {
             kind: "order",
             cards: [
@@ -513,10 +388,12 @@ function buildDay(day: number): OneScreenMission[] {
               { label: T("Song", "गाणे", "गाना"), emoji: "🎤" },
             ],
             clues: [
-              T("Song comes first.", "गाणे सर्वात आधी.", "गाना सबसे पहले।"),
-              T("Drums come right after Dance.", "नृत्यानंतर लगेच ढोल.", "नृत्य के तुरंत बाद ढोल।"),
-            ],
-            answer: [2, 0, 1],
+              [T("Song comes first.","गाणे आधी.","गाना पहले।"),T("Drums come just after Dance.","नृत्यानंतर लगेच ढोल.","नृत्य के तुरंत बाद ढोल।")],
+              [T("Drums come first.","ढोल आधी.","ढोल पहले।"),T("Dance comes last.","नृत्य शेवटी.","नृत्य अंत में।")],
+              [T("Dance comes before Song.","नृत्य गाण्याआधी.","नृत्य गाने से पहले।"),T("Song is just before Drums.","गाण्यानंतर लगेच ढोल.","गाने के तुरंत बाद ढोल।")],
+              [T("Dance is last.","नृत्य शेवटी.","नृत्य अंत में।"),T("Drums come after Song.","ढोल गाण्यानंतर.","ढोल गाने के बाद।")]
+            ][day-1],
+            answer: [[2,0,1],[1,2,0],[0,2,1],[2,1,0]][day-1],
           },
         }
       : day <= 7
@@ -527,8 +404,8 @@ function buildDay(day: number): OneScreenMission[] {
             difficulty: diff,
             city: c(9),
             skill: T("Gear direction", "चक्रांची दिशा", "गीयर की दिशा"),
-            title: gear3 ? T("3-Gear chain", "३ चक्रांची साखळी", "3 गीयर चेन") : T("2-Gear spin", "२ चक्रे फिरवा", "2 गीयर घुमाओ"),
-            prompt: T("Spin G1, then pick which way the LAST gear turns!", "G1 फिरवा आणि शेवटचे चक्र कोणत्या दिशेने फिरेल सांगा!", "G1 घुमाओ, फिर आख़िरी गीयर की दिशा बताओ!"),
+            title: gear3 ? T("3-Gear chain", "३ चक्रांची साखळी", "3 गीयर चेन") : T(`${nm(1).en}’s two wheels`, "२ चक्रे फिरवा", "2 गीयर घुमाओ"),
+            prompt: T("Spin the first wheel. Which way does the last wheel turn?", "G1 फिरवा आणि शेवटचे चक्र कोणत्या दिशेने फिरेल सांगा!", "G1 घुमाओ, फिर आख़िरी गीयर की दिशा बताओ!"),
             why: gear3
               ? T("3 gears go CW → CCW → CW!", "३ चक्रे: उजवी → डावी → उजवी!", "3 गीयर: सीधा → उल्टा → सीधा!")
               : T("Touching gears always spin opposite ways!", "एकमेकांना जोडलेली चक्रे नेहमी उलट फिरतात!", "जुड़े गीयर हमेशा उलटा घूमते हैं!"),
@@ -543,8 +420,8 @@ function buildDay(day: number): OneScreenMission[] {
               city: c(9),
               skill: T("Logic order", "तर्काने क्रम", "तर्क क्रम"),
               title: T("Cricket batting order", "फलंदाजीचा क्रम", "बल्लेबाज़ी क्रम"),
-              prompt: T("Tap all 4 players in the exact order!", "४ खेळाडू योग्य क्रमाने टॅप करा!", "4 खिलाड़ी सही क्रम में टैप करो!"),
-              why: T("Lock the fixed clue first, then fill the rest!", "आधी पक्की सूचना बसवा, मग बाकी भरा!", "पहले पक्की बात बिठाओ, फिर बाक़ी!"),
+              prompt: T("Who bats first? Tap the players in batting order.", "४ खेळाडू योग्य क्रमाने टॅप करा!", "4 खिलाड़ी सही क्रम में टैप करो!"),
+              why: T("Om bats first. Dev goes next so Asha can bat just after Riya.", "आधी पक्की सूचना बसवा, मग बाकी भरा!", "पहले पक्की बात बिठाओ, फिर बाक़ी!"),
               config: {
                 kind: "order",
                 cards: [
@@ -556,7 +433,7 @@ function buildDay(day: number): OneScreenMission[] {
                 clues: [
                   T("Om bats before Riya.", "ओम रियाच्या आधी खेळतो.", "ओम रिया से पहले खेलता है।"),
                   T("Asha bats right after Riya.", "आशा रियाच्या लगेच नंतर.", "आशा रिया के तुरंत बाद।"),
-                  T("Dev is in the middle (slot 2 or 3).", "देव मधोमध (२ किंवा ३).", "देव बीच में (2 या 3)।"),
+                  T("Dev bats second or third.", "देव मधोमध (२ किंवा ३).", "देव बीच में (2 या 3)।"),
                 ],
                 answer: [1, 3, 0, 2],
               },
@@ -568,14 +445,18 @@ function buildDay(day: number): OneScreenMission[] {
               difficulty: diff,
               city: c(9),
               skill: T("Pour & measure", "ओतून मोजा", "डालकर नापो"),
-              title: day === 10 ? T("Measure 4 L", "४ लिटर मोजा", "4 L नापो") : T("Measure 2 L", "२ लिटर मोजा", "2 L नापो"),
+              title: day === 10 ? T("Measure 1 L", "१ लिटर मोजा", "1 L नापो") : T("Measure 2 L", "२ लिटर मोजा", "2 L नापो"),
               prompt: day === 10
-                ? T("Get EXACTLY 4 L using the 5 L and 3 L jugs!", "५ व ३ लिटर भांड्याने बरोबर ४ लिटर आणा!", "5 L और 3 L जग से ठीक 4 L लाओ!")
-                : T("Get EXACTLY 2 L using the 5 L and 3 L jugs!", "५ व ३ लिटर भांड्याने बरोबर २ लिटर आणा!", "5 L और 3 L जग से ठीक 2 L लाओ!"),
-              why: T("Pouring between different sizes reveals hidden amounts!", "वेगळ्या भांड्यात ओतल्यावर अचूक माप मिळते!", "अलग जग में डालने से सही नाप मिलता है!"),
-              config: { kind: "jugs", capA: 5, capB: 3, target: day === 10 ? 4 : 2 },
+                ? T("Leave 1 litre in the small jug. Try pouring two small jugs into the big one.", "५ व ३ लिटर भांड्याने बरोबर १ लिटर आणा!", "5 L और 3 L जग से ठीक 1 L लाओ!")
+                : T("Leave 2 litres in the big jug. Fill it first.", "५ व ३ लिटर भांड्याने बरोबर २ लिटर आणा!", "5 L और 3 L जग से ठीक 2 L लाओ!"),
+              why: T("Pouring stops when one jug is full or the other is empty.", "वेगळ्या भांड्यात ओतल्यावर अचूक माप मिळते!", "अलग जग में डालने से सही नाप मिलता है!"),
+              config: { kind: "jugs", capA: 5, capB: 3, target: day === 10 ? 1 : 2 },
             },
   ];
+  // Alternate the opening activity. Stable URLs use the visible position.
+  const first=[7,4,3,6,2,1,7,9,6,4][day-1]
+  const order=[first,...Array.from({length:10},(_,i)=>(i*3+day)%10).filter(i=>i!==first)]
+  return order.map((index,i)=>({...deck[index],step:i+1,id:`d${day}s${i+1}`}))
 }
 
 export const days1to10: OneScreenMission[] = Array.from({ length: 10 }, (_, i) => buildDay(i + 1)).flat();

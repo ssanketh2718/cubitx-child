@@ -502,3 +502,61 @@
 @media (max-width: 390px) {
   .studio.studio .cxLabGrid { grid-template-columns: 1fr; }
 }
+
+.cxLabsPage .cxClue {background:#fff3ce;border-radius:12px;padding:9px 12px;color:#644313;font-size:15px;font-weight:750;line-height:1.32}
+.cxLabsPage .cxOptions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cxLabsPage .cxOptions.facts {grid-template-columns:1fr}
+.cxOptions button,.cxCheck button {min-height:44px;padding:6px;border-radius:13px;font-size:15px;font-weight:750;background:white;color:#1a2a48;border:2px solid #d9e0ef;cursor:pointer;line-height:1.22}
+.cxOptions button b {display:block;font-size:14px;color:#4b5283;margin-top:2px}
+.cxOptions button[aria-pressed=true] {background:#e2faf2;border-color:#148461;color:#0a5948}
+.cxCheck{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;color:#243056}
+.cxCheck button{margin-left:auto;padding:7px 16px;background:#4338ca;border-color:#4338ca;color:#fff}
+.cxCheck button:disabled{opacity:.55}
+.cxLabsPage .osHeroObj svg{max-width:94px}
+.cxLabsPage .osTriRow svg{max-width:90px}
+.cxLabsPage .osStage svg{max-height:198px}
+.cxLabsPage .osRoad{max-width:245px}
+.cxLabsPage .osCard button{flex-wrap:wrap;gap:3px;min-height:40px}
+.cxLabsPage .osCardMain .cxAhaBox{padding:8px 12px;margin:8px 0;font-size:14px}
+.cxLabsPage .osCardMain .cxAhaBox p{font-size:14px;margin:0;line-height:1.3}
+@media(max-width:540px){
+ .cxLabsPage{padding:6px 0 12px}
+ .cxLabsPage .osCardMain{padding:12px;border-radius:18px}
+ .cxLabsPage .osOnePrompt{font-size:15px;margin-bottom:7px}
+ .cxLabsPage .osStage{gap:7px;padding:8px}
+ .cxLabsPage .cxOptions button{font-size:14px}
+ .cxLabsPage .cxLabsTop{gap:4px;margin-bottom:5px}
+ .cxLabsPage .cxLangSwitch button{padding:6px 8px}
+ .cxLabsPage .cxLabFoot{margin-top:6px}
+}
+.studio:has(.osCardMain)>header{display:none}
+.studio:has(.osCardMain)>main{padding-top:6px}
+.studio .cxLabsPage .cxOptions button {display:block;min-height:46px;font-size:15px;line-height:1.24;text-align:center;padding:5px}
+.studio .cxLabsPage .cxOptions button b{white-space:nowrap;display:block;font-size:14px}
+.studio .cxLabsPage .osOnePrompt{font-size:16px;line-height:1.32;margin:4px 0 9px}
+.studio .cxLabsPage .osCardMain h2{line-height:1.25;font-size:21px}
+.studio .cxLabsPage .cxLangSwitch button{padding:5px 7px;font-size:13px;min-height:36px}
+.studio .cxLabsPage .cxLabsTop{margin-bottom:6px}
+.studio .cxLabsPage .cxLabsTop>div{gap:4px!important}
+.studio .cxLabsPage .cxLabsTop button{min-height:38px;padding:5px}
+.studio .cxLabsPage .cxCheck button{font-size:15px;min-height:42px}
+.studio .cxLabsPage .cxLabFoot{margin-top:6px}
+.studio .cxLabsPage .cxLabFoot button{font-size:15px;min-height:42px;padding:8px 12px}
+.studio .cxLabsPage .osStage button{overflow-wrap:break-word;min-width:0}
+.studio .cxLabsPage .osStage{grid-template-columns:minmax(0,1fr)}
+.studio .cxLabsPage .osCard button{padding:7px 5px;font-size:14px}
+.studio .cxLabsPage .osBtnRow button{padding:6px 10px;min-height:40px;font-size:14px}
+.studio .cxLabsPage .osPill{font-size:14px;line-height:1.25}
+.studio .cxLabsPage .osStage .osTrapGrid button{font-size:14px;padding:6px}
+.studio .cxLabsPage .osStage .osTrapGrid button span{line-height:1.25}
+.studio.kidSpace:has(.osCardMain)>header{display:none!important}
+.studio .cxLabsPage .osPair{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.studio .cxLabsPage .osCard button {display:grid;gap:0;text-align:left;line-height:1.15;min-height:48px}
+.studio .cxLabsPage .osCard button b {font-size:14px}
+.studio .cxLabsPage .osCard {gap:5px;padding:6px}
+.studio .cxLabsPage .osFruitBox{font-size:20px;line-height:1.12;gap:2px}
+.studio .cxLabsPage .cxAhaBox strong{display:none}
+.studio .cxLabsPage .osCard button {width:100%;justify-content:stretch}
+.studio .cxLabsPage [inert] .osPill.good{display:none}
+.studio .cxLabsPage .osStage .osFruitBox span{font-size:20px;line-height:1.15}
+.studio .cxLabsPage .osStage .osFruitBox{max-height:none}

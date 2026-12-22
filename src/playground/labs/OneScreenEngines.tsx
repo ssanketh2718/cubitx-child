@@ -1,3 +1,4 @@
+import {decision} from "./stories"
 import { useState, useEffect } from "react";
 import type { Lang, OneScreenConfig, TriText } from "./oneScreenTypes";
 
@@ -10,11 +11,11 @@ const L = {
   good: { en: "Nice! You got it.", mr: "छान! बरोबर आहे.", hi: "बढ़िया! बिल्कुल सही।" },
   leftOver: { en: "left over!", mr: "शिल्लक!", hi: "बचे!" },
   equalRows: { en: "No leftovers — equal!", mr: "शिल्लक नाही — समान!", hi: "कुछ नहीं बचा — बराबर!" },
-  noneFit: { en: "No equal rows fit", mr: "समान ओळी बसत नाहीत", hi: "बराबर कतार नहीं बनती" },
-  noFitRight: { en: "Exact! This number cannot split evenly.", mr: "बरोबर! ही संख्या समान वाटता येत नाही.", hi: "सही! यह संख्या बराबर नहीं बँटती।" },
-  checkRest: { en: "Check all sizes first!", mr: "आधी सर्व आकार तपासा!", hi: "पहले सारे आकार जाँचो!" },
-  sameNow: { en: "All match! Only the right thing differs.", mr: "सर्व जुळते! योग्य गोष्ट वेगळी आहे.", hi: "सब बराबर! सही चीज़ अलग है।" },
-  tooMany: { en: "More than one thing is different — make the others match!", mr: "एकापेक्षा जास्त फरक आहेत — बाकी समान करा!", hi: "एक से ज़्यादा फ़र्क़ हैं — बाक़ी बराबर करो!" },
+  noneFit: { en: "None of these", mr: "समान ओळी बसत नाहीत", hi: "बराबर कतार नहीं बनती" },
+  noFitRight: { en: "Each of these rows leaves some out.", mr: "बरोबर! ही संख्या समान वाटता येत नाही.", hi: "सही! यह संख्या बराबर नहीं बँटती।" },
+  checkRest: { en: "Try each number first.", mr: "आधी सर्व आकार तपासा!", hi: "पहले सारे आकार जाँचो!" },
+  sameNow: { en: "Only one row is different.", mr: "सर्व जुळते! योग्य गोष्ट वेगळी आहे.", hi: "सब बराबर! सही चीज़ अलग है।" },
+  tooMany: { en: "Keep the row named above different. Match the rest.", mr: "एकापेक्षा जास्त फरक आहेत — बाकी समान करा!", hi: "एक से ज़्यादा फ़र्क़ हैं — बाक़ी बराबर करो!" },
   noDiff: { en: "Both look identical — change just one!", mr: "दोन्ही सारखेच आहेत — एक बदला!", hi: "दोनों एक जैसे हैं — एक बदलो!" },
   rotate: { en: "Turn box", mr: "खोका फिरवा", hi: "डिब्बा घुमाओ" },
   seenBy: { en: "Who sees this face?", mr: "ही बाजू कोणाला दिसते?", hi: "यह हिस्सा किसे दिखता है?" },
@@ -36,7 +37,7 @@ const L = {
   removeB1: { en: "Remove B1", mr: "B1 काढा", hi: "B1 निकालो" },
   putB1: { en: "Put B1 back", mr: "B1 लावा", hi: "B1 लगाओ" },
   startClock: { en: "Start clock ▶", mr: "वेळ सुरू ▶", hi: "घड़ी चलाओ ▶" },
-  runTest: { en: "Run Test ▶", mr: "चाचणी करा ▶", hi: "टेस्ट चलाओ ▶" },
+  runTest: { en: "Check", mr: "चाचणी करा ▶", hi: "टेस्ट चलाओ ▶" },
   tooHeavy: { en: "Too heavy!", mr: "जास्त वजन!", hi: "ज़्यादा वज़न!" },
   pickNeed: { en: "Remember to pack the marked items!", mr: "खूण केलेल्या वस्तू घ्या!", hi: "निशान वाली चीज़ें रखो!" },
   oneBottle: { en: "Pick only ONE bottle.", mr: "फक्त एकच बाटली घ्या.", hi: "सिर्फ़ एक बोतल चुनो।" },
@@ -101,7 +102,7 @@ function ShadowMatch({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { k
             <button
               key={i}
               type="button"
-              className={`osShadowBtn ${hit && isOk ? "good" : wrong === i ? "bad" : ""}`}
+              aria-label={String(i+1)} className={`osShadowBtn ${hit && isOk ? "good" : wrong === i ? "bad" : ""}`}
               onClick={() => pick(i)}
             >
               <svg viewBox="0 0 100 100" width="76" height="76">{drawShape(cfg.shape, "#1e293b", m)}</svg>
@@ -136,7 +137,7 @@ function ShareEqual({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { ki
 
   const sayNone = () => {
     if (hasFit) {
-      setMsg({ ok: false, text: t(L.tryAgain, lang) });
+      setMsg({ ok: false, text: t(L.checkRest, lang) });
     } else if (cfg.options.some((n) => !tried.includes(n))) {
       setMsg({ ok: false, text: t(L.checkRest, lang) });
     } else {
@@ -279,7 +280,7 @@ function RoadTile({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
       setSeq(seq.slice(0, -1));
       return;
     }
-    if (!adj(last, idx) || seq.includes(idx)) return;
+    if (!adj(last, idx) || seq.includes(idx)) {setMsg({ok:false,text:t({en:"Tap a square next to the bus. No diagonal moves.",mr:"बसच्या शेजारी टॅप कर. तिरके नको.",hi:"बस के पास वाला खाना चुनो। तिरछा नहीं।"},lang)});return;}
     const next = [...seq, idx];
     setSeq(next);
     if (idx === cfg.end) {
@@ -305,7 +306,7 @@ function RoadTile({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
             <button
               key={i}
               type="button"
-              disabled={isBlock}
+              aria-label={String(i+1)} disabled={isBlock}
               className={`${isBlock ? "block" : ""} ${isIn ? "in" : ""} ${isLast ? "head" : ""}`}
               onClick={() => tap(i)}
             >
@@ -316,7 +317,7 @@ function RoadTile({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
       </div>
       <div className="osBtnRow">
         <button type="button" onClick={() => { setSeq([cfg.start]); setMsg(null); }}>{t(L.clear, lang)}</button>
-        <span className="osCount">{seq.length - 1} / {cfg.maxSteps}</span>
+        <span className="osCount">{t({en:"Steps",mr:"पावले",hi:"कदम"},lang)} {seq.length - 1} / {cfg.maxSteps}</span>
       </div>
       {msg && <div className={`osPill ${msg.ok ? "good" : "bad"}`}>{msg.text}</div>}
     </div>
@@ -324,54 +325,46 @@ function RoadTile({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
 }
 
 /* ---------- 5. PERSPECTIVE BOX (Who is right?) ---------- */
-function ViewBox({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "viewBox" }>; lang: Lang; onSolve: () => void }) {
-  const [rot, setRot] = useState(0); // 0 = left color, 1 = both, 2 = right color, 3 = both
-  const [wrong, setWrong] = useState(false);
-  const current = rot % 4 === 0 ? "left" : rot % 4 === 2 ? "right" : "both";
-  const answer = (who: "left" | "right" | "both") => {
-    if (who === cfg.targetView) {
-      setWrong(false);
-      onSolve();
-    } else setWrong(true);
-  };
-  return (
-    <div className="osStage">
-      <svg viewBox="0 0 360 120" role="img" aria-label="Painted box view">
-        <rect width="360" height="120" rx="14" fill="#f1f5f9" />
-        <text x="38" y="66" textAnchor="middle" fill="#334155" fontSize="13" fontWeight="800">{t(cfg.leftName, lang)}</text>
-        <text x="322" y="66" textAnchor="middle" fill="#334155" fontSize="13" fontWeight="800">{t(cfg.rightName, lang)}</text>
-        {/* Box rotated */}
-        {current === "left" ? (
-          <rect x="135" y="25" width="90" height="70" rx="12" fill={cfg.leftColor} stroke="#1e293b" strokeWidth="3" />
-        ) : current === "right" ? (
-          <rect x="135" y="25" width="90" height="70" rx="12" fill={cfg.rightColor} stroke="#1e293b" strokeWidth="3" />
-        ) : (
-          <g>
-            <rect x="125" y="25" width="55" height="70" rx="6" fill={cfg.leftColor} stroke="#1e293b" strokeWidth="3" />
-            <rect x="180" y="25" width="55" height="70" rx="6" fill={cfg.rightColor} stroke="#1e293b" strokeWidth="3" />
-          </g>
-        )}
-      </svg>
-      <div className="osBtnRow">
-        <button type="button" onClick={() => setRot((x) => x + 1)}>↻ {t(L.rotate, lang)}</button>
-      </div>
-      <div className="osSmallPrompt">{t(L.seenBy, lang)}</div>
-      <div className="osBtnRow">
-        <button type="button" onClick={() => answer("left")}>{t(cfg.leftName, lang)}</button>
-        <button type="button" onClick={() => answer("right")}>{t(cfg.rightName, lang)}</button>
-        <button type="button" onClick={() => answer("both")}>{t(L.bothSee, lang)}</button>
-      </div>
-      {wrong && <div className="osPill bad">{t(L.tryAgain, lang)}</div>}
+function Choose({cfg,lang,onSolve}:{cfg:Extract<OneScreenConfig,{kind:"shop"|"bagLite"|"evidence"}>,lang:Lang,onSolve:()=>void}){
+  const [ids,select]=useState<number[]>([])
+  const [checked,setChecked]=useState(false)
+  const say=(en:string,mr:string,hi:string)=>({en,mr,hi}[lang])
+  const result=decision(cfg,ids)
+  const bag=cfg.kind==="bagLite"?cfg:null
+  const shop=cfg.kind==="shop"?cfg:null
+  const options=cfg.kind==="bagLite"?cfg.items.map(item=>item.emoji+' '+t(item.name,lang)):cfg.kind==="shop"?cfg.icons:cfg.choices
+  const amount=ids.reduce((sum,i)=>sum+(bag?.items[i].w??shop?.prices[i]??0),0)
+  const message={
+    invalid:"",ok:"",
+    bottle:say("Take just one bottle.","एकच बाटली घे.","एक ही बोतल रखो।"),
+    heavy:say("Too heavy. What can you leave out or change?","वजन जास्त आहे. काय बदलता येईल?","वज़न ज़्यादा है। क्या बदल सकते हो?"),
+    missing:say("Something is missing. Read the list again.","काहीतरी राहिले. यादी पुन्हा पाहा.","कुछ छूट गया। सूची फिर देखो।"),
+    extra:say("Is everything in the bag needed?","सगळ्या वस्तू हव्यात का?","क्या सब चीज़ें चाहिए?"),
+    pair:say("Pick two items.","दोन वस्तू घे.","दो चीज़ें चुनो।"),
+    over:say("Too much. Swap one for a cheaper one.","एक स्वस्त वस्तू घे.","एक सस्ती चीज़ चुनो।"),
+    under:say("A little short. Try a costlier item.","जरा जास्त किंमतीची वस्तू घे.","थोड़ी महँगी चीज़ चुनो।"),
+    look:say("Check the numbers against the question.","प्रश्न आणि आकडे पुन्हा पाहा.","सवाल और अंक फिर देखो।")
+  }
+  return <div className="osStage">
+    {bag&&<div className="cxClue">{t(bag.fact,lang)}</div>}
+    <div className={'cxOptions '+(cfg.kind==='evidence'?'facts':'')}>
+    {options.map((label,i)=><button key={i} type="button" aria-pressed={ids.includes(i)} onClick={()=>{
+      setChecked(false)
+      select(ids.includes(i)?ids.filter(x=>x!==i):cfg.kind==='evidence'?[i]:[...ids,i])
+    }}>{ids.includes(i)?'✓ ':''}{label}{bag?<b>{bag.items[i].w} g</b>:shop?<b>₹{shop.prices[i]}</b>:null}</button>)}
     </div>
-  );
+    <div className="cxCheck">
+    {bag?<span>{say('Bag','बॅग','बैग')} <b>{amount} g</b> / {bag.limit.toLocaleString('en-IN')} g {bag.limit===2000?'(2 kg)':''}</span>:shop?<span>{ids.map(i=>'₹'+shop.prices[i]).join(' + ')}{ids.length>1?' = ₹'+amount:''}</span>:null}
+    <button type="button" disabled={!ids.length} onClick={()=>{setChecked(true);if(result==='ok')onSolve()}}>{t(L.check,lang)}</button>
+    </div>
+    {checked&&result!=='ok'&&<div role="status" className="osPill">{message[result]}</div>}
+  </div>
 }
-
-/* ---------- 6. MINI BALANCE ---------- */
-function MiniBalance({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "miniBalance" }>; onSolve: () => void }) {
+function MiniBalance({ cfg, lang, onSolve }: { lang:Lang; cfg: Extract<OneScreenConfig, { kind: "miniBalance" }>; onSolve: () => void }) {
   const [rw, setRw] = useState(cfg.optionsW[0]);
   const [rd, setRd] = useState(cfg.allowMoveDist ? 1 : cfg.leftD);
   const diff = rw * rd - cfg.leftW * cfg.leftD;
-  const angle = Math.max(-18, Math.min(18, diff * 3.2));
+  const angle = Math.max(-12, Math.min(12, diff * 3.2));
   const ok = diff === 0;
   useEffect(() => {
     if (ok) onSolve();
@@ -382,7 +375,7 @@ function MiniBalance({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "
       <svg viewBox="0 0 420 148" role="img" aria-label="Balance beam">
         <rect width="420" height="148" rx="14" fill="#f8fafc" />
         <polygon points="210,88 188,132 232,132" fill="#334155" />
-        <g transform={`translate(210, 88) rotate(${angle})`} style={{ transition: "transform 0.28s cubic-bezier(.34,1.56,.64,1)" }}>
+        <g transform={`translate(210, 84) rotate(${angle})`} style={{ transition: "transform 0.28s cubic-bezier(.34,1.56,.64,1)" }}>
           <rect x="-170" y="-5" width="340" height="10" rx="5" fill={ok ? "#10b981" : "#4f46e5"} />
           {[-4, -3, -2, -1, 1, 2, 3, 4].map((s) => (
             <circle key={s} cx={s * 38} cy="0" r="3" fill="#fff" />
@@ -402,96 +395,14 @@ function MiniBalance({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "
           <button key={w} type="button" aria-pressed={rw === w} onClick={() => setRw(w)}>{w} kg</button>
         ))}
         {cfg.allowMoveDist && [1, 2, 3, 4].map((d) => (
-          <button key={d} type="button" className="alt" aria-pressed={rd === d} onClick={() => setRd(d)}>@{d}</button>
+          <button key={d} type="button" className="alt" aria-pressed={rd === d} onClick={() => setRd(d)}>{t({en:"Spot",mr:"जागा",hi:"जगह"},lang)} {d}</button>
         ))}
       </div>
     </div>
   );
 }
 
-/* ---------- 7. TAP TRAP (Diary / Survey / Bus / AI Bill) ---------- */
-function TapTrap({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "tapTrap" }>; lang: Lang; onSolve: () => void }) {
-  const [open, setOpen] = useState<number[]>([]);
-  const [caught, setCaught] = useState(false);
-  const tap = (i: number) => {
-    if (!open.includes(i)) setOpen([...open, i]);
-    if (cfg.cards[i].catch) {
-      setCaught(true);
-      onSolve();
-    }
-  };
-  return (
-    <div className="osStage">
-      <div className="osClaimBox">“{t(cfg.claim, lang)}”</div>
-      <div className="osTrapGrid">
-        {cfg.cards.map((c, i) => {
-          const isOpen = open.includes(i);
-          return (
-            <button key={i} type="button" className={isOpen ? (c.catch ? "catch" : "ok") : ""} onClick={() => tap(i)}>
-              <span>{t(c.top, lang)}</span>
-              <b>{isOpen ? t(c.reveal, lang) : "?"}</b>
-            </button>
-          );
-        })}
-      </div>
-      {caught ? (
-        <div className="osPill good">{t(cfg.note, lang)}</div>
-      ) : open.length > 0 ? (
-        <div className="osPill">{t(L.keepChecking, lang)}</div>
-      ) : null}
-    </div>
-  );
-}
 
-/* ---------- 8. BAG LITE (Weight constraints) ---------- */
-function BagLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "bagLite" }>; lang: Lang; onSolve: () => void }) {
-  const [sel, setSel] = useState<number[]>([]);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const mass = sel.reduce((s, i) => s + cfg.items[i].w, 0);
-  const toggle = (i: number) => {
-    setMsg(null);
-    setSel((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
-  };
-  const check = () => {
-    if (cfg.swapPair && sel.includes(cfg.swapPair[0]) && sel.includes(cfg.swapPair[1])) {
-      setMsg({ ok: false, text: t(L.oneBottle, lang) });
-    } else if (cfg.must.some((m) => !sel.includes(m))) {
-      setMsg({ ok: false, text: t(L.pickNeed, lang) });
-    } else if (cfg.swapPair && !sel.includes(cfg.swapPair[0]) && !sel.includes(cfg.swapPair[1])) {
-      setMsg({ ok: false, text: t(L.pickNeed, lang) });
-    } else if (mass > cfg.limit) {
-      setMsg({ ok: false, text: `${t(L.tooHeavy, lang)} (${mass} / ${cfg.limit} g)` });
-    } else {
-      setMsg({ ok: true, text: `${mass} / ${cfg.limit} g ✓` });
-      onSolve();
-    }
-  };
-  return (
-    <div className="osStage">
-      <div className="osBarWrap">
-        <div className="osBarTrack">
-          <div className="osBarFill" style={{ width: `${Math.min(100, (mass / cfg.limit) * 100)}%`, background: mass > cfg.limit ? "#dc2626" : "#0e9f6e" }} />
-        </div>
-        <b>{mass} / {cfg.limit} g</b>
-      </div>
-      <div className="osTrapGrid">
-        {cfg.items.map((item, i) => (
-          <button key={i} type="button" aria-pressed={sel.includes(i)} onClick={() => toggle(i)}>
-            <span style={{ fontSize: 22 }}>{item.emoji}</span>
-            <span>{t(item.name, lang)}{cfg.must.includes(i) ? " ★" : ""}</span>
-            <b>{item.w} g</b>
-          </button>
-        ))}
-      </div>
-      <div className="osBtnRow">
-        <button type="button" className="go" onClick={check}>{t(L.check, lang)}</button>
-      </div>
-      {msg && <div className={`osPill ${msg.ok ? "good" : "bad"}`}>{msg.text}</div>}
-    </div>
-  );
-}
-
-/* ---------- 9. BRIDGE ---------- */
 function BridgeLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "bridge" }>; lang: Lang; onSolve: () => void }) {
   const [fold, setFold] = useState<"flat" | "v" | "accord">("flat");
   const [coins, setCoins] = useState(0);
@@ -532,7 +443,7 @@ function BridgeLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { ki
 
 /* ---------- 10. SHADOW SLIDER ---------- */
 function ShadowSlide({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "shadowSlide" }>; onSolve: () => void }) {
-  const [pos, setPos] = useState(cfg.mode === "torch" ? 25 : 75);
+  const [pos, setPos] = useState(cfg.mode === "torch" ? 85 : 15);
   const sh = Math.round(126 - pos * 0.85);
   const hit = Math.abs(sh - cfg.targetHeight) <= cfg.tolerance;
   useEffect(() => { if (hit) onSolve(); }, [hit, onSolve]);
@@ -543,12 +454,12 @@ function ShadowSlide({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "
         <rect x="380" y="14" width="12" height="120" rx="4" fill="#cbd5e1" />
         <rect x="373" y={134 - cfg.targetHeight - cfg.tolerance} width="8" height={cfg.tolerance * 2} rx="3" fill={hit ? "#10b981" : "#facc15"} />
         <rect x="380" y={134 - sh} width="12" height={sh} fill={hit ? "#34d399" : "#1e293b"} stroke="#fff" strokeWidth="1.5" />
-        <circle cx={42 + pos * 1.3} cy={cfg.mode === "torch" ? 104 : 134 - pos * 1.05} r="13" fill="#fde047" />
+        <circle cx={180 - pos * 1.3} cy={cfg.mode === "torch" ? 104 : 134 - pos * 1.05} r="13" fill="#fde047" />
         <rect x="218" y="84" width="10" height="50" rx="4" fill="#38bdf8" />
         <text x="20" y="24" fill="#fff" fontSize="12" fontWeight="800">{sh} / {cfg.targetHeight}</text>
       </svg>
       <div className="osBtnRow">
-        <input type="range" min={8} max={92} value={pos} onChange={(e) => setPos(Number(e.target.value))} style={{ width: "min(100%, 300px)", accentColor: "#4f46e5" }} />
+        <input aria-label="Light" type="range" min={8} max={92} value={pos} onChange={(e) => setPos(Number(e.target.value))} style={{ width: "min(100%, 300px)", accentColor: "#4f46e5" }} />
       </div>
     </div>
   );
@@ -558,7 +469,7 @@ function ShadowSlide({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "
 function JugsLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "jugs" }>; lang: Lang; onSolve: () => void }) {
   const [a, setA] = useState(0);
   const [b, setB] = useState(0);
-  useEffect(() => { if (a === cfg.target || b === cfg.target) onSolve(); }, [a, b, cfg.target, onSolve]);
+  useEffect(() => { if ((cfg.target===1?b:a) === cfg.target) onSolve(); }, [a, b, cfg.target, onSolve]);
   return (
     <div className="osStage">
       <svg viewBox="0 0 380 135">
@@ -577,8 +488,8 @@ function JugsLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
       <div className="osBtnRow">
         <button type="button" onClick={() => setA(cfg.capA)}>{t(L.fill, lang)} A</button>
         <button type="button" onClick={() => setB(cfg.capB)}>{t(L.fill, lang)} B</button>
-        <button type="button" className="alt" onClick={() => { const m = Math.min(a, cfg.capB - b); setA(a - m); setB(b + m); }}>A → B</button>
-        <button type="button" className="alt" onClick={() => { const m = Math.min(b, cfg.capA - a); setB(b - m); setA(a + m); }}>B → A</button>
+        <button type="button" className="alt" onClick={() => { const m = Math.min(a, cfg.capB - b); setA(a - m); setB(b + m); }}>{t({en:"Pour",mr:"ओत",hi:"डालो"},lang)} A → B</button>
+        <button type="button" className="alt" onClick={() => { const m = Math.min(b, cfg.capA - a); setB(b - m); setA(a + m); }}>{t({en:"Pour",mr:"ओत",hi:"डालो"},lang)} B → A</button>
         <button type="button" onClick={() => setA(0)}>{t(L.empty, lang)} A</button>
         <button type="button" onClick={() => setB(0)}>{t(L.empty, lang)} B</button>
       </div>
@@ -588,14 +499,20 @@ function JugsLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
 
 /* ---------- 12. CONDENSE ---------- */
 function CondenseLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "condense" }>; lang: Lang; onSolve: () => void }) {
+  const choices=[
+    [{en:"Under the lid",mr:"झाकणाखाली",hi:"ढक्कन के नीचे"},{en:"Under the pot",mr:"भांड्याखाली",hi:"बर्तन के नीचे"},{en:"In the flame",mr:"ज्वालेत",hi:"लौ में"}],
+    [{en:"A hot lid",mr:"गरम झाकण",hi:"गरम ढक्कन"},{en:"A cold lid",mr:"थंड झाकण",hi:"ठंडा ढक्कन"}],
+    [{en:"The flame",mr:"ज्वाला",hi:"लौ"},{en:"The metal",mr:"धातू",hi:"धातु"},{en:"Water in the pot",mr:"भांड्यातील पाणी",hi:"बर्तन का पानी"}]
+  ][cfg.question]
+  const [guess,guessAt]=useState("")
   const [lid, setLid] = useState(false);
   const [drops, setDrops] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => {
-      if (lid) setDrops((d) => { const n = d + 2; if (n >= cfg.targetDrops) onSolve(); return n; });
-    }, 550);
+    if(drops>=cfg.targetDrops){onSolve();return}
+    if(!lid)return
+    const id = window.setInterval(()=>setDrops(d=>d+2),350);
     return () => window.clearInterval(id);
-  }, [lid, cfg.targetDrops, onSolve]);
+  }, [lid, drops, cfg.targetDrops, onSolve]);
   return (
     <div className="osStage">
       <svg viewBox="0 0 360 130">
@@ -603,6 +520,7 @@ function CondenseLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { 
         <rect x="115" y="54" width="130" height="52" rx="10" fill="#64748b" />
         <rect x="122" y="68" width="116" height="32" rx="6" fill="#38bdf8" />
         <ellipse cx="180" cy="116" rx="34" ry="8" fill="#f97316" />
+        {lid && Array.from({length:drops},(_,i)=><circle key={i} cx={127+i*15} cy={60} r={4} fill="#0284c7"/>)}
         {lid ? (
           <rect x="108" y="42" width="144" height="13" rx="6" fill="#1e293b" />
         ) : (
@@ -611,9 +529,8 @@ function CondenseLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { 
         <text x="180" y="24" textAnchor="middle" fill="#0369a1" fontSize="13" fontWeight="900">💧 {drops} / {cfg.targetDrops}</text>
       </svg>
       <div className="osBtnRow">
-        <button type="button" className={lid ? "go" : ""} aria-pressed={lid} onClick={() => setLid((v) => !v)}>
-          {t(lid ? L.lidOn : L.lidOff, lang)}
-        </button>
+        {choices.map((place,i)=><button key={place.en} type="button" aria-pressed={guess===place.en} onClick={()=>{guessAt(place.en);setLid(i===cfg.question)}}>{t(place,lang)}</button>)}
+        {guess&&!lid&&<span>{t({en:"Think about what happens when steam cools.",mr:"वाफ थंड झाली की काय होते?",hi:"भाप ठंडी होने पर क्या होता है?"},lang)}</span>}
       </div>
     </div>
   );
@@ -671,7 +588,7 @@ function MirrorLite({ cfg, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "m
 function GearLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind: "gear" }>; lang: Lang; onSolve: () => void }) {
   const [rot, setRot] = useState(0);
   const [wrong, setWrong] = useState(false);
-  const xs = cfg.teeth.length === 2 ? [130, 270] : [90, 200, 310];
+  const xs = cfg.teeth.length === 2 ? [164,236] : [128,200,272];
   const answer = (d: "CW" | "CCW") => {
     if (d === cfg.askDir) { setWrong(false); onSolve(); }
     else setWrong(true);
@@ -681,7 +598,7 @@ function GearLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
       <svg viewBox="0 0 400 130">
         <rect width="400" height="130" rx="14" fill="#f1f5f9" />
         {cfg.teeth.map((th, i) => {
-          const r = 18 + th * 2;
+          const r = th * 4;
           return (
             <g key={i} transform={`translate(${xs[i]}, 65)`}>
               <g transform={`rotate(${rot * (i % 2 ? -1 : 1) * (cfg.teeth[0] / th)})`} style={{ transition: "transform 0.5s" }}>
@@ -694,9 +611,9 @@ function GearLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kind
         })}
       </svg>
       <div className="osBtnRow">
-        <button type="button" className="alt" onClick={() => setRot((x) => x + 180)}>{t(L.spin, lang)}</button>
-        <button type="button" onClick={() => answer("CW")}>{t(L.cw, lang)}</button>
-        <button type="button" onClick={() => answer("CCW")}>{t(L.ccw, lang)}</button>
+        <button type="button" className="alt" onClick={() => setRot((x) => x + 60)}>{t(L.spin, lang)}</button>
+        <button type="button" disabled={!rot} onClick={() => answer("CW")}>{t(L.cw, lang)}</button>
+        <button type="button" disabled={!rot} onClick={() => answer("CCW")}>{t(L.ccw, lang)}</button>
       </div>
       {wrong && <div className="osPill bad">{t(L.tryAgain, lang)}</div>}
     </div>
@@ -785,7 +702,7 @@ function RouteLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kin
       setP((v) => {
         if (v >= 100) {
           setRun(false);
-          if (pick === cfg.best) onSolve();
+          
           return 100;
         }
         return v + 12.5;
@@ -793,6 +710,7 @@ function RouteLite({ cfg, lang, onSolve }: { cfg: Extract<OneScreenConfig, { kin
     }, 120);
     return () => window.clearInterval(id);
   }, [run, pick, cfg.best, onSolve]);
+  useEffect(()=>{if(p===100&&pick===cfg.best)onSolve()},[p,pick,cfg.best,onSolve])
   const mins = pick === "short" ? Math.round((p / 100) * cfg.shortTotal) : Math.round((p / 100) * cfg.safeWalk);
   return (
     <div className="osStage">
@@ -819,10 +737,10 @@ export function OneScreenEngine({ cfg, lang, onSolve }: { cfg: OneScreenConfig; 
     case "shareEqual": return <ShareEqual cfg={cfg} lang={lang} onSolve={onSolve} />;
     case "spotDiff": return <SpotDiff cfg={cfg} lang={lang} onSolve={onSolve} />;
     case "roadTile": return <RoadTile cfg={cfg} lang={lang} onSolve={onSolve} />;
-    case "viewBox": return <ViewBox cfg={cfg} lang={lang} onSolve={onSolve} />;
-    case "miniBalance": return <MiniBalance cfg={cfg} onSolve={onSolve} />;
-    case "tapTrap": return <TapTrap cfg={cfg} lang={lang} onSolve={onSolve} />;
-    case "bagLite": return <BagLite cfg={cfg} lang={lang} onSolve={onSolve} />;
+    case "bagLite":
+    case "evidence":
+    case "shop": return <Choose cfg={cfg} lang={lang} onSolve={onSolve} />;
+    case "miniBalance": return <MiniBalance lang={lang} cfg={cfg} onSolve={onSolve} />;
     case "bridge": return <BridgeLite cfg={cfg} lang={lang} onSolve={onSolve} />;
     case "shadowSlide": return <ShadowSlide cfg={cfg} onSolve={onSolve} />;
     case "jugs": return <JugsLite cfg={cfg} lang={lang} onSolve={onSolve} />;

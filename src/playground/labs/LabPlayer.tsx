@@ -1,21 +1,21 @@
 import { useState, useCallback, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Check, Volume2, VolumeX, ArrowRight, Sparkles } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Check, Volume2, VolumeX, Sparkles } from "lucide-react";
 import { days1to10, dayLabel, diffForDay } from "./days1to10";
 import { OneScreenEngine } from "./OneScreenEngines";
 import type { Lang, OneScreenMission, TriText } from "./oneScreenTypes";
 import "./labs.css";
 
-const STORAGE_KEY = "cubitx_level1_done_v2";
+
 const t = (x: TriText, l: Lang) => x[l];
 
 const U = {
   home: { en: "Home", mr: "मुख्य पान", hi: "होम" },
-  allDays: { en: "All 10 days", mr: "सर्व १० दिवस", hi: "सभी 10 दिन" },
+  allDays: { en: "← Missions", mr: "सर्व १० दिवस", hi: "सभी 10 दिन" },
   lvl1Tag: { en: "LEVEL 1 · CLASSES 5–7", mr: "स्तर १ · इयत्ता ५–७", hi: "लेवल 1 · कक्षा 5–7" },
   lvl1Title: { en: "One-Screen Daily Missions", mr: "सोपी एक-स्क्रीन मिशन्स", hi: "आसान एक-स्क्रीन मिशन" },
   lvl1Note: {
-    en: "Pick any 3–5 today — you never have to finish all 10.",
+    en: "Pick any mission. Stop when you like.",
     mr: "आज कोणतीही ३–५ निवडा — सर्व १० करणे सक्तीचे नाही.",
     hi: "आज कोई भी 3–5 चुनो — सभी 10 करना ज़रूरी नहीं।",
   },
@@ -25,17 +25,7 @@ const U = {
   nextDay: { en: "Next day", mr: "पुढचा दिवस", hi: "अगला दिन" },
   reset: { en: "Reset", mr: "पुन्हा", hi: "रीसेट" },
   play: { en: "Play", mr: "खेळा", hi: "खेलो" },
-  doneAll: { en: "Day 10 complete!", mr: "दिवस १० पूर्ण!", hi: "दिन 10 पूरा!" },
-  lvl2Title: {
-    en: "In Class 8–10? Open Level 2 →",
-    mr: "इयत्ता ८–१० साठी? स्तर २ पहा →",
-    hi: "कक्षा 8–10 के लिए? लेवल 2 खोलो →",
-  },
-  lvl2Sub: {
-    en: "Longer multi-step missions with uncertainty, trade-offs and planning.",
-    mr: "मोठ्या विद्यार्थ्यांसाठी अधिक आव्हानात्मक मिशन्स.",
-    hi: "बड़े बच्चों के लिए ज़्यादा चुनौती भरे मिशन।",
-  },
+  doneAll: { en: "Back to missions", mr: "मिशनकडे परत", hi: "मिशन पर लौटो" },
   diff: [
     { en: "", mr: "", hi: "" },
     { en: "Very Easy", mr: "खूप सोपे", hi: "बहुत आसान" },
@@ -67,11 +57,13 @@ function chime() {
   }
 }
 
-export function LabPlayer() {
+export function LabPlayer({profile}:{profile:string}) {
+  const storageKey="cubitx_starters_v3_"+profile;
   const [params, setParams] = useSearchParams();
   const initialLang = (["en", "mr", "hi"].includes(params.get("lang") || "") ? params.get("lang") : "en") as Lang;
-  const initialDay = Math.min(10, Math.max(1, Number(params.get("day")) || 1));
-  const initialId = params.get("m") || "";
+  const route = days1to10.find(m=>m.id===params.get("m"))
+  const initialDay=route?.day??Math.max(1,Math.min(10,Math.floor(Number(params.get("day")))||1))
+  const initialId=route?.id??"";
 
   const [lang, setLang] = useState<Lang>(initialLang);
   const [day, setDay] = useState<number>(initialDay);
@@ -81,7 +73,8 @@ export function LabPlayer() {
   const [resetKey, setResetKey] = useState(0);
   const [done, setDone] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const ids=JSON.parse(localStorage.getItem(storageKey) || "[]")
+      return days1to10.filter(m=>Array.isArray(ids)&&ids.includes(m.id)).map(m=>m.id)
     } catch {
       return [];
     }
@@ -104,22 +97,13 @@ export function LabPlayer() {
   };
 
   const handleSolve = useCallback(() => {
-    setSolvedNow((already) => {
-      if (!already && activeId) {
-        if (sound) chime();
-        setDone((prev) => {
-          const next = prev.includes(activeId) ? prev : [...prev, activeId];
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-          } catch {
-            // ignore storage errors
-          }
-          return next;
-        });
-      }
-      return true;
-    });
-  }, [activeId, sound]);
+    if(!activeId||solvedNow)return
+    setSolvedNow(true)
+    if(sound)chime()
+    setDone(prev=>prev.includes(activeId)?prev:[...prev,activeId])
+  }, [activeId, sound, solvedNow]);
+  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(done))}catch{/* private browsing */}},[done,storageKey])
+  useEffect(()=>{window.scrollTo(0,0)},[activeId,day])
 
   const nextMission = () => {
     if (!active) return;
@@ -132,7 +116,7 @@ export function LabPlayer() {
     <div className="cxLabsPage" lang={lang}>
       <div className="cxLabsTop">
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <Link to="/">← {t(U.home, lang)}</Link>
+
           {active && (
             <button
               type="button"
@@ -199,7 +183,7 @@ export function LabPlayer() {
                   onClick={() => open(m)}
                 >
                   <div className="cxLabTileTop">
-                    <span>{String(m.step).padStart(2, "0")} · {t(m.city, lang)}</span>
+                    <span>{String(m.step).padStart(2, "0")}</span>
                     <span>{isDone ? <Check size={16} color="#0e9f6e" /> : t(U.diff[m.difficulty], lang)}</span>
                   </div>
                   <h3>{t(m.title, lang)}</h3>
@@ -210,31 +194,25 @@ export function LabPlayer() {
             })}
           </div>
 
-          <Link to="/challenge" className="osLvl2Banner">
-            <div>
-              <strong>{t(U.lvl2Title, lang)}</strong>
-              <span>{t(U.lvl2Sub, lang)}</span>
-            </div>
-            <ArrowRight size={20} />
-          </Link>
+
         </>
       ) : (
         <article className="osCardMain">
           <div className="osCardTop">
             <span className={`osBadge osDiff${active.difficulty}`}>
-              {t(U.day, lang)} {active.day} · {active.step}/10 · {t(U.diff[active.difficulty], lang)}
+              {t(U.day, lang)} {active.day} · {active.step}/10
             </span>
-            <span className="osCity">{t(active.city, lang)} · {t(active.skill, lang)}</span>
+            <span className="osCity">{t(active.skill, lang)}</span>
           </div>
           <h2>{t(active.title, lang)}</h2>
           <p className="osOnePrompt">{t(active.prompt, lang)}</p>
 
-          <OneScreenEngine
+          <div inert={solvedNow}><OneScreenEngine
             key={active.id + "-" + resetKey}
             cfg={active.config}
             lang={lang}
             onSolve={handleSolve}
-          />
+          /></div>
 
           {solvedNow && (
             <div className="cxAhaBox" role="status">

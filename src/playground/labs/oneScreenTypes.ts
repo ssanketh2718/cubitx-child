@@ -42,12 +42,7 @@ export type OneScreenConfig =
       maxSteps: number;
     }
   | {
-      kind: "viewBox";
-      leftName: TriText;
-      rightName: TriText;
-      leftColor: string;
-      rightColor: string;
-      targetView: "left" | "right" | "both";
+      kind: "shop"; prices:number[]; icons:string[]; cost:number
     }
   | {
       kind: "miniBalance";
@@ -58,12 +53,10 @@ export type OneScreenConfig =
       emoji: string;
     }
   | {
-      kind: "tapTrap";
-      claim: TriText;
-      cards: { top: TriText; reveal: TriText; catch?: boolean }[];
-      note: TriText;
+      kind: "evidence"; choices:string[]; answer:number
     }
   | {
+      fact: TriText;
       kind: "bagLite";
       limit: number;
       must: number[]; // indices
@@ -91,7 +84,7 @@ export type OneScreenConfig =
     }
   | {
       kind: "condense";
-      targetDrops: number;
+      targetDrops: number; question:0|1|2;
     }
   | {
       kind: "mirror";

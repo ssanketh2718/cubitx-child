@@ -286,7 +286,7 @@ export default function Studio() {
   const id =
     task && Object.hasOwn(activities, task) ? (task as Slug) : undefined;
   const kid =
-    !!id || ["/home", "/challenge", "/paper", "/sheets"].includes(pathname);
+    !!id || ["/home", "/labs", "/challenge", "/paper", "/sheets"].includes(pathname);
   const school = ["/teacher", "/schools", "/class-play"].includes(pathname);
   const params = new URLSearchParams(search);
   const senior = signed
@@ -300,7 +300,8 @@ export default function Studio() {
     !params.has("day") &&
     !params.has("step") &&
     !params.has("tier");
-  const missions = senior ? "/challenge" : "/home?day=1";
+  const missions = senior ? "/challenge" : "/labs";
+  if(pathname==="/labs" && senior && signed) return <Navigate replace to="/home"/>;
   if (session && !signed && kid)
     return <Navigate replace to={hasConsent ? "/switch" : "/consent"} />;
   if (signed && pathname === "/") return <Navigate replace to="/home" />;
@@ -424,7 +425,7 @@ export default function Studio() {
         ) : pathname === "/class-play" ? (
           <ClassPlay />
         ) : pathname === "/labs" ? (
-          <LabPlayer />
+          <LabPlayer key={activeChild?.id??"guest"} profile={signed?activeChild.id:"guest"} />
         ) : school ? (
           <School />
         ) : pathname === "/family" ? (
